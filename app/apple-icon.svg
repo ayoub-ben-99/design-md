@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" role="img" aria-label="Design MD Builder">
+  <rect width="180" height="180" rx="40" fill="#111318"/>
+  <rect x="34" y="34" width="112" height="112" rx="24" fill="none" stroke="#8fb0ff" stroke-width="8"/>
+  <path d="M62 56v68M62 56h19a34 34 0 0 1 0 68H62" fill="none" stroke="#ffffff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="127" cy="59" r="11" fill="#57d68a"/>
+</svg>

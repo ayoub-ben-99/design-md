@@ -1,0 +1,215 @@
+import {
+  BORDERS,
+  BUTTON_SIZES,
+  BUTTON_STYLES,
+  COLOR_MODES,
+  COLOR_ROLES,
+  CONTAINER_WIDTHS,
+  DEFAULT_STATE,
+  DIRECTIONS,
+  FONT_KEYS,
+  GRID_COLUMNS,
+  HEX_COLOR_PATTERN,
+  ICON_SIZES,
+  ICON_STROKES,
+  MOTION_OPTIONS,
+  PALETTES,
+  PALETTE_BY_ID,
+  RADII,
+  SHADOWS,
+  SPACING_OPTIONS,
+  TYPE_SCALES,
+  buildColors,
+} from "@/lib/presets";
+import type { ColorValues, DesignAction, DesignState } from "@/types/design";
+
+interface KeyedOption<T extends string | number> {
+  key: T;
+}
+
+function hasValue<T extends string | number>(
+  options: readonly KeyedOption<T>[],
+  value: unknown,
+): value is T {
+  return options.some((option) => option.key === value);
+}
+
+function hasScalar<T extends string | number>(
+  values: readonly T[],
+  value: unknown,
+): value is T {
+  return values.some((item) => item === value);
+}
+
+export function isHexColor(value: unknown): value is string {
+  return typeof value === "string" && HEX_COLOR_PATTERN.test(value);
+}
+
+export function sanitizeColors(value: unknown): ColorValues | null {
+  if (typeof value !== "object" || value === null) return null;
+  const record = value as Record<string, unknown>;
+  const result = {} as ColorValues;
+  for (const role of COLOR_ROLES) {
+    if (!isHexColor(record[role])) return null;
+    result[role] = record[role].toLowerCase();
+  }
+  return result;
+}
+
+export function sanitizeState(value: unknown): DesignState | null {
+  if (typeof value !== "object" || value === null) return null;
+  const candidate = value as Record<string, unknown>;
+  const colorsValue = candidate.colors;
+
+  if (typeof colorsValue !== "object" || colorsValue === null) return null;
+  const colorsRecord = colorsValue as Record<string, unknown>;
+  const light = sanitizeColors(colorsRecord.light);
+  const dark = sanitizeColors(colorsRecord.dark);
+  if (!light || !dark) return null;
+
+  const paletteId =
+    typeof candidate.paletteId === "string" &&
+    (candidate.paletteId === "custom" ||
+      hasScalar(
+        PALETTES.map((palette) => palette.id),
+        candidate.paletteId,
+      ))
+      ? (candidate.paletteId as DesignState["paletteId"])
+      : "custom";
+
+  return {
+    projectName:
+      typeof candidate.projectName === "string"
+        ? candidate.projectName.slice(0, 80)
+        : DEFAULT_STATE.projectName,
+    headlineFont: hasScalar(FONT_KEYS, candidate.headlineFont)
+      ? candidate.headlineFont
+      : DEFAULT_STATE.headlineFont,
+    bodyFont: hasScalar(FONT_KEYS, candidate.bodyFont)
+      ? candidate.bodyFont
+      : DEFAULT_STATE.bodyFont,
+    typeScale: hasValue(TYPE_SCALES, candidate.typeScale)
+      ? candidate.typeScale
+      : DEFAULT_STATE.typeScale,
+    colorMode: hasValue(COLOR_MODES, candidate.colorMode)
+      ? candidate.colorMode
+      : DEFAULT_STATE.colorMode,
+    paletteId,
+    colors: { light, dark },
+    shadow: hasValue(SHADOWS, candidate.shadow)
+      ? candidate.shadow
+      : DEFAULT_STATE.shadow,
+    radius: hasValue(RADII, candidate.radius)
+      ? candidate.radius
+      : DEFAULT_STATE.radius,
+    borderWidth: hasValue(BORDERS, candidate.borderWidth)
+      ? candidate.borderWidth
+      : DEFAULT_STATE.borderWidth,
+    spacing: hasValue(SPACING_OPTIONS, candidate.spacing)
+      ? candidate.spacing
+      : DEFAULT_STATE.spacing,
+    buttonStyle: hasValue(BUTTON_STYLES, candidate.buttonStyle)
+      ? candidate.buttonStyle
+      : DEFAULT_STATE.buttonStyle,
+    buttonSize: hasValue(BUTTON_SIZES, candidate.buttonSize)
+      ? candidate.buttonSize
+      : DEFAULT_STATE.buttonSize,
+    motion: hasValue(MOTION_OPTIONS, candidate.motion)
+      ? candidate.motion
+      : DEFAULT_STATE.motion,
+    iconStroke: hasScalar(ICON_STROKES, candidate.iconStroke)
+      ? candidate.iconStroke
+      : DEFAULT_STATE.iconStroke,
+    iconSize: hasScalar(ICON_SIZES, candidate.iconSize)
+      ? candidate.iconSize
+      : DEFAULT_STATE.iconSize,
+    direction: hasValue(DIRECTIONS, candidate.direction)
+      ? candidate.direction
+      : DEFAULT_STATE.direction,
+    container: hasScalar(CONTAINER_WIDTHS, candidate.container)
+      ? candidate.container
+      : DEFAULT_STATE.container,
+    columns: hasScalar(GRID_COLUMNS, candidate.columns)
+      ? candidate.columns
+      : DEFAULT_STATE.columns,
+  };
+}
+
+export function designReducer(
+  state: DesignState,
+  action: DesignAction,
+): DesignState {
+  switch (action.type) {
+    case "setProjectName":
+      return { ...state, projectName: action.value.slice(0, 80) };
+
+    case "setHeadlineFont":
+      return { ...state, headlineFont: action.value };
+    case "setBodyFont":
+      return { ...state, bodyFont: action.value };
+    case "setTypeScale":
+      return { ...state, typeScale: action.value };
+    case "setColorMode":
+      return { ...state, colorMode: action.value };
+
+    case "applyPalette": {
+      const palette = PALETTE_BY_ID[action.value];
+      if (!palette) return state;
+      return {
+        ...state,
+        paletteId: action.value,
+        colors: buildColors(action.value),
+      };
+    }
+
+    case "setColor": {
+      if (!isHexColor(action.value)) return state;
+      const mode = state.colorMode;
+      return {
+        ...state,
+        paletteId: "custom",
+        colors: {
+          ...state.colors,
+          [mode]: {
+            ...state.colors[mode],
+            [action.role]: action.value.toLowerCase(),
+          },
+        },
+      };
+    }
+
+    case "setShadow":
+      return { ...state, shadow: action.value };
+    case "setRadius":
+      return { ...state, radius: action.value };
+    case "setBorderWidth":
+      return { ...state, borderWidth: action.value };
+    case "setSpacing":
+      return { ...state, spacing: action.value };
+    case "setButtonStyle":
+      return { ...state, buttonStyle: action.value };
+    case "setButtonSize":
+      return { ...state, buttonSize: action.value };
+    case "setMotion":
+      return { ...state, motion: action.value };
+    case "setIconStroke":
+      return { ...state, iconStroke: action.value };
+    case "setIconSize":
+      return { ...state, iconSize: action.value };
+    case "setDirection":
+      return { ...state, direction: action.value };
+    case "setContainer":
+      return { ...state, container: action.value };
+    case "setColumns":
+      return { ...state, columns: action.value };
+
+    case "hydrate":
+      return sanitizeState(action.state) ?? DEFAULT_STATE;
+
+    case "reset":
+      return DEFAULT_STATE;
+
+    default:
+      return state;
+  }
+}
