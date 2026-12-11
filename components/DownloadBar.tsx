@@ -62,7 +62,13 @@ export function DownloadBar({ actions }: { actions: DesignActions }) {
         <AppButton
           variant="secondary"
           disabled={busy}
-          icon={<Copy size={16} strokeWidth={1.75} aria-hidden="true" />}
+          icon={
+            copied ? (
+              <Check size={16} strokeWidth={2.25} aria-hidden="true" />
+            ) : (
+              <Copy size={16} strokeWidth={1.75} aria-hidden="true" />
+            )
+          }
           onClick={() => {
             void copyMd();
           }}
