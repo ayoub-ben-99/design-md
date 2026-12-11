@@ -41,9 +41,8 @@ export interface DesignActions {
 const IDLE: Feedback = { kind: "idle", message: "" };
 
 export function useDesignActions(): DesignActions {
-  const { state, resetDesign, importDesign } = useDesign();
+  const { state, resetDesign, importDesign, feedback, setFeedback } = useDesign();
   const { t } = useI18n();
-  const [feedback, setFeedback] = useState<Feedback>(IDLE);
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
   const [resetConfirming, setResetConfirming] = useState(false);
@@ -53,14 +52,17 @@ export function useDesignActions(): DesignActions {
   const markdown = useMemo(() => generateDesignMd(state), [state]);
   const mdFileName = designFileName(state.projectName, "md");
 
-  const report = useCallback((kind: FeedbackKind, message: string) => {
+  const report = useCallback(
+    (kind: FeedbackKind, message: string) => {
     setFeedback({ kind, message });
     if (timerRef.current !== null) {
       window.clearTimeout(timerRef.current);
     }
     const duration = kind === "success" ? 2600 : 4200;
     timerRef.current = window.setTimeout(() => setFeedback(IDLE), duration);
-  }, []);
+    },
+    [setFeedback],
+  );
 
   const errorMessage = useCallback(
     (code: DownloadErrorCode | undefined) =>

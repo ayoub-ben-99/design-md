@@ -4,6 +4,10 @@ import { type Locale, interpolate } from "@/lib/locale";
 export interface SectionMeta {
   title: string;
   description: string;
+  /** One-line promise of the step, shown on the home cards. */
+  summary: string;
+  /** Label for the step's result sample. */
+  sample: string;
 }
 
 export interface UiStrings {
@@ -14,18 +18,36 @@ export interface UiStrings {
     aboutBody: string;
     featureList: readonly string[];
   };
+  home: {
+    start: string;
+    startHint: string;
+    howItWorksTitle: string;
+    stepsTitle: string;
+    stepsHint: string;
+    exampleTitle: string;
+    exampleHint: string;
+    previewLabel: string;
+    resultHeading: string;
+    resultBody: string;
+    fileHeading: string;
+    fileBody: string;
+    badgeMinutes: string;
+    badgeOffline: string;
+    scrollHint: string;
+  };
   skipToOptions: string;
   language: {
     label: string;
     switchTo: string;
   };
   header: {
+    /** Two-word brand line in the flow header. */
+    brand: string;
     badge: string;
     title: string;
     titleAccent: string;
     subtitle: string;
     checks: readonly [string, string, string];
-    localBadge: string;
   };
   project: {
     label: string;
@@ -133,8 +155,27 @@ export interface UiStrings {
       columnUnit: string;
     };
   };
-  panel: {
-    sections: string;
+  steps: {
+    progressLabel: string;
+    stepOf: string;
+    previous: string;
+    next: string;
+    toResults: string;
+    backHome: string;
+    review: string;
+    sampleFonts: string;
+    sampleColors: string;
+    sampleShadows: string;
+    sampleRadii: string;
+    sampleSpacing: string;
+    sampleButtons: string;
+    sampleMotion: string;
+    sampleIcons: string;
+    sampleLayout: string;
+    sampleContrast: string;
+    replay: string;
+    examplesTitle: string;
+    examplesHint: string;
   };
   preview: {
     ariaLabel: string;

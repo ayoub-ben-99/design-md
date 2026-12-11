@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { BuilderShell } from "@/components/BuilderShell";
+import { HomeContent } from "@/components/home/HomeContent";
 import { JsonLd, buildBuilderSchema } from "@/components/seo/JsonLd";
 import { buildMetadata } from "@/lib/seo/buildMetadata";
 import { getLocale } from "@/lib/seo/locale";
@@ -21,13 +21,13 @@ export default async function Home() {
   const t = await getDictionary(locale);
 
   return (
-    <main className="min-h-dvh pb-20 lg:pb-0">
+    <>
       <JsonLd data={buildBuilderSchema(t.meta.description, t.meta.featureList)} />
       <section className="sr-only" aria-labelledby="about-heading">
         <h2 id="about-heading">{t.meta.aboutTitle}</h2>
         <p>{t.meta.aboutBody}</p>
       </section>
-      <BuilderShell />
-    </main>
+      <HomeContent />
+    </>
   );
 }

@@ -4,19 +4,20 @@ import { useDesign } from "@/context/DesignContext";
 import { useI18n } from "@/context/I18nContext";
 import { designFileName } from "@/lib/download";
 
-export function ProjectNameField() {
+/** Project name input on the results page; it feeds the downloaded filename. */
+export function ProjectNameCard() {
   const { state, dispatch } = useDesign();
   const { t } = useI18n();
   const fileName = designFileName(state.projectName, "md");
 
   return (
-    <div className="app-panel p-4" data-option-card>
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+    <div
+      className="border border-app-border bg-app-surface p-4"
+      style={{ borderRadius: "var(--app-radius-panel)" }}
+    >
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0 flex-1">
-          <label
-            htmlFor="project-name"
-            className="block text-xs font-semibold text-app-text"
-          >
+          <label htmlFor="project-name" className="block text-xs font-semibold text-app-text">
             {t.project.label}
           </label>
           <input
@@ -47,9 +48,7 @@ export function ProjectNameField() {
           </code>
         </div>
       </div>
-      <p className="mt-2 text-[11px] text-app-muted">
-        {t.project.hint}
-      </p>
+      <p className="mt-2 text-[11px] text-app-muted">{t.project.hint}</p>
     </div>
   );
 }

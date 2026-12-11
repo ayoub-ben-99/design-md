@@ -6,6 +6,8 @@ import { getLocale, getLocaleConfig } from "@/lib/seo/locale";
 import { getDictionary } from "@/lib/i18n";
 import { DesignProvider } from "@/context/DesignContext";
 import { I18nProvider } from "@/context/I18nContext";
+import { FlowShell } from "@/components/flow/FlowShell";
+import { Toast } from "@/components/ui/Toast";
 import "./globals.css";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -46,14 +48,19 @@ export default async function RootLayout({
   return (
     <html lang={lang} dir={dir} suppressHydrationWarning>
       <body className={`${fontVariables} min-h-dvh antialiased`}>
-        <a
-          href="#options-panel"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:start-3 focus:z-50 focus:rounded-lg focus:bg-app-surface focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-app-text focus:shadow-lg"
-        >
-          {dictionary.skipToOptions}
-        </a>
         <I18nProvider locale={locale} dictionary={dictionary} samples={samples}>
-          <DesignProvider initialLocale={locale}>{children}</DesignProvider>
+          <DesignProvider initialLocale={locale}>
+            <a
+              href="#flow-content"
+              className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:start-3 focus:z-50 focus:rounded-lg focus:bg-app-surface focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-app-text focus:shadow-lg"
+            >
+              {dictionary.skipToOptions}
+            </a>
+            <div id="flow-content">
+              <FlowShell>{children}</FlowShell>
+            </div>
+            <Toast />
+          </DesignProvider>
         </I18nProvider>
       </body>
     </html>

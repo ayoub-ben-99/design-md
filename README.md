@@ -71,13 +71,26 @@ NEXT_FONT_GOOGLE_MOCKED_RESPONSES=/path/to/font-mock.js npm run build
 9. **Icons** — Lucide, stroke 1 / 1.5 / 2, default size 16 / 20 / 24.
 10. **Layout** — RTL or LTR, container 1024 / 1280 / 1440, grid 4 / 8 / 12 columns.
 
-## Interface
+## The guided flow
 
-- Two columns on large screens: the option panel on one side and a sticky live preview on the other.
-- The preview shows a heading, paragraph, button, card, input, badge, grid and a dialog.
-- Every choice updates the preview immediately through CSS variables written on the preview element.
-- On mobile the preview stays on top and the options scroll underneath.
-- A Sun/Moon toggle switches the palette between light and dark.
+The builder is split into **one page per step**, plus a home page and a results page.
+
+| Route | What it is |
+| --- | --- |
+| `/` | Home: GSAP-animated hero, the primary **صمّم design.md** button, the nine steps, and a live excerpt of the real output |
+| `/step/fonts` … `/step/layout` | One page per decision, in order |
+| `/results` | Download, copy, export/import JSON, reset |
+
+Each step page follows the same order, so nothing is ever hidden:
+
+1. **Progress** — a GSAP-animated bar, `Step N of 9` and a dot per step.
+2. **Step header** — a collapsible live preview, pinned to the top while you scroll on phones.
+3. **Controls** — only the options for that step.
+4. **Result sample** — a real specimen painted with *your* tokens for that step (font specimen, color swatches with the live contrast verdict, a real card with your shadow, the button matrix, actual GSAP motion, the container drawn to scale…).
+5. **Result in the file** — the exact `design.md` fragment this step produces, read from the same generator that powers the download.
+6. **Previous / Next** — the last step leads to `/results` with **إلى النتيجة**.
+
+Step metadata lives in one registry (`lib/steps/registry.ts`), so the home list, progress bar, page titles, sitemap and navigation can never drift apart.
 
 ## Saving and exporting
 
@@ -93,11 +106,13 @@ Project name and description, at-a-glance table, color role table with HEX/oklch
 
 ## GSAP motion
 
-- Page entrance: the title first, then the option cards with a 0.08s stagger.
-- Option change: a smooth 0.3s transition of the preview values.
-- Shadow change: a short pulse on the preview card.
-- Button hover: `scale: 1.03`.
-- Download: the Check icon pops in with `back.out`.
+- **Home hero:** the badge drops in, then the headline words rise one by one (`yPercent`, 0.055s stagger), then the copy and the call to action, then the rule draws itself.
+- **Step list:** rows fade up with a 0.045s stagger.
+- **Progress bar:** the fill animates to the new percentage on every step change.
+- **Output preview:** the visible lines of `design.md` appear in sequence, like a file being written.
+- **Step navigation:** each page resets its scroll position, so a step always opens at its title.
+- **Motion sample:** the real chosen duration and easing are played back, with a replay button.
+- Button hover: `scale: 1.03`; download: the Check icon pops in with `back.out`.
 - Everything runs in `useGSAP` with a `scope`, and is skipped or reverted for `prefers-reduced-motion`.
 
 ## Example output
@@ -114,15 +129,13 @@ app/
   manifest.ts robots.ts sitemap.ts opengraph-image.tsx
 middleware.ts           picks the interface locale and sets the cookie
 components/
-  BuilderShell.tsx      column layout and entrance motion
-  BuilderHeader.tsx     hero, language switch, checks
-  OptionPanel.tsx       the nine option sections
-  sections/             one file per section
-  Preview.tsx           sticky live preview shell
+  home/                 hero, step list, live output preview
+  flow/                 FlowHeader, StepPage, StepProgress, StepNavigation,
+                        StepHeader, MdExcerptPanel, ResultsContent
+  steps/samples/        one result sample per step
+  sections/             one file per step's controls
   preview/              badge, button, card, fields, dialog, specimen
-  MdPreview.tsx         collapsible design.md preview
-  DownloadBar.tsx       download / copy / export / import / reset
-  ui/                   small shared components
+  ui/                   small shared components (buttons, inputs, toast)
 context/
   DesignContext.tsx     state + reducer + localStorage + locale sync
   I18nContext.tsx       dictionary and preview samples
@@ -135,6 +148,8 @@ lib/
   exportBlocks.ts       CSS variables, tailwind.config, oklch, JSON
   designState.ts        reducer and state validation
   i18n.ts               UiStrings contract and dictionary loading
+  steps/registry.tsx    the ordered step flow (ids, paths, samples)
+  steps/excerpt.ts      pulls one design.md section per step
   dictionaries/         ar.ts, en.ts
   fonts.ts              next/font loading
   locale.ts             locale helpers

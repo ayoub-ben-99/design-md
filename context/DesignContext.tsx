@@ -20,6 +20,7 @@ import type {
   DesignDispatch,
   DesignState,
 } from "@/types/design";
+import type { Feedback } from "@/hooks/useDesignActions";
 
 interface DesignContextValue {
   state: DesignState;
@@ -29,9 +30,14 @@ interface DesignContextValue {
   varsStyle: CSSVariableStyle;
   resetDesign: () => void;
   importDesign: (value: unknown) => boolean;
+  /** Transient toast shown by the global <Toast /> on every route. */
+  feedback: Feedback;
+  setFeedback: (feedback: Feedback) => void;
 }
 
 const DesignContext = createContext<DesignContextValue | null>(null);
+
+const IDLE_FEEDBACK: Feedback = { kind: "idle", message: "" };
 
 function loadPersistedState(): DesignState | null {
   if (typeof window === "undefined") return null;
@@ -76,6 +82,7 @@ export function DesignProvider({ children, initialLocale }: DesignProviderProps)
     locale: initialLocale ?? DEFAULT_STATE.locale,
   });
   const [hydrated, setHydrated] = useState(false);
+  const [feedback, setFeedback] = useState<Feedback>(IDLE_FEEDBACK);
 
   useEffect(() => {
     const persisted = loadPersistedState();
@@ -134,8 +141,20 @@ export function DesignProvider({ children, initialLocale }: DesignProviderProps)
       varsStyle,
       resetDesign,
       importDesign,
+      feedback,
+      setFeedback,
     }),
-    [state, dispatch, hydrated, vars, varsStyle, resetDesign, importDesign],
+    [
+      state,
+      dispatch,
+      hydrated,
+      vars,
+      varsStyle,
+      resetDesign,
+      importDesign,
+      feedback,
+      setFeedback,
+    ],
   );
 
   return <DesignContext.Provider value={value}>{children}</DesignContext.Provider>;

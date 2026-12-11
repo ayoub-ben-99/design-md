@@ -79,11 +79,11 @@ export function ButtonsSection({
             label: size.label,
             description: `${size.height}px`,
             preview: (
-              <span className="flex h-12 items-center justify-center">
+              <span className="flex h-14 items-center justify-center px-1">
                 <span
-                  className={`inline-flex items-center justify-center px-3 text-[11px] font-semibold ${styleClasses(state.buttonStyle)}`}
+                  className={`inline-flex items-center justify-center px-3 text-[11px] font-semibold leading-none ${styleClasses(state.buttonStyle)}`}
                   style={{
-                    height: `${Math.min(size.height, 40)}px`,
+                    height: `${Math.min(size.height, 48)}px`,
                     borderRadius: "var(--app-radius-control)",
                   }}
                 >

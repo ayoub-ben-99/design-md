@@ -191,3 +191,12 @@ Scope: every page and every reusable component with search meaning.
 ## Generated artifact
 - `lib/generateDesignMd.ts` is a pure function and must always output English Markdown, regardless of the interface language.
 - Preset `label`, `description` and spec text in `lib/presets.ts` are English and feed the generated file directly. UI-facing copy belongs in the dictionaries instead.
+
+## Guided flow structure
+- The builder is a multi-page flow, not one long scroll: `/`, `/step/<id>` for each of the nine steps, and `/results`.
+- `lib/steps/registry.tsx` is the single source of truth for step order, paths and result samples. Derive navigation, progress, sitemap entries and page titles from it; never hardcode a step list a second time.
+- Every step page renders in the same order through `components/flow/StepPage.tsx`: progress, step header with live preview, controls, result sample, `design.md` fragment, previous/next. Keep that order.
+- A step's "result" must be real, not a mock: paint samples with the generated CSS variables (`SampleCanvas` defines them locally), and read the file fragment from `lib/generateDesignMd.ts` through `lib/steps/excerpt.ts`.
+- `SampleCanvas` sets `varsStyle` itself, so samples work anywhere. Never rely on being inside the live preview stage.
+- Navigation controls are anchors, not buttons: use `components/ui/AppLinkButton.tsx`. Never nest a `<button>` inside a `<Link>` — it is invalid HTML and breaks assistive tech.
+- Step routes are statically generated with `generateStaticParams`; keep `dynamicParams = false` so an unknown step is a 404.

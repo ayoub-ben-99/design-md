@@ -3,9 +3,11 @@
 import { Check, X } from "lucide-react";
 import { gsap, prefersReducedMotion, useGSAP } from "@/lib/gsap";
 import { cn } from "@/lib/cn";
-import type { Feedback } from "@/hooks/useDesignActions";
+import { useDesign } from "@/context/DesignContext";
 
-export function Toast({ feedback }: { feedback: Feedback }) {
+/** Global toast. Reads the shared feedback so any route can report an action. */
+export function Toast() {
+  const { feedback } = useDesign();
   const visible = feedback.kind !== "idle";
 
   useGSAP(
