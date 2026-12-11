@@ -35,9 +35,9 @@ export function ColorField({ label, description, value, onChange }: ColorFieldPr
           borderRadius: "min(var(--app-radius-control), 10px)",
           backgroundColor: value,
         }}
-        title={`اختر ${label}`}
+        title={label}
       >
-        <span className="sr-only">اختر لون {label}</span>
+        <span className="sr-only">{label}</span>
         <input
           id={pickerId}
           type="color"
@@ -47,7 +47,7 @@ export function ColorField({ label, description, value, onChange }: ColorFieldPr
             commit(event.target.value);
           }}
           className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
-          aria-label={`منتقي لون ${label}`}
+          aria-label={label}
         />
       </label>
 
@@ -80,7 +80,7 @@ export function ColorField({ label, description, value, onChange }: ColorFieldPr
               event.currentTarget.blur();
             }
           }}
-          aria-label={`قيمة HEX للون ${label}`}
+          aria-label={`HEX — ${label}`}
           aria-invalid={!isHexColor(draft)}
           className={cn(
             "mt-1 block w-full border bg-app-surface px-2 py-1 font-mono text-xs uppercase tracking-wide text-app-text",

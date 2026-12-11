@@ -31,8 +31,17 @@ export interface RoleColorTokens {
   foreground: string;
 }
 
+export type ContrastPairId =
+  | "text-background"
+  | "text-surface"
+  | "on-primary"
+  | "on-secondary"
+  | "on-accent"
+  | "muted-background";
+
 export interface ContrastPair {
-  id: string;
+  id: ContrastPairId;
+  /** English label written into design.md. */
   label: string;
   foreground: string;
   background: string;
@@ -40,13 +49,13 @@ export interface ContrastPair {
   required: number;
 }
 
-const CONTRAST_PAIRS_CONFIG = [
-  { id: "text-background", label: "النص / الخلفية", fg: "text", bg: "background" },
-  { id: "text-surface", label: "النص / السطح", fg: "text", bg: "surface" },
-  { id: "on-primary", label: "النص على primary", fg: "onPrimary", bg: "primary" },
-  { id: "on-secondary", label: "النص على secondary", fg: "onSecondary", bg: "secondary" },
-  { id: "on-accent", label: "النص على accent", fg: "onAccent", bg: "accent" },
-  { id: "muted-background", label: "النص الخافت / الخلفية", fg: "muted", bg: "background" },
+export const CONTRAST_PAIRS_CONFIG = [
+  { id: "text-background", label: "Text / background", fg: "text", bg: "background" },
+  { id: "text-surface", label: "Text / surface", fg: "text", bg: "surface" },
+  { id: "on-primary", label: "Text on primary", fg: "onPrimary", bg: "primary" },
+  { id: "on-secondary", label: "Text on secondary", fg: "onSecondary", bg: "secondary" },
+  { id: "on-accent", label: "Text on accent", fg: "onAccent", bg: "accent" },
+  { id: "muted-background", label: "Muted text / background", fg: "muted", bg: "background" },
 ] as const;
 
 export function currentColors(state: DesignState): ColorValues {

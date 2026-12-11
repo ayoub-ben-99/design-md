@@ -2,6 +2,7 @@
 
 import { Square } from "lucide-react";
 import { useDesign } from "@/context/DesignContext";
+import { useI18n } from "@/context/I18nContext";
 import { BORDERS, RADII } from "@/lib/presets";
 import { SectionShell } from "@/components/ui/SectionShell";
 import { ControlRow } from "@/components/ui/ControlRow";
@@ -18,18 +19,20 @@ export function RadiiSection({
   stroke: number;
 }) {
   const { state, dispatch } = useDesign();
+  const { t } = useI18n();
+  const copy = t.sections.radii;
 
   return (
     <SectionShell
       id="radii"
       index={index}
-      title="الحواف والإطارات"
-      description="سلم حواف واحد لكل الأسطح، وسماكة إطار موحدة للحدود المرئية."
+      title={t.sectionMeta.radii.title}
+      description={t.sectionMeta.radii.description}
       icon={<Square size={iconSize} strokeWidth={stroke} aria-hidden="true" />}
     >
-      <ControlRow label="استدارة الحواف">
+      <ControlRow label={copy.radiusLabel}>
         <RadioCardGroup<RadiusKey>
-          legend="اختر استدارة الحواف"
+          legend={copy.radiusLegend}
           name="radius"
           options={RADII.map((radius) => ({
             value: radius.key,
@@ -50,9 +53,9 @@ export function RadiiSection({
         />
       </ControlRow>
 
-      <ControlRow label="سماكة الإطار" hint="تُستخدم للحدود والمحددات وحالات التركيز.">
+      <ControlRow label={copy.borderLabel} hint={copy.borderHint}>
         <RadioCardGroup<BorderKey>
-          legend="اختر سماكة الإطار"
+          legend={copy.borderLegend}
           name="borderWidth"
           options={BORDERS.map((border) => ({
             value: border.key,

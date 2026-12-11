@@ -10,6 +10,7 @@ import {
   Zap,
 } from "lucide-react";
 import { useDesign } from "@/context/DesignContext";
+import { useI18n } from "@/context/I18nContext";
 import { ICON_SIZES, ICON_STROKES } from "@/lib/presets";
 import { SectionShell } from "@/components/ui/SectionShell";
 import { ControlRow } from "@/components/ui/ControlRow";
@@ -35,18 +36,20 @@ export function IconsSection({
   stroke: number;
 }) {
   const { state, dispatch } = useDesign();
+  const { t } = useI18n();
+  const copy = t.sections.icons;
 
   return (
     <SectionShell
       id="icons"
       index={index}
-      title="الأيقونات"
-      description="مكتبة Lucide فقط: سماكة خط وحجم افتراضي موحدان عبر الواجهة."
+      title={t.sectionMeta.icons.title}
+      description={t.sectionMeta.icons.description}
       icon={<Shapes size={iconSize} strokeWidth={stroke} aria-hidden="true" />}
     >
-      <ControlRow label="سماكة الخط">
+      <ControlRow label={copy.strokeLabel}>
         <RadioCardGroup<IconStroke>
-          legend="اختر سماكة خط الأيقونات"
+          legend={copy.strokeLegend}
           name="iconStroke"
           options={ICON_STROKES.map((value) => ({
             value,
@@ -63,9 +66,9 @@ export function IconsSection({
         />
       </ControlRow>
 
-      <ControlRow label="الحجم الافتراضي">
+      <ControlRow label={copy.sizeLabel}>
         <RadioCardGroup<IconSize>
-          legend="اختر الحجم الافتراضي للأيقونات"
+          legend={copy.sizeLegend}
           name="iconSize"
           options={ICON_SIZES.map((value) => ({
             value,

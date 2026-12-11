@@ -1,6 +1,8 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { useI18n } from "@/context/I18nContext";
+import { interpolate } from "@/lib/locale";
 
 interface SectionShellProps {
   id: string;
@@ -19,6 +21,8 @@ export function SectionShell({
   icon,
   children,
 }: SectionShellProps) {
+  const { t } = useI18n();
+
   return (
     <section
       id={`section-${id}`}
@@ -53,7 +57,7 @@ export function SectionShell({
           href={`#section-${id}`}
           className="sr-only focus:not-sr-only focus:rounded focus:bg-app-muted-bg focus:px-2 focus:py-1 focus:text-xs focus:text-app-text"
         >
-          رابط مباشر إلى قسم {title}
+          {interpolate(t.nav.directLink, { title })}
         </a>
       </header>
       <div className="space-y-4">{children}</div>

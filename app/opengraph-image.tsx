@@ -7,7 +7,7 @@ export const contentType = "image/png";
 
 /**
  * Social card built with Latin copy only: ImageResponse ships no Arabic font.
- * The site itself stays fully Arabic in RTL.
+ * The builder UI itself is fully bilingual (Arabic RTL and English LTR).
  */
 export default function OpengraphImage() {
   const tags = ["design.md", "CSS variables", "tailwind.config", "WCAG AA"];
@@ -58,7 +58,7 @@ export default function OpengraphImage() {
               Design MD Builder
             </span>
             <span style={{ color: "#9ba2b0", fontSize: 22, marginTop: 6 }}>
-              design decisions, one complete design.md
+              bilingual builder · English design.md output
             </span>
           </div>
         </div>
@@ -71,7 +71,7 @@ export default function OpengraphImage() {
             in a single file
           </span>
           <span style={{ color: "#c3c9d4", fontSize: 26, marginTop: 16 }}>
-            Colors · Type scale · Spacing · Motion · Ready-to-paste code
+            Arabic + English UI · Colors · Type · Spacing · Motion · CSS tokens
           </span>
         </div>
 

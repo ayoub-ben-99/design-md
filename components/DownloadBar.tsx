@@ -3,6 +3,7 @@
 import { Check, Copy, Download, FileJson, RotateCcw, Upload } from "lucide-react";
 import { useRef } from "react";
 import { gsap, prefersReducedMotion, useGSAP } from "@/lib/gsap";
+import { useI18n } from "@/context/I18nContext";
 import { AppButton } from "@/components/ui/AppButton";
 import { Badge } from "@/components/ui/Badge";
 import { cn } from "@/lib/cn";
@@ -34,6 +35,7 @@ function CheckGlyph({ visible }: { visible: boolean }) {
 }
 
 export function DownloadBar({ actions }: { actions: DesignActions }) {
+  const { t } = useI18n();
   const {
     feedback,
     busy,
@@ -50,14 +52,17 @@ export function DownloadBar({ actions }: { actions: DesignActions }) {
   } = actions;
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-40 border-t border-app-border bg-app-surface/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 shadow-[var(--app-shadow-floating)] backdrop-blur-md sm:px-6 lg:px-6">
+    <div
+      aria-label={t.downloadBar.ariaLabel}
+      role="toolbar"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-app-border bg-app-surface/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 shadow-[var(--app-shadow-floating)] backdrop-blur-md sm:px-6 lg:px-6">
       <div className="mx-auto flex max-w-[1500px] flex-wrap items-center gap-2">
         <AppButton
           variant="primary"
           icon={<Download size={16} strokeWidth={1.75} aria-hidden="true" />}
           onClick={downloadMd}
         >
-          تحميل design.md
+          {t.downloadBar.download}
         </AppButton>
         <AppButton
           variant="secondary"
@@ -73,21 +78,21 @@ export function DownloadBar({ actions }: { actions: DesignActions }) {
             void copyMd();
           }}
         >
-          {copied ? "تم النسخ" : "نسخ المحتوى"}
+          {copied ? t.downloadBar.copied : t.downloadBar.copy}
         </AppButton>
         <AppButton
           variant="secondary"
           icon={<FileJson size={16} strokeWidth={1.75} aria-hidden="true" />}
           onClick={downloadJson}
         >
-          تصدير JSON
+          {t.downloadBar.exportJson}
         </AppButton>
         <input
           ref={importedFileRef}
           type="file"
           accept="application/json,.json"
           className="sr-only"
-          aria-label="ملف JSON لاستيراد الحالة"
+          aria-label={t.downloadBar.importAria}
           onChange={(event) => {
             const file = event.target.files?.[0];
             if (file) void importJsonFile(file);
@@ -99,15 +104,15 @@ export function DownloadBar({ actions }: { actions: DesignActions }) {
           icon={<Upload size={16} strokeWidth={1.75} aria-hidden="true" />}
           onClick={() => importedFileRef.current?.click()}
         >
-          استيراد JSON
+          {t.downloadBar.importJson}
         </AppButton>
         {resetConfirming ? (
           <span className="inline-flex items-center gap-1.5">
             <AppButton variant="secondary" size="sm" onClick={reset}>
-              تأكيد إعادة الضبط
+              {t.downloadBar.confirmReset}
             </AppButton>
             <AppButton variant="ghost" size="sm" onClick={clearResetConfirm}>
-              إلغاء
+              {t.downloadBar.cancel}
             </AppButton>
           </span>
         ) : (
@@ -116,7 +121,7 @@ export function DownloadBar({ actions }: { actions: DesignActions }) {
             icon={<RotateCcw size={16} strokeWidth={1.75} aria-hidden="true" />}
             onClick={requestReset}
           >
-            إعادة ضبط
+            {t.downloadBar.reset}
           </AppButton>
         )}
         <div className="ms-auto flex min-h-8 min-w-0 items-center" aria-live="polite">
@@ -129,9 +134,7 @@ export function DownloadBar({ actions }: { actions: DesignActions }) {
               {feedback.message}
             </Badge>
           ) : (
-            <span className="text-[11px] text-app-muted">
-              كل شيء محلي — لا يُرسل أي محتوى إلى خادم.
-            </span>
+            <span className="text-[11px] text-app-muted">{t.downloadBar.localNote}</span>
           )}
         </div>
       </div>

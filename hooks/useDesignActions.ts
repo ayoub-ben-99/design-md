@@ -2,14 +2,17 @@
 
 import { useCallback, useMemo, useRef, useState } from "react";
 import { useDesign } from "@/context/DesignContext";
+import { useI18n } from "@/context/I18nContext";
 import { generateDesignMd } from "@/lib/generateDesignMd";
 import { buildJsonExport } from "@/lib/exportBlocks";
 import { sanitizeState } from "@/lib/designState";
 import {
+  type DownloadErrorCode,
   copyTextToClipboard,
   designFileName,
   downloadTextFile,
 } from "@/lib/download";
+import { interpolate } from "@/lib/locale";
 
 export type FeedbackKind = "idle" | "success" | "error";
 
@@ -39,6 +42,7 @@ const IDLE: Feedback = { kind: "idle", message: "" };
 
 export function useDesignActions(): DesignActions {
   const { state, resetDesign, importDesign } = useDesign();
+  const { t } = useI18n();
   const [feedback, setFeedback] = useState<Feedback>(IDLE);
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -58,27 +62,39 @@ export function useDesignActions(): DesignActions {
     timerRef.current = window.setTimeout(() => setFeedback(IDLE), duration);
   }, []);
 
+  const errorMessage = useCallback(
+    (code: DownloadErrorCode | undefined) =>
+      code === "clipboardUnsupported"
+        ? t.toasts.clipboardUnsupported
+        : code === "clipboardError"
+          ? t.toasts.clipboardError
+          : t.toasts.fileError,
+    [t],
+  );
+
   const downloadMd = useCallback(() => {
     const result = downloadTextFile(markdown, mdFileName);
     report(
       result.ok ? "success" : "error",
-      result.ok ? `تم تحميل ${mdFileName}` : (result.error ?? "تعذر تحميل الملف."),
+      result.ok
+        ? interpolate(t.toasts.downloaded, { file: mdFileName })
+        : t.toasts.downloadError,
     );
-  }, [markdown, mdFileName, report]);
+  }, [markdown, mdFileName, report, t]);
 
   const copyMd = useCallback(async () => {
     setBusy(true);
     const result = await copyTextToClipboard(markdown);
     report(
       result.ok ? "success" : "error",
-      result.ok ? "تم نسخ محتوى design.md" : (result.error ?? "تعذر النسخ."),
+      result.ok ? t.toasts.copyOk : errorMessage(result.errorCode),
     );
     if (result.ok) {
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2200);
     }
     setBusy(false);
-  }, [markdown, report]);
+  }, [markdown, report, t, errorMessage]);
 
   const downloadJson = useCallback(() => {
     const result = downloadTextFile(
@@ -88,15 +104,15 @@ export function useDesignActions(): DesignActions {
     );
     report(
       result.ok ? "success" : "error",
-      result.ok ? "تم تصدير الحالة JSON" : (result.error ?? "تعذر التصدير."),
+      result.ok ? t.toasts.exportOk : t.toasts.exportError,
     );
-  }, [state, report]);
+  }, [state, report, t]);
 
   const reset = useCallback(() => {
     resetDesign();
     setResetConfirming(false);
-    report("success", "تمت إعادة الضبط إلى القيم الافتراضية");
-  }, [resetDesign, report]);
+    report("success", t.toasts.resetOk);
+  }, [resetDesign, report, t]);
 
   const requestReset = useCallback(() => setResetConfirming(true), []);
   const clearResetConfirm = useCallback(() => setResetConfirming(false), []);
@@ -112,17 +128,14 @@ export function useDesignActions(): DesignActions {
             ? (parsed as { design: unknown }).design
             : parsed;
         const ok = sanitizeState(payload) !== null && importDesign(payload);
-        report(
-          ok ? "success" : "error",
-          ok ? "تم استيراد الحالة بنجاح" : "ملف JSON غير صالح لنظام التصميم.",
-        );
+        report(ok ? "success" : "error", ok ? t.toasts.importOk : t.toasts.importInvalid);
       } catch {
-        report("error", "تعذر قراءة ملف JSON.");
+        report("error", t.toasts.importReadError);
       } finally {
         setBusy(false);
       }
     },
-    [importDesign, report],
+    [importDesign, report, t],
   );
 
   return {

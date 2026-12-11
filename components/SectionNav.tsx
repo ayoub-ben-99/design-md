@@ -13,6 +13,7 @@ import {
   Zap,
 } from "lucide-react";
 import { SECTIONS, type SectionId } from "@/lib/presets";
+import { useI18n } from "@/context/I18nContext";
 import { cn } from "@/lib/cn";
 
 const ICONS = {
@@ -27,21 +28,19 @@ const ICONS = {
   layout: LayoutGrid,
 } as const;
 
-const SHORT_LABELS: Record<SectionId, string> = {
-  fonts: "الخطوط",
-  colors: "الألوان",
-  shadows: "الظلال",
-  radii: "الحواف",
-  spacing: "المسافات",
-  buttons: "الأزرار",
-  motion: "الحركة",
-  icons: "الأيقونات",
-  layout: "التخطيط",
-};
-
 export function SectionNav({ iconSize }: { iconSize: number }) {
+  const { t } = useI18n();
   const [active, setActive] = useState<SectionId>("fonts");
   const observerRef = useRef<IntersectionObserver | null>(null);
+  const listRef = useRef<HTMLUListElement>(null);
+
+  // Keep the active tab visible in the horizontally scrolling nav.
+  useEffect(() => {
+    const link = listRef.current?.querySelector<HTMLAnchorElement>(
+      `[data-nav-id="${active}"]`,
+    );
+    link?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [active]);
 
   useEffect(() => {
     const elements = SECTIONS.map((section) =>
@@ -72,10 +71,14 @@ export function SectionNav({ iconSize }: { iconSize: number }) {
 
   return (
     <nav
-      aria-label="التنقل بين أقسام الخيارات"
+      aria-label={t.nav.label}
       className="sticky top-[var(--preview-sticky-height,0px)] z-20 -mx-4 border-b border-app-border bg-app-bg/95 px-4 py-2 backdrop-blur-md sm:-mx-6 sm:px-6 lg:static lg:mx-0 lg:rounded-[var(--app-radius-panel)] lg:border lg:bg-app-surface lg:px-2 lg:shadow-[var(--app-shadow-panel)] lg:backdrop-blur-none"
     >
-      <ul className="flex gap-1 overflow-x-auto scrollbar-slim" role="list">
+      <ul
+        ref={listRef}
+        className="flex gap-1 overflow-x-auto scrollbar-slim"
+        role="list"
+      >
         {SECTIONS.map((section, index) => {
           const Icon = ICONS[section.id];
           const isActive = active === section.id;
@@ -83,6 +86,7 @@ export function SectionNav({ iconSize }: { iconSize: number }) {
             <li key={section.id} className="shrink-0">
               <a
                 href={`#section-${section.id}`}
+                data-nav-id={section.id}
                 aria-current={isActive ? "true" : undefined}
                 className={cn(
                   "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-colors",
@@ -95,7 +99,7 @@ export function SectionNav({ iconSize }: { iconSize: number }) {
                 <span className="font-mono text-[9px] opacity-60">
                   {String(index + 1).padStart(2, "0")}
                 </span>
-                {SHORT_LABELS[section.id]}
+                {t.sectionMeta[section.id].title}
               </a>
             </li>
           );

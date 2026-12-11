@@ -33,28 +33,27 @@ export function JsonLd({ data }: JsonLdProps) {
   );
 }
 
-export function buildBuilderSchema(): SoftwareApplicationSchema {
+/** Builds the SoftwareApplication schema from the active dictionary. */
+export function buildBuilderSchema(
+  description: string,
+  featureList: readonly string[],
+  locale = "ar",
+): SoftwareApplicationSchema {
   return {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
     name: SITE.name,
     applicationCategory: "DesignApplication",
     operatingSystem: "Web",
-    description: SITE.description,
+    description,
     url: SITE.baseUrl,
-    inLanguage: "ar",
+    inLanguage: locale,
     isAccessibleForFree: true,
     offers: {
       "@type": "Offer",
       price: "0",
       priceCurrency: "USD",
     },
-    featureList: [
-      "اختيار الخطوط ومقاييس الأحجام",
-      "باليتات ألوان جاهزة مع تحقق WCAG AA",
-      "توليد ملف design.md",
-      "CSS variables وtailwind.config",
-      "تصدير JSON وإعادة الاستيراد",
-    ],
+    featureList: [...featureList],
   };
 }

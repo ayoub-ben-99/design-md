@@ -3,11 +3,14 @@
 import { useRef, useState } from "react";
 import { Check, ChevronDown, Copy, FileCode2 } from "lucide-react";
 import { gsap, prefersReducedMotion, useGSAP } from "@/lib/gsap";
+import { useI18n } from "@/context/I18nContext";
 import { IconButton } from "@/components/ui/IconButton";
 import { cn } from "@/lib/cn";
+import { interpolate } from "@/lib/locale";
 import type { DesignActions } from "@/hooks/useDesignActions";
 
 export function MdPreview({ actions }: { actions: DesignActions }) {
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const contentRef = useRef<HTMLDivElement>(null);
   const { markdown, mdFileName, copyMd, copied, busy } = actions;
@@ -58,10 +61,10 @@ export function MdPreview({ actions }: { actions: DesignActions }) {
               id="md-preview-heading"
               className="block text-sm font-bold text-app-text"
             >
-              معاينة نص design.md
+              {t.md.title}
             </span>
             <span className="block truncate font-mono text-[11px] text-app-muted" dir="ltr">
-              {mdFileName} · {lineCount} سطرًا
+              {mdFileName} · {interpolate(t.md.linesCount, { count: lineCount })}
             </span>
           </span>
           <ChevronDown
@@ -75,7 +78,7 @@ export function MdPreview({ actions }: { actions: DesignActions }) {
           />
         </button>
         <IconButton
-          label={copied ? "تم النسخ" : "نسخ محتوى design.md"}
+          label={copied ? t.md.copied : t.md.copy}
           size="sm"
           disabled={busy}
           onClick={() => {
@@ -100,13 +103,11 @@ export function MdPreview({ actions }: { actions: DesignActions }) {
           <pre
             dir="ltr"
             className="max-h-[24rem] overflow-auto rounded-[var(--app-radius-control)] border border-app-border bg-app-muted-bg/60 p-3 font-mono text-[11px] leading-relaxed text-app-text scrollbar-slim"
-            aria-label="نص ملف design.md الكامل"
+            aria-label={t.md.preAria}
           >
             {markdown}
           </pre>
-          <p className="mt-2 text-[11px] text-app-muted">
-            المحتوى يتحدث تلقائيا مع كل تغيير. حمّل الملف من الشريط السفلي.
-          </p>
+          <p className="mt-2 text-[11px] text-app-muted">{t.md.note}</p>
         </div>
       ) : null}
     </section>

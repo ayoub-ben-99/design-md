@@ -21,6 +21,7 @@ import {
   TYPE_SCALES,
   buildColors,
 } from "@/lib/presets";
+import { isLocale } from "@/lib/locale";
 import type { ColorValues, DesignAction, DesignState } from "@/types/design";
 
 interface KeyedOption<T extends string | number> {
@@ -78,6 +79,7 @@ export function sanitizeState(value: unknown): DesignState | null {
       : "custom";
 
   return {
+    locale: isLocale(candidate.locale) ? candidate.locale : DEFAULT_STATE.locale,
     projectName:
       typeof candidate.projectName === "string"
         ? candidate.projectName.slice(0, 80)
@@ -140,6 +142,9 @@ export function designReducer(
   action: DesignAction,
 ): DesignState {
   switch (action.type) {
+    case "setLocale":
+      return { ...state, locale: action.value };
+
     case "setProjectName":
       return { ...state, projectName: action.value.slice(0, 80) };
 

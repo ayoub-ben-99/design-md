@@ -2,6 +2,7 @@
 
 import { Layers } from "lucide-react";
 import { useDesign } from "@/context/DesignContext";
+import { useI18n } from "@/context/I18nContext";
 import { RADIUS_BY_KEY, SHADOWS } from "@/lib/presets";
 import { SectionShell } from "@/components/ui/SectionShell";
 import { RadioCardGroup } from "@/components/ui/RadioCardGroup";
@@ -17,18 +18,20 @@ export function ShadowsSection({
   stroke: number;
 }) {
   const { state, dispatch } = useDesign();
+  const { t } = useI18n();
+  const copy = t.sections.shadows;
   const radius = RADIUS_BY_KEY[state.radius].value;
 
   return (
     <SectionShell
       id="shadows"
       index={index}
-      title="الظلال"
-      description="عمق واحد متسق للسطح. الظل يرتفع معه كل المحتوى، لا بعضه فقط."
+      title={t.sectionMeta.shadows.title}
+      description={t.sectionMeta.shadows.description}
       icon={<Layers size={iconSize} strokeWidth={stroke} aria-hidden="true" />}
     >
       <RadioCardGroup<ShadowKey>
-        legend="اختر مستوى الظل"
+        legend={copy.legend}
         name="shadow"
         options={SHADOWS.map((shadow) => ({
           value: shadow.key,
@@ -44,7 +47,7 @@ export function ShadowsSection({
               />
             </span>
           ),
-          description: shadow.value === "none" ? "بدون" : undefined,
+          description: shadow.value === "none" ? copy.token : undefined,
         }))}
         value={state.shadow}
         onChange={(value) => dispatch({ type: "setShadow", value })}
@@ -53,9 +56,7 @@ export function ShadowsSection({
       />
 
       <div className="border border-app-border bg-app-muted-bg/60 px-3 py-2 font-mono text-[11px] leading-relaxed text-app-text" style={{ borderRadius: "var(--app-radius-control)" }} dir="ltr">
-        <span className="text-app-muted">
-          --shadow-card:
-        </span>{" "}
+        <span className="text-app-muted">{copy.token}</span>{" "}
         {SHADOWS.find((shadow) => shadow.key === state.shadow)?.value}
       </div>
     </SectionShell>

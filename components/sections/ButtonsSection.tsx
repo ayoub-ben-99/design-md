@@ -2,6 +2,7 @@
 
 import { MousePointerClick } from "lucide-react";
 import { useDesign } from "@/context/DesignContext";
+import { useI18n } from "@/context/I18nContext";
 import { BUTTON_SIZES, BUTTON_STYLES } from "@/lib/presets";
 import { SectionShell } from "@/components/ui/SectionShell";
 import { ControlRow } from "@/components/ui/ControlRow";
@@ -31,32 +32,34 @@ export function ButtonsSection({
   stroke: number;
 }) {
   const { state, dispatch } = useDesign();
+  const { t } = useI18n();
+  const copy = t.sections.buttons;
 
   return (
     <SectionShell
       id="buttons"
       index={index}
-      title="الأزرار"
-      description="أربعة أنماط دلالية وثلاثة أحجام، وقاعدة: إجراء أساسي واحد لكل سياق."
+      title={t.sectionMeta.buttons.title}
+      description={t.sectionMeta.buttons.description}
       icon={
         <MousePointerClick size={iconSize} strokeWidth={stroke} aria-hidden="true" />
       }
     >
-      <ControlRow label="نمط الأزرار">
+      <ControlRow label={copy.styleLabel}>
         <RadioCardGroup<ButtonStyleKey>
-          legend="اختر نمط الأزرار"
+          legend={copy.styleLegend}
           name="buttonStyle"
           options={BUTTON_STYLES.map((style) => ({
             value: style.key,
             label: style.label,
-            description: style.latinLabel,
+            description: style.key,
             preview: (
               <span className="flex h-10 items-center justify-center">
                 <span
                   className={`inline-flex h-7 items-center justify-center px-3 text-[11px] font-semibold ${styleClasses(style.key)}`}
                   style={{ borderRadius: "var(--app-radius-control)" }}
                 >
-                  زر
+                  {copy.sample}
                 </span>
               </span>
             ),
@@ -67,9 +70,9 @@ export function ButtonsSection({
         />
       </ControlRow>
 
-      <ControlRow label="حجم الأزرار" hint="الأحجام ترتبط بهدف لمس لا يقل عن 32px.">
+      <ControlRow label={copy.sizeLabel} hint={copy.sizeHint}>
         <RadioCardGroup<ButtonSizeKey>
-          legend="اختر حجم الأزرار"
+          legend={copy.sizeLegend}
           name="buttonSize"
           options={BUTTON_SIZES.map((size) => ({
             value: size.key,
@@ -84,7 +87,7 @@ export function ButtonsSection({
                     borderRadius: "var(--app-radius-control)",
                   }}
                 >
-                  زر
+                  {copy.sample}
                 </span>
               </span>
             ),

@@ -1,15 +1,23 @@
 import type { Metadata, Viewport } from "next";
+import type { ReactNode } from "react";
 import { fontVariables } from "@/lib/fonts";
 import { buildMetadata } from "@/lib/seo/buildMetadata";
-import { SITE } from "@/constants/site";
+import { getLocale, getLocaleConfig } from "@/lib/seo/locale";
+import { getDictionary } from "@/lib/i18n";
 import { DesignProvider } from "@/context/DesignContext";
+import { I18nProvider } from "@/context/I18nContext";
 import "./globals.css";
 
-export const metadata: Metadata = buildMetadata({
-  title: SITE.title,
-  description: SITE.description,
-  path: "/",
-});
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  const t = await getDictionary(locale);
+  return buildMetadata({
+    title: t.meta.title,
+    description: t.meta.description,
+    path: "/",
+    locale,
+  });
+}
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -21,19 +29,32 @@ export const viewport: Viewport = {
   colorScheme: "light dark",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
-}: Readonly<{ children: React.ReactNode }>) {
+}: Readonly<{ children: ReactNode }>) {
+  const { locale, lang, dir } = await getLocaleConfig();
+  const [dictionary, arabicDictionary, englishDictionary] = await Promise.all([
+    getDictionary(locale),
+    getDictionary("ar"),
+    getDictionary("en"),
+  ]);
+  const samples = {
+    rtl: arabicDictionary.preview,
+    ltr: englishDictionary.preview,
+  };
+
   return (
-    <html lang={SITE.lang} dir={SITE.dir} suppressHydrationWarning>
+    <html lang={lang} dir={dir} suppressHydrationWarning>
       <body className={`${fontVariables} min-h-dvh antialiased`}>
         <a
           href="#options-panel"
           className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:start-3 focus:z-50 focus:rounded-lg focus:bg-app-surface focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-app-text focus:shadow-lg"
         >
-          تخطَّ إلى لوحة الخيارات
+          {dictionary.skipToOptions}
         </a>
-        <DesignProvider>{children}</DesignProvider>
+        <I18nProvider locale={locale} dictionary={dictionary} samples={samples}>
+          <DesignProvider initialLocale={locale}>{children}</DesignProvider>
+        </I18nProvider>
       </body>
     </html>
   );

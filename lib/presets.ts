@@ -31,6 +31,8 @@ type FontSubset = "arabic" | "latin" | "latin-ext";
 export interface FontOption {
   key: FontKey;
   label: string;
+  /** English name written into design.md. */
+  nameEn: string;
   family: string;
   importName: string;
   cssVar: string;
@@ -46,6 +48,7 @@ export const FONTS: readonly FontOption[] = [
   {
     key: "inter",
     label: "Inter",
+    nameEn: "Inter",
     family: "Inter",
     importName: "Inter",
     cssVar: "--font-inter",
@@ -59,6 +62,7 @@ export const FONTS: readonly FontOption[] = [
   {
     key: "poppins",
     label: "Poppins",
+    nameEn: "Poppins",
     family: "Poppins",
     importName: "Poppins",
     cssVar: "--font-poppins",
@@ -72,6 +76,7 @@ export const FONTS: readonly FontOption[] = [
   {
     key: "cairo",
     label: "Cairo",
+    nameEn: "Cairo",
     family: "Cairo",
     importName: "Cairo",
     cssVar: "--font-cairo",
@@ -85,6 +90,7 @@ export const FONTS: readonly FontOption[] = [
   {
     key: "tajawal",
     label: "Tajawal",
+    nameEn: "Tajawal",
     family: "Tajawal",
     importName: "Tajawal",
     cssVar: "--font-tajawal",
@@ -98,6 +104,7 @@ export const FONTS: readonly FontOption[] = [
   {
     key: "ibmPlexSansArabic",
     label: "IBM Plex Sans Arabic",
+    nameEn: "IBM Plex Sans Arabic",
     family: "IBM Plex Sans Arabic",
     importName: "IBM_Plex_Sans_Arabic",
     cssVar: "--font-ibm-plex-sans-arabic",
@@ -111,6 +118,7 @@ export const FONTS: readonly FontOption[] = [
   {
     key: "spaceGrotesk",
     label: "Space Grotesk",
+    nameEn: "Space Grotesk",
     family: "Space Grotesk",
     importName: "Space_Grotesk",
     cssVar: "--font-space-grotesk",
@@ -124,6 +132,7 @@ export const FONTS: readonly FontOption[] = [
   {
     key: "playfairDisplay",
     label: "Playfair Display",
+    nameEn: "Playfair Display",
     family: "Playfair Display",
     importName: "Playfair_Display",
     cssVar: "--font-playfair-display",
@@ -137,6 +146,7 @@ export const FONTS: readonly FontOption[] = [
   {
     key: "jetBrainsMono",
     label: "JetBrains Mono",
+    nameEn: "JetBrains Mono",
     family: "JetBrains Mono",
     importName: "JetBrains_Mono",
     cssVar: "--font-jetbrains-mono",
@@ -165,12 +175,19 @@ export function fontStack(key: FontKey): string {
   return `var(${font.cssVar}), ${font.webFallbacks.join(", ")}`;
 }
 
+/** Literal CSS font stack, valid outside this app (for the generated file). */
+export function literalFontStack(key: FontKey): string {
+  const font = FONT_BY_KEY[key];
+  return `"${font.family}", ${font.webFallbacks.join(", ")}`;
+}
+
 /* -------------------------------------------------------------------------- */
 /*  Type scale                                                                 */
 /* -------------------------------------------------------------------------- */
 
 export interface TypeScaleOption {
   key: TypeScaleKey;
+  /** Short English label used by the UI chip and design.md. */
   label: string;
   ratio: number;
   note: string;
@@ -179,21 +196,21 @@ export interface TypeScaleOption {
 export const TYPE_SCALES: readonly TypeScaleOption[] = [
   {
     key: "small",
-    label: "صغير",
+    label: "Small",
     ratio: 1.125,
-    note: "هدوء وكثافة معلومات عالية",
+    note: "Calm and information-dense",
   },
   {
     key: "medium",
-    label: "متوسط",
+    label: "Medium",
     ratio: 1.25,
-    note: "توازن بين القراءة والتميز",
+    note: "Balanced reading and hierarchy",
   },
   {
     key: "large",
-    label: "كبير",
+    label: "Large",
     ratio: 1.333,
-    note: "عناوين درامية ومساحة بصرية أوسع",
+    note: "Dramatic headings with more breathing room",
   },
 ] as const;
 
@@ -246,20 +263,20 @@ export function buildTypeSystem(scale: TypeScaleKey): TypeSystem {
     base: TYPE_BASE_PX,
     sizes,
     weights: [
-      { name: "regular", value: 400, usage: "نص أساسي" },
-      { name: "medium", value: 500, usage: "تسميات وأزرار" },
-      { name: "semibold", value: 600, usage: "عناوين فرعية" },
-      { name: "bold", value: 700, usage: "عناوين رئيسية" },
+      { name: "regular", value: 400, usage: "Body copy" },
+      { name: "medium", value: 500, usage: "Labels and buttons" },
+      { name: "semibold", value: 600, usage: "Subheadings" },
+      { name: "bold", value: 700, usage: "Main headings" },
     ],
     lineHeights: [
-      { name: "tight", value: 1.15, usage: "عناوين كبيرة" },
-      { name: "snug", value: 1.3, usage: "عناوين فرعية" },
-      { name: "normal", value: 1.6, usage: "نص أساسي" },
+      { name: "tight", value: 1.15, usage: "Large headings" },
+      { name: "snug", value: 1.3, usage: "Subheadings" },
+      { name: "normal", value: 1.6, usage: "Body copy" },
     ],
     letterSpacing: [
-      { name: "tight", value: "-0.01em", usage: "العناوين" },
-      { name: "normal", value: "0", usage: "النص" },
-      { name: "wide", value: "0.02em", usage: "الشارات والتسميات" },
+      { name: "tight", value: "-0.01em", usage: "Headings" },
+      { name: "normal", value: "0", usage: "Body" },
+      { name: "wide", value: "0.02em", usage: "Badges and labels" },
     ],
   };
 }
@@ -286,28 +303,30 @@ export const COLOR_ROLES: readonly ColorRole[] = [
   "error",
 ] as const;
 
+/** English role labels, used by the UI and written into design.md. */
 export const COLOR_ROLE_LABELS: Record<ColorRole, string> = {
-  primary: "أساسي",
-  secondary: "ثانوي",
-  accent: "تمييز",
-  background: "الخلفية",
-  surface: "السطح",
-  text: "النص",
-  success: "نجاح",
-  warning: "تحذير",
-  error: "خطأ",
+  primary: "Primary",
+  secondary: "Secondary",
+  accent: "Accent",
+  background: "Background",
+  surface: "Surface",
+  text: "Text",
+  success: "Success",
+  warning: "Warning",
+  error: "Error",
 };
 
+/** English role purposes written into the design.md color table. */
 export const COLOR_ROLE_DESCRIPTIONS: Record<ColorRole, string> = {
-  primary: "الإجراء الرئيسي والعناصر المميزة",
-  secondary: "الإجراء البديل والعناصر المساندة",
-  accent: "لفت الانتباه والروابط",
-  background: "خلفية الصفحة الكاملة",
-  surface: "البطاقات والحقول واللوحات",
-  text: "النص الأساسي والمحتوى",
-  success: "تأكيد النجاح والاكتمال",
-  warning: "التنبيه والتحذير",
-  error: "الأخطاء والإجراءات التدميرية",
+  primary: "Main action and highlighted elements",
+  secondary: "Alternative action and supporting elements",
+  accent: "Attention, links and emphasis",
+  background: "Full page background",
+  surface: "Cards, fields and panels",
+  text: "Primary content color",
+  success: "Positive confirmation and completion",
+  warning: "Caution and attention",
+  error: "Errors and destructive actions",
 };
 
 export interface Palette {
@@ -321,8 +340,8 @@ export interface Palette {
 export const PALETTES: readonly Palette[] = [
   {
     id: "ocean",
-    name: "محيط",
-    description: "أزرق هادئ وفيروزي، طابع مؤسسي نظيف.",
+    name: "Ocean",
+    description: "Calm blue and teal with a clean, corporate tone.",
     light: {
       primary: "#2563eb",
       secondary: "#0ea5e9",
@@ -348,8 +367,8 @@ export const PALETTES: readonly Palette[] = [
   },
   {
     id: "sunset",
-    name: "غروب",
-    description: "برتقالي دافئ ووردي، طاقة تسويقية.",
+    name: "Sunset",
+    description: "Warm orange and pink with marketing energy.",
     light: {
       primary: "#ea580c",
       secondary: "#db2777",
@@ -375,8 +394,8 @@ export const PALETTES: readonly Palette[] = [
   },
   {
     id: "forest",
-    name: "غابة",
-    description: "أخضر طبيعي مع لمسة ليمونية، استدامة وثقة.",
+    name: "Forest",
+    description: "Natural green with a lemon accent: trust and sustainability.",
     light: {
       primary: "#15803d",
       secondary: "#0f766e",
@@ -402,8 +421,8 @@ export const PALETTES: readonly Palette[] = [
   },
   {
     id: "violet",
-    name: "بنفسجي",
-    description: "بنفسجي عميق حديث، منتجات تقنية وإبداعية.",
+    name: "Violet",
+    description: "Deep modern violet for technical and creative products.",
     light: {
       primary: "#7c3aed",
       secondary: "#c026d3",
@@ -429,8 +448,8 @@ export const PALETTES: readonly Palette[] = [
   },
   {
     id: "brutal",
-    name: "صلب",
-    description: "أسود وأصفر عالٍ التباين، نيو‑بروتاليزم.",
+    name: "Brutal",
+    description: "High-contrast black and yellow, neo-brutalism.",
     light: {
       primary: "#111111",
       secondary: "#3f3f46",
@@ -456,8 +475,8 @@ export const PALETTES: readonly Palette[] = [
   },
   {
     id: "rose",
-    name: "ورد",
-    description: "وردي دافئ مع رمادي مزرق، هدوء راقٍ.",
+    name: "Rose",
+    description: "Warm rose with blue-grey neutrals, quiet and refined.",
     light: {
       primary: "#be123c",
       secondary: "#9d174d",
@@ -494,8 +513,8 @@ export const PALETTE_BY_ID: Record<PaletteId, Palette> = PALETTES.reduce(
 export const DEFAULT_PALETTE_ID: PaletteId = "ocean";
 
 export const COLOR_MODES: readonly { key: ColorMode; label: string }[] = [
-  { key: "light", label: "فاتح" },
-  { key: "dark", label: "داكن" },
+  { key: "light", label: "Light" },
+  { key: "dark", label: "Dark" },
 ] as const;
 
 /* -------------------------------------------------------------------------- */
@@ -513,22 +532,22 @@ export interface SurfaceLevel {
 export const SURFACE_LEVELS: readonly SurfaceLevel[] = [
   {
     token: "overlay",
-    label: "سطح علوي",
-    usage: "النوافذ المنبثقة والقوائم",
+    label: "Overlay surface",
+    usage: "Dialogs and menus",
     mixTarget: "background",
     weight: 0.06,
   },
   {
     token: "elevated",
-    label: "سطح مرتفع",
-    usage: "أقسام الإعدادات والتبويبات النشطة",
+    label: "Elevated surface",
+    usage: "Settings groups and active tabs",
     mixTarget: "text",
     weight: 0.025,
   },
   {
     token: "sunken",
-    label: "سطح غائر",
-    usage: "المناطق الخلفية للعناصر التفاعلية",
+    label: "Sunken surface",
+    usage: "Recessed areas behind interactive elements",
     mixTarget: "text",
     weight: 0.06,
   },
@@ -546,9 +565,9 @@ export interface StateStyle {
 }
 
 export const STATE_STYLES: readonly StateStyle[] = [
-  { token: "hover", label: "تحويم", mixTarget: "text", weight: 0.06 },
-  { token: "active", label: "ضغط", mixTarget: "text", weight: 0.14 },
-  { token: "soft-tint", label: "صبغة ناعمة", mixTarget: "surface", weight: 0.86 },
+  { token: "hover", label: "Hover", mixTarget: "text", weight: 0.06 },
+  { token: "active", label: "Pressed", mixTarget: "text", weight: 0.14 },
+  { token: "soft-tint", label: "Soft tint", mixTarget: "surface", weight: 0.86 },
 ];
 
 /* -------------------------------------------------------------------------- */
@@ -565,33 +584,33 @@ export interface ShadowOption {
 export const SHADOWS: readonly ShadowOption[] = [
   {
     key: "none",
-    label: "بدون ظل",
+    label: "None",
     value: "none",
-    description: "واجهة مسطحة تماما، الاعتماد على الحدود والمسافات",
+    description: "Flat interface that relies on borders and spacing",
   },
   {
     key: "soft",
-    label: "ناعم",
+    label: "Soft",
     value: "0 2px 8px rgba(0, 0, 0, 0.06)",
-    description: "فصل خفيف للسطح عن الخلفية",
+    description: "A light separation of the surface from the background",
   },
   {
     key: "medium",
-    label: "متوسط",
+    label: "Medium",
     value: "0 6px 16px rgba(0, 0, 0, 0.12)",
-    description: "بطاقات مرتفعة ونوافذ منبثقة",
+    description: "Raised cards and dialogs",
   },
   {
     key: "sharp",
-    label: "حاد",
+    label: "Sharp",
     value: "0 10px 30px rgba(0, 0, 0, 0.25)",
-    description: "تركيز درامي على العناصر العائمة",
+    description: "Dramatic focus on floating elements",
   },
   {
     key: "solid",
-    label: "صلب",
+    label: "Solid",
     value: "6px 6px 0 #000000",
-    description: "ظل نيو‑بروتاليزم بدون تمويه",
+    description: "Neo-brutalist shadow with no blur",
   },
 ] as const;
 
@@ -615,11 +634,11 @@ export interface RadiusOption {
 }
 
 export const RADII: readonly RadiusOption[] = [
-  { key: "none", label: "بدون", value: "0px", px: 0 },
-  { key: "small", label: "صغيرة", value: "4px", px: 4 },
-  { key: "medium", label: "متوسطة", value: "8px", px: 8 },
-  { key: "large", label: "كبيرة", value: "16px", px: 16 },
-  { key: "full", label: "دائرية كاملة", value: "9999px", px: 9999 },
+  { key: "none", label: "None", value: "0px", px: 0 },
+  { key: "small", label: "Small", value: "4px", px: 4 },
+  { key: "medium", label: "Medium", value: "8px", px: 8 },
+  { key: "large", label: "Large", value: "16px", px: 16 },
+  { key: "full", label: "Full pill", value: "9999px", px: 9999 },
 ] as const;
 
 export const RADIUS_BY_KEY: Record<RadiusKey, RadiusOption> = RADII.reduce(
@@ -644,10 +663,10 @@ export interface BorderOption {
 }
 
 export const BORDERS: readonly BorderOption[] = [
-  { key: "none", label: "بدون", value: "0px", px: 0 },
-  { key: "thin", label: "رفيعة", value: "1px", px: 1 },
-  { key: "medium", label: "متوسطة", value: "2px", px: 2 },
-  { key: "thick", label: "سميكة", value: "4px", px: 4 },
+  { key: "none", label: "None", value: "0px", px: 0 },
+  { key: "thin", label: "Thin", value: "1px", px: 1 },
+  { key: "medium", label: "Medium", value: "2px", px: 2 },
+  { key: "thick", label: "Thick", value: "4px", px: 4 },
 ] as const;
 
 export const BORDER_BY_KEY: Record<BorderKey, BorderOption> = BORDERS.reduce(
@@ -678,22 +697,22 @@ const buildSpacingScale = (values: readonly number[]) =>
 export const SPACING_OPTIONS: readonly SpacingOption[] = [
   {
     key: "compact",
-    label: "مضغوطة",
-    description: "خطوات كثيفة: قفزة أسرع من 24 إلى 64",
+    label: "Compact",
+    description: "Dense steps with a faster jump from 24 to 64",
     multiplier: 0.75,
     scale: buildSpacingScale([4, 6, 8, 12, 16, 24, 32, 64]),
   },
   {
     key: "comfortable",
-    label: "مريحة",
-    description: "الأساس الموصى به: تدرج ثابت من 4 إلى 64",
+    label: "Comfortable",
+    description: "The recommended default: an even ramp from 4 to 64",
     multiplier: 1,
     scale: buildSpacingScale([4, 8, 12, 16, 24, 32, 48, 64]),
   },
   {
     key: "wide",
-    label: "واسعة",
-    description: "مساحة تنفس أوسع في الخطوات الوسطى",
+    label: "Wide",
+    description: "More breathing room in the middle steps",
     multiplier: 1.25,
     scale: buildSpacingScale([4, 8, 16, 24, 32, 44, 56, 64]),
   },
@@ -715,34 +734,29 @@ export const SPACING_BY_KEY: Record<SpacingKey, SpacingOption> =
 export interface ButtonStyleOption {
   key: ButtonStyleKey;
   label: string;
-  latinLabel: string;
   description: string;
 }
 
 export const BUTTON_STYLES: readonly ButtonStyleOption[] = [
   {
     key: "solid",
-    label: "صلب",
-    latinLabel: "Solid",
-    description: "أعلى أولوية، إجراء واحد في كل سياق",
+    label: "Solid",
+    description: "Highest priority: one per context",
   },
   {
     key: "outline",
-    label: "محدد",
-    latinLabel: "Outline",
-    description: "أولوية متوسطة بحد ظاهر",
+    label: "Outline",
+    description: "Medium priority with a visible border",
   },
   {
     key: "ghost",
-    label: "شفاف",
-    latinLabel: "Ghost",
-    description: "أولوية منخفضة بدون خلفية",
+    label: "Ghost",
+    description: "Low priority with no background",
   },
   {
     key: "soft",
-    label: "ناعم",
-    latinLabel: "Soft",
-    description: "خلفية خفيفة بتلوين دلالي",
+    label: "Soft",
+    description: "A light background with semantic tint",
   },
 ] as const;
 
@@ -756,9 +770,9 @@ export interface ButtonSizeOption {
 }
 
 export const BUTTON_SIZES: readonly ButtonSizeOption[] = [
-  { key: "sm", label: "صغير", height: 32, paddingInline: 12, fontSize: 14, iconSize: 16 },
-  { key: "md", label: "متوسط", height: 40, paddingInline: 16, fontSize: 16, iconSize: 20 },
-  { key: "lg", label: "كبير", height: 48, paddingInline: 24, fontSize: 18, iconSize: 24 },
+  { key: "sm", label: "Small", height: 32, paddingInline: 12, fontSize: 14, iconSize: 16 },
+  { key: "md", label: "Medium", height: 40, paddingInline: 16, fontSize: 16, iconSize: 20 },
+  { key: "lg", label: "Large", height: 48, paddingInline: 24, fontSize: 18, iconSize: 24 },
 ] as const;
 
 export const BUTTON_SIZE_BY_KEY: Record<ButtonSizeKey, ButtonSizeOption> =
@@ -772,11 +786,11 @@ export const BUTTON_SIZE_BY_KEY: Record<ButtonSizeKey, ButtonSizeOption> =
 
 export interface ComponentSpec {
   name: string;
-  latinName: string;
   description: string;
   properties: { name: string; value: string }[];
 }
 
+/** Component specs written into the design.md "Buttons & components" section. */
 export function buildComponentSpecs(
   state: DesignState,
   shadowValue: string,
@@ -785,75 +799,77 @@ export function buildComponentSpecs(
   const radius = RADIUS_BY_KEY[state.radius].value;
   const button = BUTTON_SIZE_BY_KEY[state.buttonSize];
   const fieldRadius = scaleRadius(state.radius, 0.75);
+  const activeStyle = BUTTON_STYLES.find((style) => style.key === state.buttonStyle);
 
   return [
     {
-      name: "الزر",
-      latinName: "Button",
-      description: "المكوّن الأساسي للإجراءات. نمط واحد لكل سياق.",
+      name: "Button",
+      description: "The primary action component. One style per context.",
       properties: [
-        { name: "الأنماط", value: `${BUTTON_STYLES.find((s) => s.key === state.buttonStyle)?.latinLabel ?? "Solid"} (المعتمد) + Solid / Outline / Ghost / Soft` },
-        { name: "الحجم المعتمد", value: `${button.label} (${button.key})` },
-        { name: "أقل ارتفاع", value: `${button.height}px` },
-        { name: "حشوة أفقية", value: `${button.paddingInline}px` },
-        { name: "حجم الخط", value: `${button.fontSize}px` },
-        { name: "حجم أيقونة الزر", value: `${button.iconSize}px` },
-        { name: "هدف اللمس", value: "≥ 44×44px حول الزر في الواجهات اللمسية" },
-        { name: "الحواف", value: radius },
-        { name: "الحدود", value: borderValue },
-        { name: "الظل", value: shadowValue },
-        { name: "حالة التركيز", value: "outline بسمك 2px بلون primary مع إزاحة 2px" },
-        { name: "حالة التعطيل", value: "opacity 0.5 مع cursor: not-allowed" },
+        { name: "Styles", value: `${activeStyle?.label ?? "Solid"} (default) + Solid / Outline / Ghost / Soft` },
+        { name: "Default size", value: `${button.label} (${button.key})` },
+        { name: "Min height", value: `${button.height}px` },
+        { name: "Inline padding", value: `${button.paddingInline}px` },
+        { name: "Font size", value: `${button.fontSize}px` },
+        { name: "Button icon size", value: `${button.iconSize}px` },
+        { name: "Touch target", value: "≥ 44×44px around the button on touch screens" },
+        { name: "Radius", value: radius },
+        { name: "Border", value: borderValue },
+        { name: "Shadow", value: shadowValue },
+        { name: "Focus state", value: "2px outline in the primary color with a 2px offset" },
+        { name: "Disabled state", value: "opacity 0.5 with cursor: not-allowed" },
       ],
     },
     {
-      name: "حقل الإدخال",
-      latinName: "Input",
-      description: "حقل نصي بحالة تركيز واضحة وخطأ دلالي.",
+      name: "Input",
+      description: "A text field with a clear focus state and semantic error state.",
       properties: [
-        { name: "الارتفاع", value: `${button.height}px` },
-        { name: "حشوة أفقية", value: `${button.paddingInline}px` },
-        { name: "الخلفية", value: "var(--color-surface)" },
-        { name: "الحدود", value: borderValue },
-        { name: "الحواف", value: fieldRadius },
-        { name: "النص التوضيحي", value: "var(--color-muted)" },
-        { name: "حالة الخطأ", value: "border-color: var(--color-error)" },
+        { name: "Height", value: `${button.height}px` },
+        { name: "Inline padding", value: `${button.paddingInline}px` },
+        { name: "Background", value: "var(--color-surface)" },
+        { name: "Border", value: borderValue },
+        { name: "Radius", value: fieldRadius },
+        { name: "Placeholder", value: "var(--color-muted)" },
+        { name: "Error state", value: "border-color: var(--color-error)" },
       ],
     },
     {
-      name: "البطاقة",
-      latinName: "Card",
-      description: "سطح محتوى مستقل مع حشوة متناسقة.",
+      name: "Card",
+      description: "An independent content surface with consistent padding.",
       properties: [
-        { name: "الخلفية", value: "var(--color-surface)" },
-        { name: "الحواف", value: scaleRadius(state.radius, 1.5) },
-        { name: "الحدود", value: borderValue },
-        { name: "الظل", value: shadowValue },
-        { name: "الحشوة", value: "var(--space-4) / var(--space-6)" },
+        { name: "Background", value: "var(--color-surface)" },
+        { name: "Radius", value: scaleRadius(state.radius, 1.5) },
+        { name: "Border", value: borderValue },
+        { name: "Shadow", value: shadowValue },
+        { name: "Padding", value: "var(--space-4) / var(--space-6)" },
       ],
     },
     {
-      name: "الشارة",
-      latinName: "Badge",
-      description: "وسم قصير للتصنيف أو الحالة.",
+      name: "Badge",
+      description: "A short tag for classification or status.",
       properties: [
-        { name: "الحواف", value: "var(--radius-pill) — 9999px" },
-        { name: "الحشوة", value: "2px 8px" },
-        { name: "حجم الخط", value: "var(--text-xs)" },
-        { name: "الوزن", value: "600" },
-        { name: "المتغيرات", value: "primary / success / warning / error" },
+        { name: "Radius", value: "var(--radius-pill) — 9999px" },
+        { name: "Padding", value: "2px 8px" },
+        { name: "Font size", value: "var(--text-xs)" },
+        { name: "Weight", value: "600" },
+        { name: "Variants", value: "primary / success / warning / error" },
       ],
     },
     {
-      name: "النافذة المنبثقة",
-      latinName: "Dialog",
-      description: "طبقة عائمة تحتاج إدارة تركيز وإغلاق بـ Escape.",
+      name: "Dialog",
+      description: "A floating layer that needs focus management and Escape to close.",
       properties: [
-        { name: "الحواف", value: scaleRadius(state.radius, 2) },
-        { name: "الظل", value: state.shadow === "none" ? "0 10px 30px rgba(0,0,0,0.25) (الطبقات العائمة تحتاج ظلا دائما)" : shadowValue },
-        { name: "الحدود", value: borderValue },
-        { name: "الحشوة", value: "var(--space-6)" },
-        { name: "غطاء الخلفية", value: "rgba(0, 0, 0, 0.5)" },
+        { name: "Radius", value: scaleRadius(state.radius, 2) },
+        {
+          name: "Shadow",
+          value:
+            state.shadow === "none"
+              ? "0 10px 30px rgba(0,0,0,0.25) (floating layers always need a shadow)"
+              : shadowValue,
+        },
+        { name: "Border", value: borderValue },
+        { name: "Padding", value: "var(--space-6)" },
+        { name: "Backdrop", value: "rgba(0, 0, 0, 0.5)" },
       ],
     },
   ];
@@ -878,8 +894,8 @@ export interface MotionOption {
 export const MOTION_OPTIONS: readonly MotionOption[] = [
   {
     key: "none",
-    label: "بدون",
-    description: "نقل الحالة فوريا بدون أي حركة",
+    label: "None",
+    description: "State changes instantly with no motion",
     duration: 0,
     ease: "linear",
     gsapEase: "none",
@@ -889,8 +905,8 @@ export const MOTION_OPTIONS: readonly MotionOption[] = [
   },
   {
     key: "subtle",
-    label: "خفيفة",
-    description: "حركة توضيحية هادئة لا تُلهي",
+    label: "Subtle",
+    description: "A quiet clarifying motion that never distracts",
     duration: 150,
     ease: "cubic-bezier(0.2, 0, 0, 1)",
     gsapEase: "power1.out",
@@ -900,8 +916,8 @@ export const MOTION_OPTIONS: readonly MotionOption[] = [
   },
   {
     key: "moderate",
-    label: "متوسطة",
-    description: "إحساس واضح بالتغيير مع بقاء الأداء",
+    label: "Moderate",
+    description: "A clear sense of change while staying fast",
     duration: 300,
     ease: "cubic-bezier(0.16, 1, 0.3, 1)",
     gsapEase: "power2.out",
@@ -911,8 +927,8 @@ export const MOTION_OPTIONS: readonly MotionOption[] = [
   },
   {
     key: "expressive",
-    label: "معبّرة",
-    description: "دخول مسرحي وعناصر تتجاوز موضعها قليلا",
+    label: "Expressive",
+    description: "A dramatic entrance with a slight overshoot",
     duration: 600,
     ease: "cubic-bezier(0.34, 1.56, 0.64, 1)",
     gsapEase: "back.out(1.4)",
@@ -942,8 +958,8 @@ export const ICON_SIZES: readonly IconSize[] = [16, 20, 24];
 /* -------------------------------------------------------------------------- */
 
 export const DIRECTIONS: readonly { key: Direction; label: string }[] = [
-  { key: "rtl", label: "من اليمين إلى اليسار" },
-  { key: "ltr", label: "من اليسار إلى اليمين" },
+  { key: "rtl", label: "Right to left" },
+  { key: "ltr", label: "Left to right" },
 ] as const;
 
 export const CONTAINER_WIDTHS: readonly ContainerWidth[] = [1024, 1280, 1440];
@@ -962,16 +978,20 @@ export const GUTTER_PX = 24;
 /*  UX copy                                                                    */
 /* -------------------------------------------------------------------------- */
 
+/**
+ * Ordered list of option sections. Titles and descriptions are translated in
+ * lib/dictionaries and keyed by `id`, so this list stays locale independent.
+ */
 export const SECTIONS = [
-  { id: "fonts", title: "الخطوط", description: "خط العناوين وخط النص ومقياس الأحجام" },
-  { id: "colors", title: "الألوان", description: "الأدوار والباليتات والتباين" },
-  { id: "shadows", title: "الظلال", description: "عمق السطوح والطبقات" },
-  { id: "radii", title: "الحواف والإطارات", description: "استدارة الزوايا وسماكة الحدود" },
-  { id: "spacing", title: "المسافات", description: "مقياس من 4 إلى 64 بكسل" },
-  { id: "buttons", title: "الأزرار", description: "الأنماط والأحجام" },
-  { id: "motion", title: "الحركة", description: "المدة والتسارع لكل مستوى" },
-  { id: "icons", title: "الأيقونات", description: "سماكة الخط والحجم الافتراضي" },
-  { id: "layout", title: "التخطيط", description: "الاتجاه والحاوية والشبكة" },
+  { id: "fonts" },
+  { id: "colors" },
+  { id: "shadows" },
+  { id: "radii" },
+  { id: "spacing" },
+  { id: "buttons" },
+  { id: "motion" },
+  { id: "icons" },
+  { id: "layout" },
 ] as const;
 
 export type SectionId = (typeof SECTIONS)[number]["id"];
@@ -989,7 +1009,8 @@ export function buildColors(paletteId: PaletteId): DesignColors {
 }
 
 export const DEFAULT_STATE: DesignState = {
-  projectName: "مشروعي",
+  locale: "ar",
+  projectName: "My Project",
   headlineFont: "cairo",
   bodyFont: "cairo",
   typeScale: "medium",

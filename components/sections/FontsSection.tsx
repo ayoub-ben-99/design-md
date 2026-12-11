@@ -2,13 +2,18 @@
 
 import { Type } from "lucide-react";
 import { useDesign } from "@/context/DesignContext";
+import { useI18n } from "@/context/I18nContext";
 import { FONTS, TYPE_SCALES, buildTypeSystem, formatPx } from "@/lib/presets";
 import { SectionShell } from "@/components/ui/SectionShell";
 import { ControlRow } from "@/components/ui/ControlRow";
 import { RadioCardGroup } from "@/components/ui/RadioCardGroup";
 import type { FontKey } from "@/types/design";
 
-function fontCardOptions(state: { headlineFont: FontKey; bodyFont: FontKey }, mode: "headline" | "body") {
+function fontCardOptions(
+  state: { headlineFont: FontKey; bodyFont: FontKey },
+  mode: "headline" | "body",
+  labels: { adopted: string; supportsArabic: string; latinOnly: string },
+) {
   return FONTS.map((font) => {
     const active = mode === "headline" ? state.headlineFont : state.bodyFont;
     return {
@@ -31,10 +36,10 @@ function fontCardOptions(state: { headlineFont: FontKey; bodyFont: FontKey }, mo
       ),
       description:
         active === font.key
-          ? "المعتمد حاليا"
+          ? labels.adopted
           : font.supportsArabic
-            ? "يدعم العربية"
-            : "لاتيني فقط",
+            ? labels.supportsArabic
+            : labels.latinOnly,
     };
   });
 }
@@ -56,32 +61,39 @@ export function FontsSection({
   stroke: number;
 }) {
   const { state, dispatch } = useDesign();
+  const { t } = useI18n();
+  const copy = t.sections.fonts;
   const type = buildTypeSystem(state.typeScale);
+  const labels = {
+    adopted: copy.adopted,
+    supportsArabic: copy.supportsArabic,
+    latinOnly: copy.latinOnly,
+  };
 
   return (
     <SectionShell
       id="fonts"
       index={index}
-      title="الخطوط"
-      description="خط مستقل للعناوين وخط للنص، ومقياس أحجام مشتق من نسبة ثابتة."
+      title={t.sectionMeta.fonts.title}
+      description={t.sectionMeta.fonts.description}
       icon={<Type size={iconSize} strokeWidth={stroke} aria-hidden="true" />}
     >
-      <ControlRow label="خط العناوين" hint="يُستخدم في العناوين والأرقام الكبيرة.">
+      <ControlRow label={copy.headlineLabel} hint={copy.headlineHint}>
         <RadioCardGroup<FontKey>
-          legend="اختر خط العناوين"
+          legend={copy.headlineLegend}
           name="headlineFont"
-          options={fontCardOptions(state, "headline")}
+          options={fontCardOptions(state, "headline", labels)}
           value={state.headlineFont}
           onChange={(value) => dispatch({ type: "setHeadlineFont", value })}
           columns={2}
         />
       </ControlRow>
 
-      <ControlRow label="خط النص" hint="الأوضح للقراءة الطويلة، ويُفضّل أن يدعم العربية.">
+      <ControlRow label={copy.bodyLabel} hint={copy.bodyHint}>
         <RadioCardGroup<FontKey>
-          legend="اختر خط النص"
+          legend={copy.bodyLegend}
           name="bodyFont"
-          options={fontCardOptions(state, "body")}
+          options={fontCardOptions(state, "body", labels)}
           value={state.bodyFont}
           onChange={(value) => dispatch({ type: "setBodyFont", value })}
           columns={2}
@@ -89,12 +101,12 @@ export function FontsSection({
       </ControlRow>
 
       <ControlRow
-        label="مقياس الأحجام"
-        hint="الأساس 16px وكل درجة = النسبة × الدرجة السابقة."
+        label={copy.scaleLabel}
+        hint={copy.scaleHint}
         action={<span className="font-mono">16 × {type.ratio}^n</span>}
       >
         <RadioCardGroup
-          legend="اختر مقياس أحجام الخط"
+          legend={copy.scaleLegend}
           name="typeScale"
           options={scaleOptions}
           value={state.typeScale}

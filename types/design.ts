@@ -1,4 +1,5 @@
 import type { CSSProperties, Dispatch } from "react";
+import type { Locale } from "@/lib/locale";
 
 export type FontKey =
   | "inter"
@@ -64,6 +65,8 @@ export type ContainerWidth = 1024 | 1280 | 1440;
 export type GridColumns = 4 | 8 | 12;
 
 export interface DesignState {
+  /** Builder UI language. The generated design.md is always English. */
+  locale: Locale;
   projectName: string;
   headlineFont: FontKey;
   bodyFont: FontKey;
@@ -86,6 +89,7 @@ export interface DesignState {
 }
 
 export type DesignAction =
+  | { type: "setLocale"; value: Locale }
   | { type: "setProjectName"; value: string }
   | { type: "setHeadlineFont"; value: FontKey }
   | { type: "setBodyFont"; value: FontKey }

@@ -2,6 +2,7 @@
 
 import { LayoutGrid } from "lucide-react";
 import { useDesign } from "@/context/DesignContext";
+import { useI18n } from "@/context/I18nContext";
 import { CONTAINER_WIDTHS, DIRECTIONS, GRID_COLUMNS } from "@/lib/presets";
 import { SectionShell } from "@/components/ui/SectionShell";
 import { ControlRow } from "@/components/ui/ControlRow";
@@ -18,23 +19,26 @@ export function LayoutSection({
   stroke: number;
 }) {
   const { state, dispatch } = useDesign();
+  const { t } = useI18n();
+  const copy = t.sections.layout;
 
   return (
     <SectionShell
       id="layout"
       index={index}
-      title="التخطيط"
-      description="اتجاه الصفحة وعرض الحاوية وعدد أعمدة الشبكة، مع فجوة ثابتة 24px."
+      title={t.sectionMeta.layout.title}
+      description={t.sectionMeta.layout.description}
       icon={<LayoutGrid size={iconSize} strokeWidth={stroke} aria-hidden="true" />}
     >
-      <ControlRow label="اتجاه الصفحة">
+      <ControlRow label={copy.directionLabel}>
         <RadioCardGroup<Direction>
-          legend="اختر اتجاه الصفحة"
+          legend={copy.directionLegend}
           name="direction"
           options={DIRECTIONS.map((direction) => ({
             value: direction.key,
-            label: direction.key === "rtl" ? "RTL — من اليمين" : "LTR — من اليسار",
-            description: direction.label,
+            label: direction.key.toUpperCase(),
+            description:
+              direction.key === "rtl" ? copy.rtlHint : copy.ltrHint,
           }))}
           value={state.direction}
           onChange={(value) => dispatch({ type: "setDirection", value })}
@@ -42,9 +46,9 @@ export function LayoutSection({
         />
       </ControlRow>
 
-      <ControlRow label="عرض الحاوية">
+      <ControlRow label={copy.containerLabel}>
         <RadioCardGroup<ContainerWidth>
-          legend="اختر عرض الحاوية"
+          legend={copy.containerLegend}
           name="container"
           options={CONTAINER_WIDTHS.map((width) => ({
             value: width,
@@ -64,13 +68,13 @@ export function LayoutSection({
         />
       </ControlRow>
 
-      <ControlRow label="أعمدة الشبكة">
+      <ControlRow label={copy.columnsLabel}>
         <RadioCardGroup<GridColumns>
-          legend="اختر عدد أعمدة الشبكة"
+          legend={copy.columnsLegend}
           name="columns"
           options={GRID_COLUMNS.map((columns) => ({
             value: columns,
-            label: `${columns} عمود`,
+            label: `${columns} ${copy.columnUnit}`,
             preview: (
               <span className="flex h-8 items-center gap-0.5 bg-app-muted-bg/70 px-1.5" style={{ borderRadius: "6px" }}>
                 {Array.from({ length: columns }).map((_, i) => (

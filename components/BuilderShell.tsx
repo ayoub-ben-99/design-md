@@ -4,6 +4,7 @@ import { useRef } from "react";
 import { gsap, prefersReducedMotion, useGSAP } from "@/lib/gsap";
 import { MOTION_BY_KEY } from "@/lib/presets";
 import { useDesign } from "@/context/DesignContext";
+import { useI18n } from "@/context/I18nContext";
 import { useDesignActions } from "@/hooks/useDesignActions";
 import { BuilderHeader } from "@/components/BuilderHeader";
 import { OptionPanel } from "@/components/OptionPanel";
@@ -18,6 +19,7 @@ import { Toast } from "@/components/ui/Toast";
  */
 export function BuilderShell() {
   const { state } = useDesign();
+  const { t } = useI18n();
   const actions = useDesignActions();
   const scope = useRef<HTMLDivElement>(null);
 
@@ -76,9 +78,10 @@ export function BuilderShell() {
       </div>
 
       <footer className="flex flex-wrap items-center justify-between gap-2 px-1 pb-1 text-[11px] text-app-muted">
-        <span>Design MD Builder — أداة لتوليد ملفات تصميم منسقة للبشر والذكاء الاصطناعي.</span>
+        <span>{t.footer.tagline}</span>
         <span className="font-mono" dir="ltr">
-          motion: {MOTION_BY_KEY[state.motion].duration}ms · ease: {MOTION_BY_KEY[state.motion].gsapEase}
+          {t.footer.motionPrefix} {MOTION_BY_KEY[state.motion].duration}ms ·{" "}
+          {t.footer.easePrefix} {MOTION_BY_KEY[state.motion].gsapEase}
         </span>
       </footer>
 

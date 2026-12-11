@@ -5,13 +5,14 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: SITE.name,
     short_name: SITE.shortName,
-    description: SITE.description,
+    description:
+      "Bilingual design-system builder that generates a complete English design.md.",
     start_url: "/",
     display: "standalone",
     background_color: "#f3f4f6",
     theme_color: "#2563eb",
-    lang: SITE.lang,
-    dir: SITE.dir,
+    lang: "ar",
+    dir: "rtl",
     icons: [
       {
         src: "/icon.svg",

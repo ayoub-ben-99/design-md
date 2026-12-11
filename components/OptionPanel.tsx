@@ -2,7 +2,7 @@
 
 import { useMemo, useRef } from "react";
 import { useDesign } from "@/context/DesignContext";
-import { SECTIONS } from "@/lib/presets";
+import { useI18n } from "@/context/I18nContext";
 import { gsap, prefersReducedMotion, useGSAP } from "@/lib/gsap";
 import { FontsSection } from "@/components/sections/FontsSection";
 import { ColorsSection } from "@/components/sections/ColorsSection";
@@ -20,6 +20,7 @@ const CARD_STAGGER_SECONDS = 0.08;
 
 export function OptionPanel() {
   const { state } = useDesign();
+  const { t } = useI18n();
   const scope = useRef<HTMLDivElement>(null);
   const sectionProps = useMemo(
     () => ({ iconSize: state.iconSize, stroke: state.iconStroke }),
@@ -97,7 +98,7 @@ export function OptionPanel() {
         </div>
       </div>
       <p className="px-1 pb-2 text-center text-[11px] text-app-muted">
-        {SECTIONS.length} أقسام · الحالة تُحفظ تلقائيا في هذا المتصفح
+        {t.panel.sections}
       </p>
     </div>
   );

@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
-import { SITE } from "@/constants/site";
+import { LOCALE_META, SITE } from "@/constants/site";
+import { LOCALES, type Locale } from "@/lib/locale";
 
 interface PageMetaInput {
   title: string;
   description: string;
   path?: string;
+  locale?: Locale;
   noIndex?: boolean;
   keywords?: string[];
 }
@@ -13,37 +15,49 @@ function absoluteUrl(path: string): string {
   return new URL(path, SITE.baseUrl).toString();
 }
 
+const LANGUAGE_ALTERNATES = {
+  ar: "?lang=ar",
+  en: "?lang=en",
+  "x-default": "?lang=ar",
+} as const;
+
+/**
+ * Single place that builds every page's metadata. The page itself is
+ * bilingual through the interface language switch, so hreflang alternates
+ * point at the same URL with an explicit `lang` query marker.
+ */
 export function buildMetadata({
   title,
   description,
   path = "/",
+  locale = SITE.defaultLocale,
   noIndex = false,
   keywords,
 }: PageMetaInput): Metadata {
   const canonical = absoluteUrl(path);
   const ogImage = absoluteUrl("/opengraph-image");
+  const languages: Record<string, string> = {};
+  for (const key of LOCALES) {
+    languages[key] = `${canonical}${LANGUAGE_ALTERNATES[key]}`;
+  }
+  languages["x-default"] = `${canonical}${LANGUAGE_ALTERNATES["x-default"]}`;
 
   return {
     metadataBase: new URL(SITE.baseUrl),
     title,
     description,
     keywords: keywords ?? [...SITE.keywords],
-    alternates: {
-      canonical,
-      languages: {
-        ar: canonical,
-        "ar-SA": canonical,
-        "x-default": canonical,
-      },
-    },
+    alternates: { canonical, languages },
     openGraph: {
       type: "website",
       siteName: SITE.name,
       title,
       description,
       url: canonical,
-      locale: SITE.locale,
-      alternateLocale: ["en_US"],
+      locale: LOCALE_META[locale].locale,
+      alternateLocale: LOCALES.filter((key) => key !== locale).map(
+        (key) => LOCALE_META[key].locale,
+      ),
       images: [
         {
           url: ogImage,

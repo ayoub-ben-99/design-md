@@ -1,127 +1,159 @@
 # Design MD Builder
 
-أداة عربية (RTL) لبناء نظام تصميم كامل: يختار المستخدم الخطوط والألوان والظلال والحواف والمسافات والأزرار والحركة والأيقونات والتخطيط، يشاهد معاينة حية تتغير فورا، ثم يحمّل ملف `design.md` منسقا يصلح كمرجع للذكاء الاصطناعي وللفريق.
+A bilingual (Arabic / English) design-system builder. You pick fonts, colors, shadows, radii, borders, spacing, buttons, motion, icons and layout, watch a live preview that updates instantly, and download a polished **English `design.md`** that works as the single source of truth for people and AI coding agents.
 
-## التقنيات
+> الواجهة عربية RTL افتراضيا مع تبديل كامل إلى الإنجليزية. **ملف `design.md` الناتج يُكتب بالإنجليزية دائما** ليكون صالحا كمنتج وللاستخدام مع أدوات الذكاء الاصطناعي.
 
-- Next.js 15 (App Router) + TypeScript صارم
+## Stack
+
+- Next.js 15 (App Router) + strict TypeScript
 - Tailwind CSS 4
-- GSAP مع `@gsap/react` (`useGSAP` / `gsap.context`)
-- `lucide-react` لكل الأيقونات
-- لا مكتبات أخرى: الحالة تُدار بـ React Context + `useReducer`
+- GSAP with `@gsap/react` (`useGSAP` + `gsap.context` cleanup)
+- `lucide-react` for every icon
+- No other runtime libraries: state lives in React Context + `useReducer`
 
-## التشغيل على Fedora
+## Run on Fedora
 
 ```bash
-# 1) إنشاء المشروع (نفس الإعدادات المستخدمة)
 npx create-next-app@latest design-md-builder --typescript --tailwind --app --eslint
-
-# 2) مكتبات الحركة والأيقونات
 cd design-md-builder
 npm i gsap @gsap/react lucide-react
 
-# 3) نسخ ملفات هذا المستودع فوق مشروعك ثم:
+# then copy this repository's files over your project and:
 npm install
 npm run dev
 ```
 
-افتح <http://localhost:3000>.
+Open <http://localhost:3000>.
 
-> ملاحظة: المشروع يستخدم `next/font/google` لتحميل الخطوط الثمانية، لذلك يحتاج أول بناء إلى اتصال بالإنترنت. في بيئات بلا شبكة استخدم متغير `NEXT_FONT_GOOGLE_MOCKED_RESPONSES` (انظر أسفل).
+> The eight fonts load through `next/font/google`, so the first build needs internet access. For offline builds see **Building without network** below.
 
-## أوامر مفيدة
+## Scripts
 
 ```bash
-npm run dev     # تطوير
-npm run build   # بناء إنتاجي (يشمل فحص TypeScript وESLint)
-npm run start   # تشغيل نسخة الإنتاج
-npm run lint    # ESLint
-npx tsc --noEmit  # فحص الأنواع فقط
+npm run dev       # development
+npm run build     # production build (runs TypeScript + ESLint checks)
+npm run start     # serve the production build
+npm run lint      # ESLint
+npx tsc --noEmit  # type check only
 ```
 
-### بناء بدون اتصال (اختياري)
+### Building without network
 
-`next/font` يطلب CSS من Google Fonts أثناء البناء. يمكن تمرير ملف JSON يحوي استجابات CSS وهمية:
+`next/font` fetches CSS from Google Fonts during the build. You can pass a JSON file with mocked CSS responses:
 
 ```bash
 NEXT_FONT_GOOGLE_MOCKED_RESPONSES=/path/to/font-mock.js npm run build
 ```
 
-## هيكل المجلدات
+## Internationalization
+
+| Layer | Language | Direction |
+| --- | --- | --- |
+| UI chrome | Arabic (default) or English, switchable from the header | follows UI language |
+| Live preview specimens | follows the **design** direction (RTL → Arabic samples, LTR → English samples) | follows `DesignState.direction` |
+| Generated `design.md` | English only | follows `DesignState.direction` |
+
+- Dictionaries: `lib/dictionaries/ar.ts` and `lib/dictionaries/en.ts` are typed by `UiStrings` in `lib/i18n.ts`, so a missing string is a type error.
+- The server resolves the locale from the `dmb-locale` cookie (`middleware.ts`), then `Accept-Language`, then Arabic, and renders the correct `<html lang dir>` on the first paint.
+- Switching the language writes the cookie, updates `<html>` instantly and is stored in the saved design state.
+
+## Design options
+
+1. **Fonts** — separate heading and body fonts from Inter, Poppins, Cairo, Tajawal, IBM Plex Sans Arabic, Space Grotesk, Playfair Display, JetBrains Mono; loaded with `next/font/google`; type scale 1.125 / 1.25 / 1.333.
+2. **Colors** — nine roles (`primary`, `secondary`, `accent`, `background`, `surface`, `text`, `success`, `warning`, `error`), six ready palettes, a HEX picker per role, light and dark sets, live WCAG AA contrast checks.
+3. **Shadows** — none, soft `0 2px 8px rgba(0,0,0,0.06)`, medium `0 6px 16px rgba(0,0,0,0.12)`, sharp `0 10px 30px rgba(0,0,0,0.25)`, solid `6px 6px 0 #000`.
+4. **Radii** — 0, 4px, 8px, 16px, 9999px.
+5. **Borders** — none, 1px, 2px, 4px.
+6. **Spacing** — compact, comfortable, wide; each a scale from 4 to 64px.
+7. **Buttons** — solid, outline, ghost, soft at sm, md, lg.
+8. **Motion** — none, subtle, moderate, expressive, each with a fixed duration and easing written into the file.
+9. **Icons** — Lucide, stroke 1 / 1.5 / 2, default size 16 / 20 / 24.
+10. **Layout** — RTL or LTR, container 1024 / 1280 / 1440, grid 4 / 8 / 12 columns.
+
+## Interface
+
+- Two columns on large screens: the option panel on one side and a sticky live preview on the other.
+- The preview shows a heading, paragraph, button, card, input, badge, grid and a dialog.
+- Every choice updates the preview immediately through CSS variables written on the preview element.
+- On mobile the preview stays on top and the options scroll underneath.
+- A Sun/Moon toggle switches the palette between light and dark.
+
+## Saving and exporting
+
+- **Download design.md** — Blob + `a[download]`, file named after the project.
+- **Copy content** — `navigator.clipboard.writeText`.
+- **Export JSON / Import JSON** — full state round-trip.
+- **Reset** — with an inline confirmation step.
+- The state is persisted to `localStorage` inside `try/catch` under `design-md-builder:state:v1`.
+
+## Inside the generated design.md
+
+Project name and description, at-a-glance table, color role table with HEX/oklch and purposes, derived states, light and dark values, WCAG AA/AAA contrast table, typography with sizes, weights, line heights and tracking, the spacing scale, radii and borders, shadows with CSS values, buttons and component specs, motion table with CSS and GSAP values, icons, layout with breakpoints, a ready-to-paste CSS variables block, a ready-to-paste `tailwind.config` block plus an oklch `@theme` alternative, and a final **Rules for AI agents** section: use these values only and never invent new ones.
+
+## GSAP motion
+
+- Page entrance: the title first, then the option cards with a 0.08s stagger.
+- Option change: a smooth 0.3s transition of the preview values.
+- Shadow change: a short pulse on the preview card.
+- Button hover: `scale: 1.03`.
+- Download: the Check icon pops in with `back.out`.
+- Everything runs in `useGSAP` with a `scope`, and is skipped or reverted for `prefers-reduced-motion`.
+
+## Example output
+
+`examples/example-design.md` is a real, English-only file produced by the generator with the default choices and an LTR direction. It is handy as a reference for what the **Download design.md** button produces.
+
+## Project structure
 
 ```
 app/
-  layout.tsx            الخطوط + metadata + DesignProvider
-  page.tsx              الصفحة + JSON-LD
-  opengraph-image.tsx   صورة المشاركة
-  manifest.ts robots.ts sitemap.ts
+  layout.tsx            fonts, locale-aware metadata, providers
+  page.tsx              the page and JSON-LD
+  globals.css           chrome tokens, Tailwind theme, utilities
+  manifest.ts robots.ts sitemap.ts opengraph-image.tsx
+middleware.ts           picks the interface locale and sets the cookie
 components/
-  BuilderShell.tsx      ترتيب الأعمدة والحركات العامة
-  OptionPanel.tsx       لوحة الأقسام التسعة
-  sections/             كل قسم في ملف مستقل
-  Preview.tsx           المعاينة الحية الثابتة
-  preview/              نموذج المعاينة (زر، بطاقة، حقل، شارة، نافذة، عنوان، فقرة)
-  MdPreview.tsx         معاينة نص design.md (قابلة للطي)
-  DownloadBar.tsx       تحميل/نسخ/تصدير/استيراد/إعادة ضبط
-  ui/                   مكونات صغيرة قابلة لإعادة الاستخدام
-context/DesignContext.tsx   Context + useReducer + localStorage
+  BuilderShell.tsx      column layout and entrance motion
+  BuilderHeader.tsx     hero, language switch, checks
+  OptionPanel.tsx       the nine option sections
+  sections/             one file per section
+  Preview.tsx           sticky live preview shell
+  preview/              badge, button, card, fields, dialog, specimen
+  MdPreview.tsx         collapsible design.md preview
+  DownloadBar.tsx       download / copy / export / import / reset
+  ui/                   small shared components
+context/
+  DesignContext.tsx     state + reducer + localStorage + locale sync
+  I18nContext.tsx       dictionary and preview samples
+hooks/                  useDesignActions, useLocaleSwitch, usePreviewCopy
 lib/
-  presets.ts            كل الخيارات والقيم
-  generateDesignMd.ts   دالة نقية: الحالة ← نص Markdown
-  contrast.ts           حساب التباين WCAG وoklch
-  theme.ts              اشتقاق CSS variables من الحالة
-  exportBlocks.ts       كتلة CSS وtailwind.config وJSON
-  designState.ts        reducer + تحقق من الحالة المحفوظة
-  fonts.ts              تحميل الخطوط عبر next/font
-types/design.ts         أنواع الحالة والإجراءات
+  presets.ts            every option and value
+  generateDesignMd.ts   pure function: state → English Markdown
+  contrast.ts           WCAG contrast math
+  theme.ts              CSS variables derived from the state
+  exportBlocks.ts       CSS variables, tailwind.config, oklch, JSON
+  designState.ts        reducer and state validation
+  i18n.ts               UiStrings contract and dictionary loading
+  dictionaries/         ar.ts, en.ts
+  fonts.ts              next/font loading
+  locale.ts             locale helpers
+  seo/                  metadata and locale resolution
+types/design.ts         state, actions and CSS variable types
 ```
 
-## ما يوجد في الملف الناتج
+## Accessibility
 
-- اسم المشروع ووصف قصير ونظرة سريعة
-- جدول الألوان مع HEX وoklch ووصف كل دور + الحالات المشتقة
-- التباين لكل زوج نص/خلفية مع ✅/❌ حسب WCAG AA
-- الخطوط مع مقياس الأحجام والأوزان وارتفاع السطر وتتبع الأحرف
-- مقياس المسافات 4 ← 64 بكسل
-- الحواف والإطارات
-- الظلال بقيم CSS
-- الأزرار والمكونات (زر، حقل، بطاقة، شارة، نافذة منبثقة)
-- الحركة: المستويات الأربعة مع المدة والتسارع وقيم GSAP
-- الأيقونات: Lucide، السماكة، الحجم
-- التخطيط: الاتجاه، الحاوية، أعمدة الشبكة
-- كتلة CSS variables جاهزة للنسخ
-- كتلة `tailwind.config` جاهزة للنسخ + بديل `@theme` بصيغة oklch
-- قواعد للذكاء الاصطناعي: استخدم هذه القيم فقط ولا تخترع قيما جديدة
+- The UI ships RTL Arabic by default with a skip link and respects the chosen language direction.
+- Native buttons, radios and fields keep full keyboard support; the RADIO card groups use real inputs.
+- Every icon-only button has an `aria-label`, feedback uses `aria-live`, and the language switch uses `aria-pressed`.
+- Contrast ratios are computed and shown inline while you edit colors.
 
-## الحفظ والتحميل
-
-- الحالة تُحفظ تلقائيا في `localStorage` داخل `try/catch` (المفتاح `design-md-builder:state:v1`).
-- **تحميل design.md**: Blob + `a[download]`، والملف يبدأ باسم المشروع.
-- **نسخ المحتوى**: `navigator.clipboard.writeText`.
-- **تصدير JSON** و**استيراد JSON**: نقل كامل للحالة يمكن استرجاعه لاحقا.
-- **إعادة ضبط**: بخطوة تأكيد.
-
-## الحركة وGSAP
-
-- دخول الصفحة: العنوان ثم البطاقات بتتابع 0.08 ثانية.
-- تغيير الخيار: انتقال ناعم للمعاينة خلال 0.3 ثانية.
-- تغيير الظل: نبضة خفيفة على البطاقة.
-- تحويم الأزرار: `scale: 1.03` مع احترام `prefers-reduced-motion`.
-- التحميل: أيقونة Check تظهر بحركة `back.out`.
-- كل الأنيميشن داخل `useGSAP` مع `scope`، وتُلغى عند `prefers-reduced-motion: reduce`.
-
-## الوصول (A11y)
-
-- واجهة عربية RTL افتراضيا مع رابط تخطي.
-- كل عنصر تفاعلي يعمل بلوحة المفاتيح (أزرار أصلية، حقول radio أصلية).
-- `aria-label` لكل زر أيقونة و`aria-live` لحالات النجاح والخطأ.
-- تباين الألوان محسوب ومُعرض مباشرة في لوحة الألوان.
-
-## النشر
+## Deploy
 
 ```bash
 npm run build
 npm run start
 ```
 
-يمكن النشر على أي منصة تدعم Next.js. اضبط `NEXT_PUBLIC_SITE_URL` لتوليد canonical وOG صحيحين.
+Works on any platform that supports Next.js. Set `NEXT_PUBLIC_SITE_URL` so canonical URLs and Open Graph agree with your domain.

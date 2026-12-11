@@ -2,14 +2,10 @@
 
 import { Check, Palette, X } from "lucide-react";
 import { useDesign } from "@/context/DesignContext";
-import {
-  COLOR_MODES,
-  COLOR_ROLES,
-  COLOR_ROLE_DESCRIPTIONS,
-  COLOR_ROLE_LABELS,
-  PALETTES,
-} from "@/lib/presets";
+import { useI18n } from "@/context/I18nContext";
+import { COLOR_ROLES, COLOR_ROLE_DESCRIPTIONS, COLOR_ROLE_LABELS, PALETTES } from "@/lib/presets";
 import { buildContrastPairs, currentColors } from "@/lib/theme";
+import { interpolate } from "@/lib/locale";
 import { SectionShell } from "@/components/ui/SectionShell";
 import { ControlRow } from "@/components/ui/ControlRow";
 import { ColorField } from "@/components/ui/ColorField";
@@ -26,6 +22,8 @@ export function ColorsSection({
   stroke: number;
 }) {
   const { state, dispatch } = useDesign();
+  const { t } = useI18n();
+  const copy = t.sections.colors;
   const colors = currentColors(state);
   const contrastPairs = buildContrastPairs(colors);
   const failing = contrastPairs.filter((pair) => !pair.report.passesAA).length;
@@ -34,13 +32,13 @@ export function ColorsSection({
     <SectionShell
       id="colors"
       index={index}
-      title="الألوان"
-      description="تسعة أدوار دلالية، ست باليتات، تعديل HEX، وتحقق تباين WCAG مباشر."
+      title={t.sectionMeta.colors.title}
+      description={t.sectionMeta.colors.description}
       icon={<Palette size={iconSize} strokeWidth={stroke} aria-hidden="true" />}
     >
-      <ControlRow label="الباليتة" hint="اختيار باليتة جاهزة يستبدل قيم كل الأدوار في الوضعين.">
+      <ControlRow label={copy.paletteLabel} hint={copy.paletteHint}>
         <RadioCardGroup<PaletteId | "custom">
-          legend="اختر باليتة الألوان"
+          legend={copy.paletteLegend}
           name="palette"
           options={[
             ...PALETTES.map((palette) => ({
@@ -63,7 +61,7 @@ export function ColorsSection({
             })),
             {
               value: "custom",
-              label: "مخصصة",
+              label: copy.custom,
               meta: "hex",
               preview: (
                 <span
@@ -86,28 +84,28 @@ export function ColorsSection({
         />
       </ControlRow>
 
-      <ControlRow label="وضع الألوان" hint="يستبدل قيم الأدوار بين النسختين الفاتحة والداكنة.">
+      <ControlRow label={copy.modeLabel} hint={copy.modeHint}>
         <RadioCardGroup
-          legend="اختر وضع الألوان"
+          legend={copy.modeLegend}
           name="colorMode"
-          options={COLOR_MODES.map((mode) => ({
-            value: mode.key,
-            label: mode.label,
-            description: mode.key === "light" ? "خلفية فاتحة" : "خلفية داكنة",
+          options={(["light", "dark"] as const).map((mode) => ({
+            value: mode,
+            label: mode === "light" ? copy.light : copy.dark,
+            description: mode === "light" ? copy.lightHint : copy.darkHint,
             preview: (
               <span
                 className="flex h-8 items-center gap-1 rounded-[5px] border border-black/10 p-1.5"
                 style={{
-                  backgroundColor: state.colors[mode.key].background,
+                  backgroundColor: state.colors[mode].background,
                 }}
               >
                 <span
                   className="block h-3 w-3 rounded-full"
-                  style={{ backgroundColor: state.colors[mode.key].primary }}
+                  style={{ backgroundColor: state.colors[mode].primary }}
                 />
                 <span
                   className="block h-4 flex-1 rounded-[3px]"
-                  style={{ backgroundColor: state.colors[mode.key].surface }}
+                  style={{ backgroundColor: state.colors[mode].surface }}
                 />
               </span>
             ),
@@ -120,9 +118,11 @@ export function ColorsSection({
 
       <div>
         <p className="mb-2 flex items-center justify-between text-xs font-semibold text-app-text">
-          <span>قيم الأدوار (HEX)</span>
+          <span>{copy.rolesLabel}</span>
           <span className="text-[10px] font-normal text-app-muted">
-            الوضع {state.colorMode === "light" ? "الفاتح" : "الداكن"}
+            {interpolate(copy.rolesMode, {
+              mode: state.colorMode === "light" ? copy.light : copy.dark,
+            })}
           </span>
         </p>
         <div className="grid grid-cols-1 gap-x-3 gap-y-2.5 sm:grid-cols-2">
@@ -140,7 +140,7 @@ export function ColorsSection({
 
       <div>
         <div className="mb-2 flex items-center justify-between gap-2">
-          <p className="text-xs font-semibold text-app-text">التباين (WCAG 2.1)</p>
+          <p className="text-xs font-semibold text-app-text">{copy.contrastLabel}</p>
           <span
             className={
               failing === 0
@@ -148,7 +148,9 @@ export function ColorsSection({
                 : "text-[11px] font-semibold text-app-error"
             }
           >
-            {failing === 0 ? "كل الأزواج تجتاز AA" : `${failing} أزواج تحتاج مراجعة`}
+            {failing === 0
+              ? copy.contrastAllPass
+              : interpolate(copy.contrastFailing, { count: failing })}
           </span>
         </div>
         <ul
@@ -168,7 +170,9 @@ export function ColorsSection({
                 >
                   Aa
                 </span>
-                <span className="truncate text-[11px] text-app-text">{pair.label}</span>
+                <span className="truncate text-[11px] text-app-text">
+                  {copy.pairs[pair.id]}
+                </span>
               </div>
               <div className="flex shrink-0 items-center gap-1.5">
                 <span className="font-mono text-[11px] font-semibold text-app-text">
@@ -180,8 +184,8 @@ export function ColorsSection({
                   }
                   title={
                     pair.report.passesAA
-                      ? `يجتاز AA (المطلوب ${pair.required}:1)`
-                      : `لا يجتاز AA (المطلوب ${pair.required}:1)`
+                      ? interpolate(copy.passTitle, { required: pair.required })
+                      : interpolate(copy.failTitle, { required: pair.required })
                   }
                 >
                   {pair.report.passesAA ? (
@@ -191,7 +195,7 @@ export function ColorsSection({
                   )}
                 </span>
                 <span className="sr-only">
-                  {pair.report.passesAA ? "يجتاز" : "لا يجتاز"} معيار AA
+                  {pair.report.passesAA ? copy.passSr : copy.failSr}
                 </span>
               </div>
             </li>

@@ -2,6 +2,7 @@
 
 import { Ruler } from "lucide-react";
 import { useDesign } from "@/context/DesignContext";
+import { useI18n } from "@/context/I18nContext";
 import { SPACING_OPTIONS } from "@/lib/presets";
 import { SectionShell } from "@/components/ui/SectionShell";
 import { ControlRow } from "@/components/ui/ControlRow";
@@ -18,18 +19,20 @@ export function SpacingSection({
   stroke: number;
 }) {
   const { state, dispatch } = useDesign();
+  const { t } = useI18n();
+  const copy = t.sections.spacing;
   const active = SPACING_OPTIONS.find((option) => option.key === state.spacing) ?? SPACING_OPTIONS[1];
 
   return (
     <SectionShell
       id="spacing"
       index={index}
-      title="المسافات"
-      description="مقياس من 4 إلى 64 بكسل بثلاث درجات كثافة. لا قيم خارج السلم."
+      title={t.sectionMeta.spacing.title}
+      description={t.sectionMeta.spacing.description}
       icon={<Ruler size={iconSize} strokeWidth={stroke} aria-hidden="true" />}
     >
       <RadioCardGroup<SpacingKey>
-        legend="اختر كثافة المسافات"
+        legend={copy.legend}
         name="spacing"
         options={SPACING_OPTIONS.map((option) => ({
           value: option.key,
@@ -53,9 +56,9 @@ export function SpacingSection({
       />
 
       <ControlRow
-        label="السلم الفعلي"
+        label={copy.scaleLabel}
         hint={active.description}
-        action={<span className="font-mono">--space-*</span>}
+        action={<span className="font-mono">{copy.scaleHint}</span>}
       >
         <div className="grid grid-cols-4 gap-1.5" aria-hidden="true">
           {active.scale.map((step) => (

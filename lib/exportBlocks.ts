@@ -13,6 +13,7 @@ import {
   SPACING_BY_KEY,
   buildTypeSystem,
   formatNumber,
+  literalFontStack,
   sanitizeFileBase,
 } from "@/lib/presets";
 import { hexToOklch, contrastRatio } from "@/lib/contrast";
@@ -38,8 +39,8 @@ export function buildCssVariablesBlock(state: DesignState): string {
   const lines: string[] = [];
   lines.push(":root {");
   lines.push("  /* Typography */");
-  lines.push(`  --font-heading: var(${heading.cssVar}), ${heading.webFallbacks.join(", ")};`);
-  lines.push(`  --font-body: var(${body.cssVar}), ${body.webFallbacks.join(", ")};`);
+  lines.push(`  --font-heading: ${literalFontStack(heading.key)};`);
+  lines.push(`  --font-body: ${literalFontStack(body.key)};`);
   lines.push("  --font-weight-regular: 400;");
   lines.push("  --font-weight-medium: 500;");
   lines.push("  --font-weight-semibold: 600;");
@@ -191,7 +192,7 @@ export function buildTailwindConfigBlock(state: DesignState): string {
     "",
     `// Palette: ${palette ? `${palette.name} (${palette.id})` : "custom"}`,
     `// Heading font: ${heading.family} — Body font: ${body.family}`,
-    `// Button: ${BUTTON_STYLES.find((s) => s.key === state.buttonStyle)?.latinLabel ?? "Solid"} / ${state.buttonSize}`,
+    `// Button: ${BUTTON_STYLES.find((style) => style.key === state.buttonStyle)?.label ?? "Solid"} / ${state.buttonSize}`,
     `// Contrast text/background: ${contrastRatio(colors.text, colors.background).toFixed(2)}:1`,
     `// Grid: ${state.columns} columns at ${GRID_BREAKPOINTS[GRID_BREAKPOINTS.length - 1].token} (${GRID_BREAKPOINTS[GRID_BREAKPOINTS.length - 1].px}px), gutter 24px`,
   ].join("\n");

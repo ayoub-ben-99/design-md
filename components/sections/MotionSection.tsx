@@ -2,6 +2,7 @@
 
 import { Zap } from "lucide-react";
 import { useDesign } from "@/context/DesignContext";
+import { useI18n } from "@/context/I18nContext";
 import { MOTION_OPTIONS } from "@/lib/presets";
 import { SectionShell } from "@/components/ui/SectionShell";
 import { ControlRow } from "@/components/ui/ControlRow";
@@ -25,18 +26,20 @@ export function MotionSection({
   stroke: number;
 }) {
   const { state, dispatch } = useDesign();
+  const { t } = useI18n();
+  const copy = t.sections.motion;
   const active = MOTION_OPTIONS.find((option) => option.key === state.motion) ?? MOTION_OPTIONS[2];
 
   return (
     <SectionShell
       id="motion"
       index={index}
-      title="الحركة"
-      description="كل مستوى له مدة وتسارع محددان، وتُكتب القيم كما هي في ملف design.md."
+      title={t.sectionMeta.motion.title}
+      description={t.sectionMeta.motion.description}
       icon={<Zap size={iconSize} strokeWidth={stroke} aria-hidden="true" />}
     >
       <RadioCardGroup<MotionKey>
-        legend="اختر مستوى الحركة"
+        legend={copy.legend}
         name="motion"
         options={MOTION_OPTIONS.map((option) => ({
           value: option.key,
@@ -72,20 +75,24 @@ export function MotionSection({
         columns={2}
       />
 
-      <ControlRow label="القيم المحفوظة" action={<span className="font-mono">--duration / --ease</span>}>
+      <ControlRow
+        label={copy.valuesLabel}
+        action={<span className="font-mono">--duration / --ease</span>}
+      >
         <div
           className="space-y-1 border border-app-border bg-app-muted-bg/60 px-3 py-2 font-mono text-[11px] text-app-text"
           style={{ borderRadius: "var(--app-radius-control)" }}
           dir="ltr"
         >
           <p>
-            <span className="text-app-muted">duration:</span> {active.duration}ms
+            <span className="text-app-muted">{copy.duration}</span> {active.duration}ms
           </p>
           <p className="break-all">
-            <span className="text-app-muted">ease:</span> {active.ease}
+            <span className="text-app-muted">{copy.ease}</span> {active.ease}
           </p>
           <p>
-            <span className="text-app-muted">gsap:</span> {active.gsapEase} · stagger {active.stagger}s
+            <span className="text-app-muted">{copy.gsap}</span> {active.gsapEase} ·{" "}
+            {copy.stagger} {active.stagger}s
           </p>
         </div>
       </ControlRow>

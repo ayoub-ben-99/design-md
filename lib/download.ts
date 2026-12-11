@@ -1,6 +1,11 @@
+export type DownloadErrorCode =
+  | "fileError"
+  | "clipboardUnsupported"
+  | "clipboardError";
+
 export interface DownloadResult {
   ok: boolean;
-  error?: string;
+  errorCode?: DownloadErrorCode;
 }
 
 export function downloadTextFile(
@@ -20,29 +25,24 @@ export function downloadTextFile(
     anchor.remove();
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     return { ok: true };
-  } catch (error) {
-    return {
-      ok: false,
-      error: error instanceof Error ? error.message : "تعذر إنشاء الملف.",
-    };
+  } catch {
+    return { ok: false, errorCode: "fileError" };
   }
 }
 
 export async function copyTextToClipboard(text: string): Promise<DownloadResult> {
   try {
     if (!navigator.clipboard || typeof navigator.clipboard.writeText !== "function") {
-      return { ok: false, error: "المتصفح لا يدعم الحافظة." };
+      return { ok: false, errorCode: "clipboardUnsupported" };
     }
     await navigator.clipboard.writeText(text);
     return { ok: true };
-  } catch (error) {
-    return {
-      ok: false,
-      error: error instanceof Error ? error.message : "تعذر النسخ.",
-    };
+  } catch {
+    return { ok: false, errorCode: "clipboardError" };
   }
 }
 
+/** File-safe slug used for `project-name-design.md`. */
 export function designFileName(projectName: string, extension: "md" | "json"): string {
   const base = projectName
     .trim()
