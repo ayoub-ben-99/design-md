@@ -1,27 +1,209 @@
 @import "tailwindcss";
-@import "@heroui/styles"; 
 
+/*
+ * Application chrome tokens (the builder UI itself).
+ * The preview surface defines its own design tokens at runtime from the
+ * user's choices, scoped on the preview element, and exposes them through the
+ * `ds-*` Tailwind utilities below.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+  --app-bg: #f3f4f6;
+  --app-surface: #ffffff;
+  --app-surface-muted: #edeff3;
+  --app-text: #111318;
+  --app-muted: #5c6270;
+  --app-border: #e3e6eb;
+  --app-border-strong: #ccd1da;
+  --app-primary: #2563eb;
+  --app-primary-soft: #e9efff;
+  --app-primary-ink: #1d4ed8;
+  --app-on-primary: #ffffff;
+  --app-success: #15803d;
+  --app-success-soft: #eaf7ef;
+  --app-error: #b42318;
+  --app-error-soft: #fdecea;
+  --app-warning: #b45309;
+  --app-warning-soft: #fdf3e2;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --app-radius-panel: 18px;
+  --app-radius-control: 10px;
+  --app-shadow-panel: 0 1px 2px rgba(17, 19, 24, 0.04), 0 10px 30px rgba(17, 19, 24, 0.055);
+  --app-shadow-floating: 0 -1px 0 rgba(17, 19, 24, 0.06), 0 -16px 40px rgba(17, 19, 24, 0.12);
+
+  --font-app-sans: var(--font-ibm-plex-sans-arabic), var(--font-cairo), "Segoe UI", Tahoma, sans-serif;
+  --font-app-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --app-bg: #0b0c10;
+    --app-surface: #14161c;
+    --app-surface-muted: #1a1d25;
+    --app-text: #f1f2f5;
+    --app-muted: #9ba2b0;
+    --app-border: #262a33;
+    --app-border-strong: #39404d;
+    --app-primary: #8fb0ff;
+    --app-primary-soft: #18223a;
+    --app-primary-ink: #b9ccff;
+    --app-on-primary: #0a0f19;
+    --app-success: #57d68a;
+    --app-success-soft: #12261a;
+    --app-error: #f7857c;
+    --app-error-soft: #2a1414;
+    --app-warning: #f3b24b;
+    --app-warning-soft: #2a1f10;
+    --app-shadow-panel: 0 1px 2px rgba(0, 0, 0, 0.45), 0 10px 30px rgba(0, 0, 0, 0.35);
+    --app-shadow-floating: 0 -1px 0 rgba(255, 255, 255, 0.06), 0 -16px 40px rgba(0, 0, 0, 0.55);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@theme inline {
+  --font-sans: var(--font-app-sans);
+  --font-mono: var(--font-app-mono);
+
+  --color-app-bg: var(--app-bg);
+  --color-app-surface: var(--app-surface);
+  --color-app-muted-bg: var(--app-surface-muted);
+  --color-app-text: var(--app-text);
+  --color-app-muted: var(--app-muted);
+  --color-app-border: var(--app-border);
+  --color-app-border-strong: var(--app-border-strong);
+  --color-app-primary: var(--app-primary);
+  --color-app-primary-soft: var(--app-primary-soft);
+  --color-app-primary-ink: var(--app-primary-ink);
+  --color-app-on-primary: var(--app-on-primary);
+  --color-app-success: var(--app-success);
+  --color-app-success-soft: var(--app-success-soft);
+  --color-app-error: var(--app-error);
+  --color-app-error-soft: var(--app-error-soft);
+  --color-app-warning: var(--app-warning);
+  --color-app-warning-soft: var(--app-warning-soft);
+}
+
+/*
+ * Preview design tokens. These utilities read the CSS variables that
+ * DesignContext writes on the preview element, so a utility such as
+ * `ds-bg-primary` resolves to the user's chosen palette.
+ */
+@theme inline {
+  --color-ds-primary: var(--color-primary);
+  --color-ds-secondary: var(--color-secondary);
+  --color-ds-accent: var(--color-accent);
+  --color-ds-bg: var(--color-background);
+  --color-ds-surface: var(--color-surface);
+  --color-ds-overlay: var(--color-surface-overlay);
+  --color-ds-elevated: var(--color-surface-elevated);
+  --color-ds-sunken: var(--color-surface-sunken);
+  --color-ds-text: var(--color-text);
+  --color-ds-muted: var(--color-muted);
+  --color-ds-success: var(--color-success);
+  --color-ds-warning: var(--color-warning);
+  --color-ds-error: var(--color-error);
+  --color-ds-border: var(--color-border);
+  --color-ds-border-strong: var(--color-border-strong);
+
+  --radius-ds-base: var(--radius-base);
+  --radius-ds-lg: var(--radius-lg);
+  --radius-ds-sm: var(--radius-sm);
+  --shadow-ds-card: var(--shadow-card);
+  --shadow-ds-dialog: var(--shadow-dialog);
+}
+
+@layer base {
+  * {
+    min-width: 0;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--app-bg);
+    color: var(--app-text);
+    font-family: var(--font-app-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::selection {
+    background-color: var(--app-primary);
+    color: var(--app-on-primary);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--app-primary);
+    outline-offset: 2px;
+  }
+
+  input,
+  textarea,
+  select,
+  button {
+    font: inherit;
+    color: inherit;
+  }
+
+  textarea {
+    field-sizing: content;
+  }
+}
+
+@utility scrollbar-slim {
+  scrollbar-width: thin;
+  scrollbar-color: var(--app-border-strong) transparent;
+
+  &::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background-color: var(--app-border-strong);
+    border-radius: 9999px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background-color: transparent;
+  }
+}
+
+@utility app-panel {
+  background-color: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-panel);
+  box-shadow: var(--app-shadow-panel);
+}
+
+@utility dot-grid {
+  background-image: radial-gradient(var(--app-border-strong) 1px, transparent 1px);
+  background-size: 22px 22px;
+  background-position: -1px -1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Motion level demo used by the Motion section preview chips. */
+@keyframes motion-demo {
+  from {
+    transform: translateX(0) scale(1);
+  }
+  to {
+    transform: var(--motion-demo-end, translateX(8px));
+  }
 }

@@ -177,3 +177,26 @@ Scope: every page and every reusable component with search meaning.
 - Run npm run build and fix the errors.
 - Review the code: no duplicate component and no data inside JSX.
 - Review SEO on every page with the Page SEO checklist.
+## Language and translation (Design MD Builder)
+- The builder ships two interface languages: Arabic (`ar`, default) and English (`en`).
+- All UI copy lives in `lib/dictionaries/ar.ts` and `lib/dictionaries/en.ts`. Never hardcode a user-visible string in a component.
+- Both dictionaries are typed by `UiStrings` in `lib/i18n.ts`. Add a key there first; a missing translation is a type error.
+- Read strings in client components with `useI18n()` from `context/I18nContext.tsx`; build metadata and server layout copy with `getDictionary(locale)`.
+- `interpolate(template, params)` from `lib/locale.ts` replaces `{name}` placeholders. Do not build sentences by concatenation.
+- The server resolves the locale in `middleware.ts` → `lib/seo/locale.ts`: cookie `dmb-locale`, then `Accept-Language`, then `ar`. The root layout must keep `<html lang dir>` in sync with it.
+- Interface language is stored in `DesignState.locale`; switching it also writes the cookie and updates `<html>` immediately. Keep the generated file English only.
+- The live preview specimen follows `DesignState.direction` (RTL → Arabic samples, LTR → English samples) through `hooks/usePreviewCopy.ts`. Do not tie the specimen to the interface language.
+- Use logical Tailwind utilities (`ms`, `me`, `ps`, `pe`, `start`, `end`) so both directions stay correct.
+
+## Generated artifact
+- `lib/generateDesignMd.ts` is a pure function and must always output English Markdown, regardless of the interface language.
+- Preset `label`, `description` and spec text in `lib/presets.ts` are English and feed the generated file directly. UI-facing copy belongs in the dictionaries instead.
+
+## Guided flow structure
+- The builder is a multi-page flow, not one long scroll: `/`, `/step/<id>` for each of the nine steps, and `/results`.
+- `lib/steps/registry.tsx` is the single source of truth for step order, paths and result samples. Derive navigation, progress, sitemap entries and page titles from it; never hardcode a step list a second time.
+- Every step page renders in the same order through `components/flow/StepPage.tsx`: progress, step header with live preview, controls, result sample, `design.md` fragment, previous/next. Keep that order.
+- A step's "result" must be real, not a mock: paint samples with the generated CSS variables (`SampleCanvas` defines them locally), and read the file fragment from `lib/generateDesignMd.ts` through `lib/steps/excerpt.ts`.
+- `SampleCanvas` sets `varsStyle` itself, so samples work anywhere. Never rely on being inside the live preview stage.
+- Navigation controls are anchors, not buttons: use `components/ui/AppLinkButton.tsx`. Never nest a `<button>` inside a `<Link>` — it is invalid HTML and breaks assistive tech.
+- Step routes are statically generated with `generateStaticParams`; keep `dynamicParams = false` so an unknown step is a 404.
