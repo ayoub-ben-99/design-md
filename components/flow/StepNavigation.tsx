@@ -32,7 +32,7 @@ export function StepNavigation({ stepId }: StepNavigationProps) {
   return (
     <nav
       aria-label={t.steps.progressLabel}
-      className="flex flex-wrap items-center gap-2 border-t border-app-border pt-3"
+      className="flex flex-wrap items-center gap-2 border-t border-border pt-3"
     >
       {previous ? (
         <AppLinkButton
@@ -51,7 +51,7 @@ export function StepNavigation({ stepId }: StepNavigationProps) {
         </AppLinkButton>
       ) : null}
 
-      <span className="font-mono text-[11px] text-app-muted" dir="ltr">
+      <span className="font-mono text-[11px] text-muted" dir="ltr">
         {String(step.index).padStart(2, "0")} / {String(STEP_COUNT).padStart(2, "0")}
       </span>
 

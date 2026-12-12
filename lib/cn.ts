@@ -1,7 +1,6 @@
-type Truthy = string | number | false | null | undefined;
+export type ClassValue = string | number | false | null | undefined;
 
-export function cn(...values: Truthy[]): string {
-  return values
-    .filter((value): value is string | number => Boolean(value))
-    .join(" ");
+/** Joins class names, dropping empty values. */
+export function cn(...values: ClassValue[]): string {
+  return values.filter(Boolean).join(" ");
 }

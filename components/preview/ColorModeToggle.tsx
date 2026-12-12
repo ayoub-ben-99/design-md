@@ -24,10 +24,10 @@ export function ColorModeToggle() {
       }
       className={cn(
         "inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[7px] border transition-colors",
-        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-app-primary",
+        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
         isDark
-          ? "border-app-border-strong bg-app-muted-bg text-app-text"
-          : "border-app-border bg-app-surface text-app-muted hover:text-app-text",
+          ? "border-foreground/30 bg-surface-secondary text-foreground"
+          : "border-border bg-surface text-muted hover:text-foreground",
       )}
     >
       {isDark ? (

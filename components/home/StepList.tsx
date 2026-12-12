@@ -60,33 +60,32 @@ export function StepList() {
   );
 
   return (
-    <ol ref={scope} className="divide-y divide-app-border border-y border-app-border">
+    <ol ref={scope} className="overflow-hidden rounded-[var(--app-radius-panel)] border border-border bg-surface">
       {STEPS.map((step) => {
         const Icon = ICONS[step.id];
         const meta = t.sectionMeta[step.id];
         return (
-          <li key={step.id} data-step-row>
+          <li key={step.id} data-step-row className="border-b border-separator last:border-b-0">
             <Link
               href={stepHref(step, locale)}
-              className="group flex items-center gap-3 py-3 transition-colors hover:bg-app-muted-bg/50"
+              className="group flex items-center gap-3 px-3 py-3 transition-colors hover:bg-surface-secondary focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-focus"
             >
               <span
-                className="flex h-9 w-9 shrink-0 items-center justify-center border border-app-border bg-app-surface text-app-muted transition-colors group-hover:border-app-primary group-hover:text-app-primary-ink"
-                style={{ borderRadius: "10px" }}
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[9px] border border-border bg-surface-secondary text-muted transition-colors group-hover:border-foreground/25 group-hover:text-foreground"
                 aria-hidden="true"
               >
-                <Icon size={16} strokeWidth={1.75} />
+                <Icon size={15} strokeWidth={1.75} />
               </span>
               <span className="min-w-0 flex-1">
                 <span className="flex items-baseline gap-2">
-                  <span className="font-mono text-[10px] text-app-muted" dir="ltr">
+                  <span className="font-mono text-[10px] text-muted" dir="ltr">
                     {String(step.index).padStart(2, "0")}
                   </span>
-                  <span className="truncate text-[13px] font-bold text-app-text">
+                  <span className="truncate text-[13px] font-semibold tracking-[-0.01em] text-foreground">
                     {meta.title}
                   </span>
                 </span>
-                <span className="mt-0.5 block truncate text-[11px] text-app-muted">
+                <span className="mt-0.5 block truncate text-[11px] leading-snug text-muted">
                   {meta.summary}
                 </span>
               </span>
@@ -94,7 +93,7 @@ export function StepList() {
                 size={15}
                 strokeWidth={1.75}
                 aria-hidden="true"
-                className="shrink-0 text-app-border-strong transition-colors group-hover:text-app-primary rtl:-scale-x-100"
+                className="shrink-0 text-border transition-colors group-hover:text-foreground rtl:-scale-x-100"
               />
             </Link>
           </li>

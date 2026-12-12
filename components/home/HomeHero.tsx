@@ -1,16 +1,16 @@
 "use client";
 
 import { useRef } from "react";
-import { ArrowRight, Download, Sparkles } from "lucide-react";
+import { ArrowRight, Download } from "lucide-react";
 import { gsap, prefersReducedMotion, useGSAP } from "@/lib/gsap";
 import { useI18n } from "@/context/I18nContext";
 import { AppLinkButton } from "@/components/ui/AppLinkButton";
 import { FIRST_STEP, stepHref } from "@/lib/steps/registry";
-import { SITE } from "@/constants/site";
 
 /**
- * Home hero: an intro that animates once with GSAP, ending in the primary
- * "design the design.md" call to action that starts the step flow.
+ * Framer-style hero: one oversized statement on a black artboard, white pill
+ * CTA, and a thin meta row. The words rise in one by one, the way Framer's
+ * display type lands.
  */
 export function HomeHero() {
   const { t, locale } = useI18n();
@@ -31,28 +31,13 @@ export function HomeHero() {
         })
         .from(
           words,
-          {
-            yPercent: 108,
-            opacity: 0,
-            duration: 0.62,
-            stagger: 0.055,
-          },
-          "-=0.24",
+          { yPercent: 110, opacity: 0, duration: 0.7, stagger: 0.05 },
+          "-=0.25",
         )
         .from(
           rest,
-          {
-            y: 14,
-            opacity: 0,
-            duration: 0.5,
-            stagger: 0.07,
-          },
-          "-=0.34",
-        )
-        .from(
-          scope.current.querySelectorAll("[data-hero-line]"),
-          { scaleX: 0, transformOrigin: "start center", duration: 0.55 },
-          "-=0.35",
+          { y: 14, opacity: 0, duration: 0.5, stagger: 0.07 },
+          "-=0.4",
         );
 
       return () => {
@@ -62,22 +47,32 @@ export function HomeHero() {
     { scope, revertOnUpdate: true },
   );
 
-  const titleLead = t.header.title.trim();
-  const titleAccent = t.header.titleAccent;
+  const words = t.header.title.trim().split(" ");
 
   return (
-    <div ref={scope} className="relative">
+    <div ref={scope} className="relative pt-6">
+      {/* Two spotlight tiles, per the Framer spec: never more than a pair. */}
+      <div
+        data-hero-item
+        aria-hidden="true"
+        className="pointer-events-none absolute end-0 top-2 hidden w-[26%] max-w-[250px] flex-col gap-3 lg:flex"
+      >
+        <span className="spotlight block h-[104px] [background-color:var(--spotlight-violet)]" />
+        <span className="spotlight ms-8 block h-[104px] [background-color:var(--spotlight-magenta)]" />
+      </div>
+
       <span
         data-hero-badge
-        className="inline-flex items-center gap-1.5 rounded-full border border-app-border bg-app-surface px-2.5 py-1 text-[11px] font-semibold text-app-muted"
+        className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-2.5 py-1 text-[12px] font-medium text-muted"
       >
-        <Sparkles size={12} strokeWidth={1.75} aria-hidden="true" className="text-app-primary" />
+        <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-accent" />
         {t.header.badge}
       </span>
 
-      <h1 className="mt-4 max-w-3xl text-3xl font-bold leading-[1.15] tracking-tight text-app-text sm:text-4xl lg:text-[2.85rem]">
+      {/* display-xxl: 500 weight, 0.85 leading, -5.5% tracking at poster size */}
+      <h1 className="mt-8 max-w-[46rem] lg:max-w-[70%] text-[clamp(2.5rem,6.4vw,4.6rem)] font-medium leading-[0.92] tracking-[-0.05em] text-foreground">
         <span className="block overflow-hidden">
-          {titleLead.split(" ").map((word, index) => (
+          {words.map((word, index) => (
             <span key={`${word}-${index}`} data-word className="inline-block">
               {word}
               {"\u00A0"}
@@ -85,57 +80,54 @@ export function HomeHero() {
           ))}
         </span>
         <span className="block overflow-hidden">
-          <span data-word className="inline-block font-mono text-app-primary-ink" dir="ltr">
-            {titleAccent}
+          <span
+            data-word
+            className="inline-block font-mono text-accent"
+            dir="ltr"
+          >
+            {t.header.titleAccent}
           </span>
         </span>
       </h1>
 
       <p
         data-hero-item
-        className="mt-4 max-w-xl text-sm leading-relaxed text-app-muted sm:text-[15px]"
+        className="mt-6 max-w-xl text-[17px] leading-[1.35] tracking-[-0.01em] text-muted"
       >
         {t.header.subtitle}
       </p>
 
-      <div data-hero-item className="mt-6 flex flex-wrap items-center gap-3">
+      <div data-hero-item className="mt-8 flex flex-wrap items-center gap-3">
         <AppLinkButton
           href={stepHref(FIRST_STEP, locale)}
           variant="primary"
-          icon={<Download size={17} strokeWidth={1.9} aria-hidden="true" />}
+          icon={<Download size={16} strokeWidth={2} aria-hidden="true" />}
           iconAfter={
             <ArrowRight
-              size={16}
-              strokeWidth={1.9}
+              size={15}
+              strokeWidth={2}
               aria-hidden="true"
               className="rtl:-scale-x-100"
             />
           }
+          className="h-11 px-5 text-[14px]"
         >
           {t.home.start}
         </AppLinkButton>
-        <span className="text-[11px] text-app-muted">{t.home.startHint}</span>
+        <span className="text-[13px] text-muted">{t.home.startHint}</span>
       </div>
 
       <div
         data-hero-item
-        className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 text-[11px] text-app-muted"
+        className="mt-10 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-separator pt-5 text-[12px] font-medium text-muted"
       >
         {t.header.checks.map((item) => (
           <span key={item} className="inline-flex items-center gap-1.5">
-            <span
-              aria-hidden="true"
-              className="h-1 w-1 rounded-full bg-app-primary"
-            />
+            <span aria-hidden="true" className="h-1 w-1 rounded-full bg-muted" />
             {item}
           </span>
         ))}
-        <span className="font-mono text-[10px] uppercase tracking-wide" dir="ltr">
-          {SITE.shortName}
-        </span>
       </div>
-
-      <hr data-hero-line className="mt-8 border-app-border" />
     </div>
   );
 }

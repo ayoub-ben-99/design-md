@@ -32,12 +32,9 @@ export function StickySample({ stepId, children }: StickySampleProps) {
       data-step-reveal
       className="min-w-0 lg:sticky lg:top-3 lg:max-h-[calc(100dvh-1.5rem)] lg:self-start lg:overflow-y-auto lg:pb-1 scrollbar-slim"
     >
-      <div
-        className="overflow-hidden border border-app-border bg-app-surface"
-        style={{ borderRadius: "var(--app-radius-panel)" }}
-      >
-        <div className="flex items-center gap-2 border-b border-app-border px-3 py-2">
-          <h2 className="min-w-0 flex-1 truncate text-xs font-bold text-app-text">
+      <div className="overflow-hidden rounded-[var(--app-radius-panel)] border border-border bg-surface">
+        <div className="flex items-center gap-2 border-b border-border px-3 py-2">
+          <h2 className="min-w-0 flex-1 truncate text-[12px] font-bold text-foreground">
             {t.sectionMeta[stepId].sample}
           </h2>
           <div className="hidden items-center gap-1.5 sm:flex">
@@ -53,7 +50,7 @@ export function StickySample({ stepId, children }: StickySampleProps) {
             onClick={() => setOpenOnMobile((value) => !value)}
             aria-expanded={openOnMobile}
             aria-controls="sticky-sample-body"
-            className="inline-flex cursor-pointer items-center gap-1 rounded-[7px] px-1.5 py-1 text-[11px] font-semibold text-app-muted hover:bg-app-muted-bg hover:text-app-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-app-primary lg:hidden"
+            className="inline-flex cursor-pointer items-center gap-1 rounded-[7px] px-1.5 py-1 text-[11px] font-semibold text-muted hover:bg-surface-secondary hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus lg:hidden"
           >
             <Eye size={13} strokeWidth={1.9} aria-hidden="true" />
             {openOnMobile ? t.preview.collapse : t.preview.expand}
@@ -76,7 +73,7 @@ export function StickySample({ stepId, children }: StickySampleProps) {
 
       {/* The live product preview, available on demand from the same column. */}
       <details className="group mt-2 hidden lg:block">
-        <summary className="flex cursor-pointer list-none items-center gap-1.5 rounded-[var(--app-radius-control)] border border-app-border bg-app-surface px-2.5 py-1.5 text-[11px] font-semibold text-app-muted hover:text-app-text">
+        <summary className="flex cursor-pointer list-none items-center gap-1.5 rounded-[var(--app-radius-control)] border border-border bg-surface px-2.5 py-1.5 text-[11px] font-semibold text-muted transition-colors hover:text-foreground">
           <Eye size={12} strokeWidth={1.9} aria-hidden="true" />
           {t.preview.title}
           <ChevronDown
@@ -86,7 +83,7 @@ export function StickySample({ stepId, children }: StickySampleProps) {
             className="ms-auto transition-transform group-open:rotate-180"
           />
         </summary>
-        <div className="mt-1.5 overflow-hidden border border-app-border bg-app-bg dot-grid" style={{ borderRadius: "var(--app-radius-control)" }}>
+        <div className="dot-grid mt-1.5 overflow-hidden rounded-[var(--app-radius-control)] border border-border bg-background">
           <PreviewStage viewport={viewport} surfaceRef={surfaceRef} />
         </div>
       </details>

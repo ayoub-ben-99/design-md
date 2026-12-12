@@ -52,7 +52,7 @@ export function IconsSection({
             value,
             label: String(value),
             preview: (
-              <span className="flex h-10 items-center justify-center text-app-text">
+              <span className="flex h-10 items-center justify-center text-foreground">
                 <Shapes size={24} strokeWidth={value} aria-hidden="true" />
               </span>
             ),
@@ -71,7 +71,7 @@ export function IconsSection({
             value,
             label: `${value}px`,
             preview: (
-              <span className="flex h-10 items-center justify-center text-app-text">
+              <span className="flex h-10 items-center justify-center text-foreground">
                 <Shapes size={value} strokeWidth={state.iconStroke} aria-hidden="true" />
               </span>
             ),
@@ -83,7 +83,7 @@ export function IconsSection({
       </ControlRow>
 
       <div
-        className="grid grid-cols-3 gap-2 border border-app-border bg-app-muted-bg/60 p-2.5"
+        className="grid grid-cols-3 gap-2 border border-border bg-surface-secondary/60 p-2.5"
         style={{ borderRadius: "var(--app-radius-control)" }}
       >
         {SAMPLE_ICONS.map(({ name, Icon }) => (
@@ -91,10 +91,10 @@ export function IconsSection({
             <Icon
               size={state.iconSize}
               strokeWidth={state.iconStroke}
-              className="text-app-text"
+              className="text-foreground"
               aria-hidden="true"
             />
-            <span className="font-mono text-[9px] text-app-muted" dir="ltr">
+            <span className="font-mono text-[9px] text-muted" dir="ltr">
               {name}
             </span>
           </div>

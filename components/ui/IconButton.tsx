@@ -1,40 +1,42 @@
 "use client";
 
-import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from "react";
+import { forwardRef, type ReactNode } from "react";
+import { Button, type ButtonProps } from "@heroui/react";
 import { cn } from "@/lib/cn";
 
-interface IconButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+interface IconButtonProps extends Omit<ButtonProps, "children" | "isIconOnly"> {
   label: string;
   children: ReactNode;
   tone?: "neutral" | "primary";
   size?: "sm" | "md";
 }
 
+/**
+ * Square-ish icon button on HeroUI's Button with `isIconOnly`, so the press and
+ * focus behaviour is the design system's, not hand-rolled.
+ */
 export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
   function IconButton(
     { label, children, className, tone = "neutral", size = "md", ...rest },
     ref,
   ) {
     return (
-      <button
+      <Button
         ref={ref}
-        type="button"
+        isIconOnly
+        size={size === "sm" ? "sm" : "md"}
         aria-label={label}
-        title={label}
         className={cn(
-          "inline-flex shrink-0 items-center justify-center border transition-colors duration-150",
-          "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-app-primary",
-          tone === "neutral"
-            ? "border-app-border bg-app-surface text-app-muted hover:border-app-border-strong hover:text-app-text"
-            : "border-transparent bg-app-primary text-app-on-primary hover:brightness-105",
-          size === "md" ? "h-9 w-9" : "h-8 w-8",
-          className,
+          "h-8 w-8 min-h-8 rounded-[var(--app-radius-control)]",
+          tone === "neutral" &&
+            "border border-border bg-surface text-muted hover:bg-surface-secondary hover:text-foreground",
+          tone === "primary" && "bg-foreground text-background",
+          typeof className === "string" ? className : undefined,
         )}
-        style={{ borderRadius: "var(--app-radius-control)" }}
         {...rest}
       >
         {children}
-      </button>
+      </Button>
     );
   },
 );

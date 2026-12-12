@@ -154,3 +154,72 @@ Use the scale consistently. Inner media and nested surfaces should have a visibl
 - Design principles: https://heroui.com/docs/react/getting-started/design-principles
 
 When this file and the current package disagree, follow the installed HeroUI version and its theme CSS.
+
+---
+
+# Project theme: Framer
+
+This project replaces the HeroUI default light theme with the **Framer** design language from
+[getdesign.md/framer/design-md](https://getdesign.md/framer/design-md). The HeroUI contract above still
+governs component behaviour and semantics; the tokens below are the values this product ships with.
+
+## Non-negotiables
+
+- **Dark only.** There is no light mode for the builder chrome. `color-scheme: dark`, `theme-color: #090909`.
+- **One accent.** Sky blue `#0099ff` is for links, focus rings and selection. Never as a large background.
+- **White pill CTA.** The primary action is a white capsule with near-black ink. Nothing else is that loud.
+- **Gradients are cards, not sections.** At most two spotlight tiles per page.
+- **Negative tracking is preserved at every display size.** Do not relax it for "readability".
+
+## Tokens (declared in `app/globals.css`, all oklch)
+
+| Token | Value | Hex | Role |
+| --- | --- | --- | --- |
+| `--background` | `oklch(0.145 0 0)` | `#090909` | Canvas |
+| `--surface` | `oklch(0.205 0 0)` | `#141414` | Cards, fields |
+| `--surface-secondary` | `oklch(0.244 0 0)` | `#1c1c1c` | Raised / selected |
+| `--border` | `oklch(0.28 0 0)` | `#262626` | Hairline |
+| `--separator` | `oklch(0.22 0 0)` | `#1a1a1a` | Soft hairline |
+| `--foreground` | `oklch(1 0 0)` | `#ffffff` | Ink |
+| `--muted` | `oklch(0.66 0 0)` | `#999999` | Secondary ink |
+| `--accent` | `oklch(0.68 0.185 248)` | `#0099ff` | Links, focus |
+| `--success` | `oklch(0.72 0.19 150)` | `#22c55e` | Pass |
+
+Spotlights: violet `oklch(0.56 0.22 285)`, magenta `oklch(0.66 0.27 320)`, orange `oklch(0.72 0.18 45)`,
+coral `oklch(0.68 0.21 10)`.
+
+## Type scale
+
+Display uses 500 weight with hard negative tracking; body uses Inter with `cv01, cv05, cv09, cv11, ss03`.
+
+| Role | Size | Weight | Leading | Tracking |
+| --- | --- | --- | --- | --- |
+| display-xxl | 110px | 500 | 0.85 | −5.5px |
+| display-xl | 85px | 500 | 0.95 | −4.25px |
+| display-lg | 62px | 500 | 1.0 | −3.1px |
+| display-md | 32px | 500 | 1.13 | −1px |
+| headline | 22px | 700 | 1.2 | −0.8px |
+| body-lg | 18px | 400 | 1.3 | −0.18px |
+| body | 15px | 400 | 1.3 | −0.15px |
+| caption | 13px | 500 | 1.2 | 0 |
+| micro | 12px | 400 | 1.2 | 0 |
+
+In this project the hero renders at `clamp(2.5rem, 6.4vw, 4.6rem)` and step titles at `clamp(1.9rem, 3.4vw, 2rem)`,
+so display-xxl degrades gracefully instead of overflowing.
+
+## Shape and space
+
+Radius: 4 / 6 / 10 / 15 (default card) / 20 (panel) / 30 / pill 100 / full 9999.
+Spacing runs on a 5px base: 1 / 4 / 8 / 12 / 15 / 20 / 30 / 40 / 96.
+
+## Component rules used here
+
+- `Button` — `primary` is the white pill (10/15 padding); `secondary` is a surface-1 pill; `tertiary` is quiet.
+- `Card` — `variant="secondary"` with `Card.Header` / `Card.Content`; radius 20, hairline border, no drop shadow.
+- `Select` — the language switcher. A real listbox, not two toggle buttons.
+- Icon buttons are 32–40px with `aria-label`; tap targets never drop below 40px on primary actions.
+
+## Depth
+
+Flat by default. Depth comes from a hairline edge and a one-step surface lift (`#141414` → `#1c1c1c`),
+plus a `0 0 0 1px` selected ring. No blur, no soft drop shadows.

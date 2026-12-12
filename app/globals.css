@@ -1,113 +1,202 @@
 @import "tailwindcss";
+@import "@heroui/styles";
 
 /*
- * Application chrome tokens (the builder UI itself).
- * The preview surface defines its own design tokens at runtime from the
- * user's choices, scoped on the preview element, and exposes them through the
- * `ds-*` Tailwind utilities below.
+ * =============================================================================
+ *  Framer theme for Design MD Builder
+ * =============================================================================
+ *  Source: getdesign.md/framer — a dark-canvas artboard, white pill CTAs,
+ *  a single sky-blue accent, and vibrant gradient spotlight cards.
+ *
+ *  Everything here is a HeroUI variable written in oklch, per AGENTS.md:
+ *  components never use raw colors, they read these tokens.
+ *
+ *  Two token families coexist and stay separate:
+ *
+ *  1. HeroUI tokens (`--background`, `--surface`, `--accent`, …) — the builder
+ *     chrome: header, buttons, chips, cards, inputs, dialogs.
+ *  2. Preview tokens (`--color-*`) — written at runtime by the generator on the
+ *     preview element, so the live specimen shows the *user's* design, not
+ *     Framer's.
+ * =============================================================================
  */
-:root {
-  --app-bg: #f3f4f6;
-  --app-surface: #ffffff;
-  --app-surface-muted: #edeff3;
-  --app-text: #111318;
-  --app-muted: #5c6270;
-  --app-border: #e3e6eb;
-  --app-border-strong: #ccd1da;
-  --app-primary: #2563eb;
-  --app-primary-soft: #e9efff;
-  --app-primary-ink: #1d4ed8;
-  --app-on-primary: #ffffff;
-  --app-success: #15803d;
-  --app-success-soft: #eaf7ef;
-  --app-error: #b42318;
-  --app-error-soft: #fdecea;
-  --app-warning: #b45309;
-  --app-warning-soft: #fdf3e2;
 
-  --app-radius-panel: 18px;
-  --app-radius-control: 10px;
-  --app-shadow-panel: 0 1px 2px rgba(17, 19, 24, 0.04), 0 10px 30px rgba(17, 19, 24, 0.055);
-  --app-shadow-floating: 0 -1px 0 rgba(17, 19, 24, 0.06), 0 -16px 40px rgba(17, 19, 24, 0.12);
+:root,
+.light,
+.default,
+[data-theme="light"],
+[data-theme="default"] {
+  color-scheme: dark;
 
-  --font-app-sans: var(--font-ibm-plex-sans-arabic), var(--font-cairo), "Segoe UI", Tahoma, sans-serif;
-  --font-app-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* ---- Surfaces: near-black canvas with faint warmth ---------------------- */
+  --background: oklch(0.145 0 0); /* #090909 */
+  --foreground: oklch(1 0 0); /* #ffffff */
+
+  --surface: oklch(0.205 0 0); /* #141414 */
+  --surface-foreground: oklch(1 0 0);
+
+  --surface-secondary: oklch(0.244 0 0); /* #1c1c1c */
+  --surface-secondary-foreground: oklch(1 0 0);
+
+  --surface-tertiary: oklch(0.268 0 0);
+  --surface-tertiary-foreground: oklch(1 0 0);
+
+  --overlay: oklch(0.244 0 0);
+  --overlay-foreground: oklch(1 0 0);
+
+  /* ---- Text ------------------------------------------------------------- */
+  --muted: oklch(0.66 0 0); /* #999999 */
+
+  /* ---- Borders: hairlines, never heavy ---------------------------------- */
+  --border: oklch(0.28 0 0); /* #262626 */
+  --separator: oklch(0.22 0 0); /* #1a1a1a */
+
+  /* ---- Brand accent: the single sky blue ------------------------------- */
+  --accent: oklch(0.68 0.185 248); /* #0099ff */
+  --accent-foreground: oklch(1 0 0);
+  --link: oklch(0.68 0.185 248);
+  --focus: oklch(0.68 0.185 248);
+
+  /* ---- Default (neutral) fills ----------------------------------------- */
+  --default: oklch(0.205 0 0);
+  --default-foreground: oklch(1 0 0);
+
+  /* ---- Form fields ------------------------------------------------------ */
+  --field-background: oklch(0.205 0 0);
+  --field-foreground: oklch(1 0 0);
+  --field-placeholder: oklch(0.66 0 0);
+  --field-border: transparent;
+
+  /* ---- Status ----------------------------------------------------------- */
+  --success: oklch(0.72 0.19 150); /* #22c55e */
+  --success-foreground: oklch(0.145 0 0);
+  --warning: oklch(0.78 0.16 72);
+  --warning-foreground: oklch(0.145 0 0);
+  --danger: oklch(0.64 0.22 25);
+  --danger-foreground: oklch(1 0 0);
+
+  /* ---- Segment + backdrop ---------------------------------------------- */
+  --segment: oklch(0.205 0 0);
+  --segment-foreground: oklch(1 0 0);
+  --backdrop: oklch(0 0 0 / 0.72);
+
+  /* ---- Radius: Framer's scale, 15px is the card default ----------------- */
+  --radius: 0.9375rem; /* 15px */
+  --field-radius: 0.625rem; /* 10px */
+
+  /* ---- Scrollbars ------------------------------------------------------- */
+  --scrollbar-thumb: oklch(1 0 0 / 0.14);
+  --scrollbar-track: transparent;
+  --scrollbar-width: thin;
+
+  --skeleton-animation: pulse;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --app-bg: #0b0c10;
-    --app-surface: #14161c;
-    --app-surface-muted: #1a1d25;
-    --app-text: #f1f2f5;
-    --app-muted: #9ba2b0;
-    --app-border: #262a33;
-    --app-border-strong: #39404d;
-    --app-primary: #8fb0ff;
-    --app-primary-soft: #18223a;
-    --app-primary-ink: #b9ccff;
-    --app-on-primary: #0a0f19;
-    --app-success: #57d68a;
-    --app-success-soft: #12261a;
-    --app-error: #f7857c;
-    --app-error-soft: #2a1414;
-    --app-warning: #f3b24b;
-    --app-warning-soft: #2a1f10;
-    --app-shadow-panel: 0 1px 2px rgba(0, 0, 0, 0.45), 0 10px 30px rgba(0, 0, 0, 0.35);
-    --app-shadow-floating: 0 -1px 0 rgba(255, 255, 255, 0.06), 0 -16px 40px rgba(0, 0, 0, 0.55);
+/*
+ * Framer button mapping.
+ * HeroUI's variants only set custom properties, so the theme — not the
+ * component — decides what "primary" looks like. Here primary is the white
+ * pill, secondary is a charcoal pill, and tertiary is quiet text. The blue
+ * accent stays reserved for links and focus, per the Framer rules.
+ */
+@layer components {
+  .button--primary {
+    --button-bg: var(--foreground);
+    --button-bg-hover: oklch(1 0 0 / 0.9);
+    --button-bg-pressed: oklch(1 0 0 / 0.8);
+    --button-fg: var(--background);
+  }
+
+  .button--secondary {
+    --button-bg: var(--surface);
+    --button-bg-hover: var(--surface-secondary);
+    --button-bg-pressed: var(--surface-secondary);
+    --button-fg: var(--foreground);
+    --button-border: var(--border);
+  }
+
+  .button--tertiary {
+    --button-bg: transparent;
+    --button-bg-hover: var(--surface);
+    --button-bg-pressed: var(--surface-secondary);
+    --button-fg: var(--foreground);
+  }
+
+  .button--ghost,
+  .button--outline {
+    --button-bg: transparent;
+    --button-bg-hover: var(--surface);
+    --button-bg-pressed: var(--surface-secondary);
+    --button-fg: var(--muted);
+    --button-border: var(--border);
   }
 }
 
-@theme inline {
-  --font-sans: var(--font-app-sans);
-  --font-mono: var(--font-app-mono);
-
-  --color-app-bg: var(--app-bg);
-  --color-app-surface: var(--app-surface);
-  --color-app-muted-bg: var(--app-surface-muted);
-  --color-app-text: var(--app-text);
-  --color-app-muted: var(--app-muted);
-  --color-app-border: var(--app-border);
-  --color-app-border-strong: var(--app-border-strong);
-  --color-app-primary: var(--app-primary);
-  --color-app-primary-soft: var(--app-primary-soft);
-  --color-app-primary-ink: var(--app-primary-ink);
-  --color-app-on-primary: var(--app-on-primary);
-  --color-app-success: var(--app-success);
-  --color-app-success-soft: var(--app-success-soft);
-  --color-app-error: var(--app-error);
-  --color-app-error-soft: var(--app-error-soft);
-  --color-app-warning: var(--app-warning);
-  --color-app-warning-soft: var(--app-warning-soft);
+/*
+ * Signature gradient spotlight cards. Framer uses these as individual cards
+ * inside an otherwise monochrome grid — never as a section background.
+ */
+:root {
+  --spotlight-violet: oklch(0.56 0.22 285);
+  --spotlight-magenta: oklch(0.66 0.27 320);
+  --spotlight-orange: oklch(0.72 0.18 45);
+  --spotlight-coral: oklch(0.68 0.21 10);
 }
 
-/*
- * Preview design tokens. These utilities read the CSS variables that
- * DesignContext writes on the preview element, so a utility such as
- * `ds-bg-primary` resolves to the user's chosen palette.
- */
 @theme inline {
+  /* Framer type: Inter Variable for body, a geometric grotesque for display. */
+  --font-sans: var(--font-inter), "Inter Variable", system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+
+  /* HeroUI semantic colors exposed to Tailwind utilities. */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-surface-secondary: var(--surface-secondary);
+  --color-overlay: var(--overlay);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+
+  /* ---- Preview design tokens (runtime, user-authored) ------------------ */
   --color-ds-primary: var(--color-primary);
   --color-ds-secondary: var(--color-secondary);
-  --color-ds-accent: var(--color-accent);
+  --color-ds-accent: var(--color-accent-ds);
   --color-ds-bg: var(--color-background);
   --color-ds-surface: var(--color-surface);
   --color-ds-overlay: var(--color-surface-overlay);
   --color-ds-elevated: var(--color-surface-elevated);
   --color-ds-sunken: var(--color-surface-sunken);
   --color-ds-text: var(--color-text);
-  --color-ds-muted: var(--color-muted);
-  --color-ds-success: var(--color-success);
-  --color-ds-warning: var(--color-warning);
-  --color-ds-error: var(--color-error);
-  --color-ds-border: var(--color-border);
-  --color-ds-border-strong: var(--color-border-strong);
+  --color-ds-muted: var(--color-muted-ds);
+  --color-ds-success: var(--color-success-ds);
+  --color-ds-warning: var(--color-warning-ds);
+  --color-ds-error: var(--color-error-ds);
+  --color-ds-border: var(--color-border-ds);
+  --color-ds-border-strong: var(--color-border-strong-ds);
 
   --radius-ds-base: var(--radius-base);
   --radius-ds-lg: var(--radius-lg);
   --radius-ds-sm: var(--radius-sm);
   --shadow-ds-card: var(--shadow-card);
   --shadow-ds-dialog: var(--shadow-dialog);
+}
+
+/* Chrome metrics: Framer's radius scale and poster-grade tracking. */
+:root {
+  --app-radius-panel: 20px; /* rounded.xl */
+  --app-radius-control: 10px; /* rounded.md */
+  --app-radius-pill: 100px;
+  --app-shadow-panel: 0 0 0 1px oklch(1 0 0 / 0.04);
+  --app-shadow-floating: 0 -1px 0 oklch(1 0 0 / 0.06);
+  --app-tracking-display: -0.045em;
+  --app-tracking-headline: -0.035em;
+  --font-app-sans: var(--font-sans);
+  --font-app-mono: var(--font-mono);
 }
 
 @layer base {
@@ -119,23 +208,37 @@
     -webkit-text-size-adjust: 100%;
     text-rendering: optimizeLegibility;
     scroll-behavior: smooth;
+    background-color: var(--background);
   }
 
   body {
-    background-color: var(--app-bg);
-    color: var(--app-text);
-    font-family: var(--font-app-sans);
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-feature-settings: "cv01", "cv05", "cv09", "cv11", "ss03";
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
+  /* Display type: Framer's poster cadence — heavy weight, hard negative tracking. */
+  h1,
+  h2 {
+    letter-spacing: var(--app-tracking-display);
+    text-wrap: balance;
+  }
+
+  h3,
+  h4 {
+    letter-spacing: var(--app-tracking-headline);
+  }
+
   ::selection {
-    background-color: var(--app-primary);
-    color: var(--app-on-primary);
+    background-color: var(--accent);
+    color: var(--accent-foreground);
   }
 
   :focus-visible {
-    outline: 2px solid var(--app-primary);
+    outline: 2px solid var(--focus);
     outline-offset: 2px;
   }
 
@@ -154,7 +257,7 @@
 
 @utility scrollbar-slim {
   scrollbar-width: thin;
-  scrollbar-color: var(--app-border-strong) transparent;
+  scrollbar-color: var(--scrollbar-thumb) transparent;
 
   &::-webkit-scrollbar {
     width: 8px;
@@ -162,7 +265,7 @@
   }
 
   &::-webkit-scrollbar-thumb {
-    background-color: var(--app-border-strong);
+    background-color: var(--scrollbar-thumb);
     border-radius: 9999px;
   }
 
@@ -171,15 +274,34 @@
   }
 }
 
+/* Charcoal card surface with a hairline edge — Framer's Surface 1. */
 @utility app-panel {
-  background-color: var(--app-surface);
-  border: 1px solid var(--app-border);
+  background-color: var(--surface);
+  border: 1px solid var(--border);
   border-radius: var(--app-radius-panel);
-  box-shadow: var(--app-shadow-panel);
 }
 
+/*
+ * The signature gradient spotlight tile: a coloured gradient with a soft white
+ * bloom in the corner, so it reads as light falling on a dark surface rather
+ * than a flat swatch.
+ */
+@utility spotlight {
+  border-radius: 20px;
+  border: 1px solid oklch(1 0 0 / 0.1);
+  background-image:
+    radial-gradient(90% 90% at 18% 0%, oklch(1 0 0 / 0.42) 0%, transparent 62%),
+    radial-gradient(
+      120% 120% at 100% 100%,
+      oklch(0 0 0 / 0.35) 0%,
+      transparent 60%
+    );
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.2);
+}
+
+/* Faint blueprint grid used behind the live preview stage. */
 @utility dot-grid {
-  background-image: radial-gradient(var(--app-border-strong) 1px, transparent 1px);
+  background-image: radial-gradient(oklch(1 0 0 / 0.08) 1px, transparent 1px);
   background-size: 22px 22px;
   background-position: -1px -1px;
 }
@@ -198,7 +320,7 @@
   }
 }
 
-/* Motion level demo used by the Motion section preview chips. */
+/* Motion level demo used by the Motion step preview chips. */
 @keyframes motion-demo {
   from {
     transform: translateX(0) scale(1);

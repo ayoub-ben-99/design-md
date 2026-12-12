@@ -114,9 +114,9 @@ export function ColorsSection({
       </ControlRow>
 
       <div>
-        <p className="mb-2 flex items-center justify-between text-xs font-semibold text-app-text">
+        <p className="mb-2 flex items-center justify-between text-xs font-semibold text-foreground">
           <span>{copy.rolesLabel}</span>
-          <span className="text-[10px] font-normal text-app-muted">
+          <span className="text-[10px] font-normal text-muted">
             {interpolate(copy.rolesMode, {
               mode: state.colorMode === "light" ? copy.light : copy.dark,
             })}
@@ -137,12 +137,12 @@ export function ColorsSection({
 
       <div>
         <div className="mb-2 flex items-center justify-between gap-2">
-          <p className="text-xs font-semibold text-app-text">{copy.contrastLabel}</p>
+          <p className="text-xs font-semibold text-foreground">{copy.contrastLabel}</p>
           <span
             className={
               failing === 0
-                ? "text-[11px] font-semibold text-app-success"
-                : "text-[11px] font-semibold text-app-error"
+                ? "text-[11px] font-semibold text-success"
+                : "text-[11px] font-semibold text-danger"
             }
           >
             {failing === 0
@@ -151,7 +151,7 @@ export function ColorsSection({
           </span>
         </div>
         <ul
-          className="divide-y divide-app-border border border-app-border"
+          className="divide-y divide-border border border-border"
           style={{ borderRadius: "var(--app-radius-control)" }}
         >
           {contrastPairs.map((pair) => (
@@ -167,17 +167,17 @@ export function ColorsSection({
                 >
                   Aa
                 </span>
-                <span className="truncate text-[11px] text-app-text">
+                <span className="truncate text-[11px] text-foreground">
                   {copy.pairs[pair.id]}
                 </span>
               </div>
               <div className="flex shrink-0 items-center gap-1.5">
-                <span className="font-mono text-[11px] font-semibold text-app-text">
+                <span className="font-mono text-[11px] font-semibold text-foreground">
                   {pair.report.rounded.toFixed(2)}
                 </span>
                 <span
                   className={
-                    pair.report.passesAA ? "text-app-success" : "text-app-error"
+                    pair.report.passesAA ? "text-success" : "text-danger"
                   }
                   title={
                     pair.report.passesAA

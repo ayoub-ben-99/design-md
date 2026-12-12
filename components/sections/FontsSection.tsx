@@ -41,7 +41,7 @@ export function FontsSection({
       meta: font.supportsArabic ? copy.supportsArabic : copy.latinOnly,
       leading: (
         <span
-          className="flex h-8 w-11 items-center justify-center rounded-[5px] border border-app-border bg-app-muted-bg text-app-text"
+          className="flex h-8 w-11 items-center justify-center rounded-[5px] border border-border bg-surface-secondary text-foreground"
           style={{
             fontFamily: `var(${font.cssVar}), ${font.webFallbacks.join(", ")}`,
             fontSize: 17,
@@ -99,13 +99,13 @@ export function FontsSection({
           {type.sizes.map((size) => (
             <div
               key={size.token}
-              className="border border-app-border bg-app-muted-bg/70 px-1 py-1 text-center"
+              className="border border-border bg-surface-secondary/70 px-1 py-1 text-center"
               style={{ borderRadius: "6px" }}
             >
-              <span className="block font-mono text-[10px] text-app-muted">
+              <span className="block font-mono text-[10px] text-muted">
                 {size.token}
               </span>
-              <span className="block font-mono text-[10px] font-semibold text-app-text">
+              <span className="block font-mono text-[10px] font-semibold text-foreground">
                 {formatPx(size.px)}
               </span>
             </div>
