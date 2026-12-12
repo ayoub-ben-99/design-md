@@ -12,13 +12,13 @@ import type { ButtonSizeKey, ButtonStyleKey } from "@/types/design";
 function styleClasses(style: ButtonStyleKey): string {
   switch (style) {
     case "solid":
-      return "bg-app-primary text-app-on-primary border-transparent";
+      return "bg-accent text-background border-transparent";
     case "outline":
-      return "bg-transparent text-app-primary border-app-primary";
+      return "bg-transparent text-accent border-accent";
     case "ghost":
-      return "bg-transparent text-app-primary border-transparent";
+      return "bg-transparent text-accent border-transparent";
     case "soft":
-      return "bg-app-primary-soft text-app-primary-ink border-transparent";
+      return "bg-surface-secondary text-accent border-transparent";
   }
 }
 

@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { FlowHeader } from "@/components/flow/FlowHeader";
+import { FlowPrefetch } from "@/components/flow/FlowPrefetch";
 import { useI18n } from "@/context/I18nContext";
 import { useEffect } from "react";
 
@@ -21,8 +22,9 @@ export function FlowShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex min-h-dvh flex-col">
+      <FlowPrefetch />
       <FlowHeader />
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-10 sm:px-6">
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-28 sm:px-6">
         {children}
       </main>
       <FlowFooter />
@@ -34,7 +36,7 @@ function FlowFooter() {
   const { t } = useI18n();
   return (
     <footer className="mx-auto w-full max-w-6xl px-4 pb-6 sm:px-6">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-app-border pt-3 text-[11px] text-app-muted">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3 text-[11px] text-muted">
         <span>{t.footer.tagline}</span>
         <span className="font-mono" dir="ltr">
           design.md

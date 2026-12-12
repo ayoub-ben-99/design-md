@@ -38,8 +38,8 @@ export function Toast() {
         className={cn(
           "pointer-events-auto flex max-w-md items-center gap-2 rounded-full border px-3.5 py-2 text-xs font-semibold shadow-lg backdrop-blur",
           feedback.kind === "success"
-            ? "border-transparent bg-app-success-soft text-app-success"
-            : "border-transparent bg-app-error-soft text-app-error",
+            ? "border-transparent bg-success/15 text-success"
+            : "border-transparent bg-danger/15 text-danger",
         )}
       >
         <span
@@ -47,8 +47,8 @@ export function Toast() {
           className={cn(
             "flex h-4 w-4 shrink-0 items-center justify-center rounded-full",
             feedback.kind === "success"
-              ? "bg-app-success text-app-surface"
-              : "bg-app-error text-app-surface",
+              ? "bg-success text-background"
+              : "bg-danger text-background",
           )}
         >
           {feedback.kind === "success" ? (

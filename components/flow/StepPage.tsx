@@ -11,16 +11,18 @@ import { SectionPicker } from "@/components/flow/SectionPicker";
 import { StickySample } from "@/components/flow/StickySample";
 import { MdExcerptPanel } from "@/components/flow/MdExcerptPanel";
 import { STEP_BY_ID, STEP_COUNT } from "@/lib/steps/registry";
+import { useFlowKeyboard } from "@/hooks/useFlowKeyboard";
+import { FlowKeyboardHint } from "@/components/flow/FlowKeyboardHint";
 
 interface StepPageProps {
   stepId: SectionId;
 }
 
 /**
- * One step page. Layout follows one rule: the choices scroll, the result does
- * not. The options occupy a single column and the result column is pinned, so
- * every tweak is visible while you make it. On phones the result collapses to
- * one toggle above the options.
+ * One step page. Two rules hold the layout together: choices scroll while the
+ * sample stays pinned, and on phones the sample collapses to a toggle above the
+ * options. Typography follows Framer's display scale — a tight headline over a
+ * quiet 13px body.
  */
 export function StepPage({ stepId }: StepPageProps) {
   const { t } = useI18n();
@@ -28,15 +30,21 @@ export function StepPage({ stepId }: StepPageProps) {
   const step = STEP_BY_ID[stepId];
   const meta = t.sectionMeta[stepId];
   const scope = useRef<HTMLDivElement>(null);
+  useFlowKeyboard(stepId);
 
+  /*
+   * A step change is a context switch, not a page load, so the transition is
+   * deliberately short: one quick lift of the whole column. Animating four
+   * separate blocks over 450ms with a stagger made every Next click feel like
+   * waiting, which is the opposite of what this is meant to communicate.
+   */
   useGSAP(
     () => {
       if (!scope.current || prefersReducedMotion() || state.motion === "none") return;
-      const tween = gsap.from(scope.current.querySelectorAll("[data-step-reveal]"), {
-        y: 10,
-        opacity: 0,
-        duration: 0.4,
-        stagger: 0.06,
+      const tween = gsap.from(scope.current, {
+        y: 8,
+        opacity: 0.35,
+        duration: 0.22,
         ease: "power2.out",
         clearProps: "transform,opacity",
       });
@@ -48,24 +56,25 @@ export function StepPage({ stepId }: StepPageProps) {
   );
 
   return (
-    <div ref={scope} className="pb-4">
-      <StepProgress current={step.index} />
+    <div ref={scope} className="pb-8">
+      <div className="mt-6">
+        <StepProgress current={step.index} />
+      </div>
 
-      <header data-step-reveal className="mt-4 min-w-0">
-        <div className="flex items-baseline gap-2">
-          <span className="font-mono text-[11px] text-app-muted" dir="ltr">
-            {String(step.index).padStart(2, "0")} / {String(STEP_COUNT).padStart(2, "0")}
-          </span>
-          <h1 className="text-xl font-bold tracking-tight text-app-text sm:text-2xl">
-            {meta.title}
-          </h1>
-        </div>
-        <p className="mt-1 max-w-prose text-[13px] leading-relaxed text-app-muted">
+      <header data-step-reveal className="mt-7 max-w-3xl">
+        <span className="font-mono text-[11px] tracking-[0.06em] text-muted" dir="ltr">
+          {String(step.index).padStart(2, "0")} / {String(STEP_COUNT).padStart(2, "0")}
+        </span>
+        {/* display-md: 32px / 500 / -1px tracking */}
+        <h1 className="mt-2 text-[clamp(1.9rem,3.4vw,2rem)] font-medium leading-[1.08] tracking-[-0.045em] text-foreground">
+          {meta.title}
+        </h1>
+        <p className="mt-2.5 max-w-prose text-[14px] leading-[1.35] tracking-[-0.01em] text-muted">
           {meta.summary}
         </p>
       </header>
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:items-start lg:gap-5">
+      <div className="mt-7 grid gap-4 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:items-start lg:gap-5">
         <div data-step-reveal className="min-w-0">
           <SectionPicker stepId={stepId} />
         </div>
@@ -73,26 +82,25 @@ export function StepPage({ stepId }: StepPageProps) {
         <StickySample stepId={stepId}>{step.example()}</StickySample>
       </div>
 
-      <details data-step-reveal className="group mt-4 border-t border-app-border pt-3">
-        <summary className="flex cursor-pointer list-none items-center gap-1.5 text-[11px] font-semibold text-app-muted hover:text-app-text">
+      <details data-step-reveal className="group mt-6 border-t border-border pt-3">
+        <summary className="flex cursor-pointer list-none items-center gap-1.5 text-[11px] font-semibold text-muted transition-colors hover:text-foreground">
           {t.steps.examplesTitle}
-          <span className="font-mono text-app-muted" dir="ltr">
+          <span className="font-mono text-muted" dir="ltr">
             design.md
           </span>
-          <span className="ms-auto text-app-muted group-open:hidden">
-            {t.preview.expand}
-          </span>
-          <span className="ms-auto hidden text-app-muted group-open:inline">
-            {t.preview.collapse}
-          </span>
+          <span className="ms-auto text-muted group-open:hidden">{t.preview.expand}</span>
+          <span className="ms-auto hidden text-muted group-open:inline">{t.preview.collapse}</span>
         </summary>
         <div className="mt-2">
           <MdExcerptPanel stepId={stepId} />
         </div>
       </details>
 
-      <div className="mt-5">
+      {/* Sticky footer: "Next" is the one control used on every page, so it
+          stays within reach instead of sitting below a long options column. */}
+      <div className="sticky bottom-0 z-20 -mx-4 mt-6 border-t border-border bg-background/85 px-4 py-3 backdrop-blur-md sm:-mx-6 sm:px-6">
         <StepNavigation stepId={stepId} />
+        <FlowKeyboardHint />
       </div>
     </div>
   );

@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { Card } from "@heroui/react";
 
 interface SectionShellProps {
   id: string;
@@ -10,37 +11,32 @@ interface SectionShellProps {
   children: ReactNode;
 }
 
-export function SectionShell({
-  id,
-  title,
-  description,
-  icon,
-  children,
-}: SectionShellProps) {
+/**
+ * One decision panel, built on HeroUI's Card so surface, padding and border
+ * radius come from the Framer theme rather than ad-hoc CSS.
+ */
+export function SectionShell({ id, title, description, icon, children }: SectionShellProps) {
   return (
-    <section
+    <Card
       id={`section-${id}`}
       aria-labelledby={`heading-${id}`}
       data-option-card
-      className="border border-app-border bg-app-surface p-4 sm:p-5"
-      style={{ borderRadius: "var(--app-radius-panel)" }}
+      variant="secondary"
+      className="gap-0 border border-border bg-surface p-4 shadow-none sm:p-5"
     >
       <h2 id={`heading-${id}`} className="sr-only">
         {title}
       </h2>
-      <header className="mb-4 flex items-start gap-3">
+      <Card.Header className="mb-4 flex-row items-start gap-3 p-0">
         <span
           aria-hidden="true"
-          className="flex h-9 w-9 shrink-0 items-center justify-center border border-app-border bg-app-muted-bg text-app-muted"
-          style={{ borderRadius: "calc(var(--app-radius-control) - 1px)" }}
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[9px] border border-border bg-surface-secondary text-muted"
         >
           {icon}
         </span>
-        <p className="min-w-0 flex-1 pt-1.5 text-xs leading-relaxed text-app-muted">
-          {description}
-        </p>
-      </header>
-      <div className="space-y-4">{children}</div>
-    </section>
+        <p className="min-w-0 flex-1 pt-1.5 text-[12px] leading-[1.4] text-muted">{description}</p>
+      </Card.Header>
+      <Card.Content className="space-y-4 p-0">{children}</Card.Content>
+    </Card>
   );
 }

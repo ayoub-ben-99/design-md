@@ -1,16 +1,19 @@
 "use client";
 
 import { useRef } from "react";
-import { ArrowRight, Download, Sparkles } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { gsap, prefersReducedMotion, useGSAP } from "@/lib/gsap";
 import { useI18n } from "@/context/I18nContext";
 import { AppLinkButton } from "@/components/ui/AppLinkButton";
 import { FIRST_STEP, stepHref } from "@/lib/steps/registry";
-import { SITE } from "@/constants/site";
 
 /**
- * Home hero: an intro that animates once with GSAP, ending in the primary
- * "design the design.md" call to action that starts the step flow.
+ * The whole home page is one statement and one button.
+ *
+ * Earlier versions stacked a hero, a nine-row list, an output preview and two
+ * explanation cards — four competing subjects. This is deliberately quieter:
+ * the words arrive, the button follows, and the steps sit underneath as a
+ * compact grid. Nothing else is on the page.
  */
 export function HomeHero() {
   const { t, locale } = useI18n();
@@ -19,41 +22,23 @@ export function HomeHero() {
   useGSAP(
     () => {
       if (!scope.current || prefersReducedMotion()) return;
-      const words = scope.current.querySelectorAll<HTMLElement>("[data-word]");
+
+      const lines = scope.current.querySelectorAll<HTMLElement>("[data-line]");
       const rest = scope.current.querySelectorAll<HTMLElement>("[data-hero-item]");
 
-      const timeline = gsap.timeline({ defaults: { ease: "power3.out" } });
+      const timeline = gsap.timeline({
+        defaults: { ease: "power3.out" },
+        delay: 0.05,
+      });
+
       timeline
-        .from(scope.current.querySelector("[data-hero-badge]"), {
-          y: -8,
+        .from(lines, {
+          yPercent: 115,
           opacity: 0,
-          duration: 0.4,
+          duration: 0.72,
+          stagger: 0.07,
         })
-        .from(
-          words,
-          {
-            yPercent: 108,
-            opacity: 0,
-            duration: 0.62,
-            stagger: 0.055,
-          },
-          "-=0.24",
-        )
-        .from(
-          rest,
-          {
-            y: 14,
-            opacity: 0,
-            duration: 0.5,
-            stagger: 0.07,
-          },
-          "-=0.34",
-        )
-        .from(
-          scope.current.querySelectorAll("[data-hero-line]"),
-          { scaleX: 0, transformOrigin: "start center", duration: 0.55 },
-          "-=0.35",
-        );
+        .from(rest, { y: 12, opacity: 0, duration: 0.45, stagger: 0.06 }, "-=0.45");
 
       return () => {
         timeline.kill();
@@ -62,51 +47,53 @@ export function HomeHero() {
     { scope, revertOnUpdate: true },
   );
 
-  const titleLead = t.header.title.trim();
-  const titleAccent = t.header.titleAccent;
+  const words = t.header.title.trim().split(" ");
 
   return (
-    <div ref={scope} className="relative">
+    <div ref={scope} className="pt-10 sm:pt-16">
       <span
-        data-hero-badge
-        className="inline-flex items-center gap-1.5 rounded-full border border-app-border bg-app-surface px-2.5 py-1 text-[11px] font-semibold text-app-muted"
+        data-hero-item
+        className="inline-flex items-center gap-2 rounded-full border border-border px-2.5 py-1 text-[11px] font-medium text-muted"
       >
-        <Sparkles size={12} strokeWidth={1.75} aria-hidden="true" className="text-app-primary" />
+        <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-success" />
         {t.header.badge}
       </span>
 
-      <h1 className="mt-4 max-w-3xl text-3xl font-bold leading-[1.15] tracking-tight text-app-text sm:text-4xl lg:text-[2.85rem]">
-        <span className="block overflow-hidden">
-          {titleLead.split(" ").map((word, index) => (
-            <span key={`${word}-${index}`} data-word className="inline-block">
-              {word}
-              {"\u00A0"}
-            </span>
-          ))}
+      {/* Display: tight tracking, tight leading, two lines at most. */}
+      <h1 className="mt-6 max-w-[52rem] text-[clamp(2.4rem,6.2vw,4.4rem)] font-medium leading-[0.94] tracking-[-0.05em] text-foreground">
+        <span className="block overflow-hidden pb-1">
+          <span data-line className="block">
+            {words.map((word, index) => (
+              <span key={`${word}-${index}`}>
+                {word}
+                {index < words.length - 1 ? "\u00A0" : ""}
+              </span>
+            ))}
+          </span>
         </span>
-        <span className="block overflow-hidden">
-          <span data-word className="inline-block font-mono text-app-primary-ink" dir="ltr">
-            {titleAccent}
+        <span className="block overflow-hidden pb-1">
+          <span data-line className="block font-mono text-accent" dir="ltr">
+            {t.header.titleAccent}
           </span>
         </span>
       </h1>
 
       <p
         data-hero-item
-        className="mt-4 max-w-xl text-sm leading-relaxed text-app-muted sm:text-[15px]"
+        className="mt-5 max-w-[34rem] text-[16px] leading-[1.4] tracking-[-0.01em] text-muted"
       >
         {t.header.subtitle}
       </p>
 
-      <div data-hero-item className="mt-6 flex flex-wrap items-center gap-3">
+      <div data-hero-item className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-3">
         <AppLinkButton
           href={stepHref(FIRST_STEP, locale)}
           variant="primary"
-          icon={<Download size={17} strokeWidth={1.9} aria-hidden="true" />}
+          size="lg"
           iconAfter={
             <ArrowRight
               size={16}
-              strokeWidth={1.9}
+              strokeWidth={2}
               aria-hidden="true"
               className="rtl:-scale-x-100"
             />
@@ -114,28 +101,8 @@ export function HomeHero() {
         >
           {t.home.start}
         </AppLinkButton>
-        <span className="text-[11px] text-app-muted">{t.home.startHint}</span>
+        <span className="text-[13px] text-muted">{t.home.startHint}</span>
       </div>
-
-      <div
-        data-hero-item
-        className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 text-[11px] text-app-muted"
-      >
-        {t.header.checks.map((item) => (
-          <span key={item} className="inline-flex items-center gap-1.5">
-            <span
-              aria-hidden="true"
-              className="h-1 w-1 rounded-full bg-app-primary"
-            />
-            {item}
-          </span>
-        ))}
-        <span className="font-mono text-[10px] uppercase tracking-wide" dir="ltr">
-          {SITE.shortName}
-        </span>
-      </div>
-
-      <hr data-hero-line className="mt-8 border-app-border" />
     </div>
   );
 }

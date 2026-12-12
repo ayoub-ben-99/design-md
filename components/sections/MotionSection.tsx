@@ -44,16 +44,16 @@ export function MotionSection({
           description: `${option.duration}ms`,
           preview: (
             <span
-              className="relative flex h-8 items-center overflow-hidden rounded-[6px] border border-app-border bg-app-muted-bg/80 px-2"
+              className="relative flex h-8 items-center overflow-hidden rounded-[6px] border border-border bg-surface-secondary/80 px-2"
             >
               <span className="absolute inset-y-0 start-2 flex w-px items-center">
-                <span className="h-3 w-px bg-app-border-strong" />
+                <span className="h-3 w-px bg-foreground/30" />
               </span>
               <span
                 className={
                   option.key === "none"
-                    ? "block h-2 w-8 rounded-full bg-app-muted"
-                    : "block h-2 w-2 rounded-full bg-app-primary"
+                    ? "block h-2 w-8 rounded-full bg-muted"
+                    : "block h-2 w-2 rounded-full bg-accent"
                 }
                 style={
                   option.key === "none"
@@ -77,18 +77,18 @@ export function MotionSection({
         action={<span className="font-mono">--duration / --ease</span>}
       >
         <div
-          className="space-y-1 border border-app-border bg-app-muted-bg/60 px-3 py-2 font-mono text-[11px] text-app-text"
+          className="space-y-1 border border-border bg-surface-secondary/60 px-3 py-2 font-mono text-[11px] text-foreground"
           style={{ borderRadius: "var(--app-radius-control)" }}
           dir="ltr"
         >
           <p>
-            <span className="text-app-muted">{copy.duration}</span> {active.duration}ms
+            <span className="text-muted">{copy.duration}</span> {active.duration}ms
           </p>
           <p className="break-all">
-            <span className="text-app-muted">{copy.ease}</span> {active.ease}
+            <span className="text-muted">{copy.ease}</span> {active.ease}
           </p>
           <p>
-            <span className="text-app-muted">{copy.gsap}</span> {active.gsapEase} ·{" "}
+            <span className="text-muted">{copy.gsap}</span> {active.gsapEase} ·{" "}
             {copy.stagger} {active.stagger}s
           </p>
         </div>

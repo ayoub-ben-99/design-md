@@ -61,12 +61,12 @@ export function ResultsContent() {
       <header className="mt-4">
         <Link
           href={href(locale)}
-          className="inline-flex items-center gap-1 text-[11px] font-semibold text-app-muted hover:text-app-text"
+          className="inline-flex items-center gap-1 text-[11px] font-semibold text-muted hover:text-foreground"
         >
           <ArrowLeft size={13} strokeWidth={1.75} aria-hidden="true" className="rtl:-scale-x-100" />
           {t.steps.backHome}
         </Link>
-        <h1 className="mt-2 text-2xl font-bold tracking-tight text-app-text sm:text-3xl">
+        <h1 className="mt-2 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
           {t.home.resultHeading}
         </h1>
       </header>
@@ -78,17 +78,17 @@ export function ResultsContent() {
       <section
         data-result-reveal
         aria-labelledby="result-file-heading"
-        className="mt-4 overflow-hidden border border-app-border bg-app-surface"
+        className="mt-4 overflow-hidden border border-border bg-surface"
         style={{ borderRadius: "var(--app-radius-panel)" }}
       >
-        <div className="flex flex-wrap items-center gap-2 border-b border-app-border px-3 py-2">
-          <h2 id="result-file-heading" className="text-xs font-bold text-app-text">
+        <div className="flex flex-wrap items-center gap-2 border-b border-border px-3 py-2">
+          <h2 id="result-file-heading" className="text-xs font-bold text-foreground">
             {t.home.exampleTitle}
           </h2>
-          <span className="font-mono text-[10px] text-app-muted" dir="ltr">
+          <span className="font-mono text-[10px] text-muted" dir="ltr">
             {interpolate(t.md.linesCount, { count: lineCount })}
           </span>
-          <span className="ms-auto font-mono text-[10px] text-app-muted" dir="ltr">
+          <span className="ms-auto font-mono text-[10px] text-muted" dir="ltr">
             {actions.mdFileName}
           </span>
         </div>
@@ -97,7 +97,7 @@ export function ResultsContent() {
           <pre
             dir="ltr"
             aria-label={t.home.previewLabel}
-            className="max-h-[24rem] overflow-auto p-3 font-mono text-[11px] leading-relaxed text-app-text scrollbar-slim"
+            className="max-h-[24rem] overflow-auto p-3 font-mono text-[11px] leading-relaxed text-foreground scrollbar-slim"
           >
             {markdown}
           </pre>
@@ -114,16 +114,16 @@ export function ResultsContent() {
               <Download size={16} strokeWidth={1.9} aria-hidden="true" />
             )
           }
-          onClick={downloadMd}
+          onPress={downloadMd}
           className="px-4 py-2.5 text-sm"
         >
           {t.downloadBar.download}
         </AppButton>
         <AppButton
           variant="secondary"
-          disabled={busy}
+          isDisabled={busy}
           icon={<Copy size={15} strokeWidth={1.75} aria-hidden="true" />}
-          onClick={() => {
+          onPress={() => {
             void copyMd();
           }}
         >
@@ -132,7 +132,7 @@ export function ResultsContent() {
         <AppButton
           variant="secondary"
           icon={<FileJson size={15} strokeWidth={1.75} aria-hidden="true" />}
-          onClick={downloadJson}
+          onPress={downloadJson}
         >
           {t.downloadBar.exportJson}
         </AppButton>
@@ -157,10 +157,10 @@ export function ResultsContent() {
         />
         {resetConfirming ? (
           <span className="inline-flex items-center gap-1.5">
-            <AppButton variant="secondary" size="sm" onClick={reset}>
+            <AppButton variant="secondary" size="sm" onPress={reset}>
               {t.downloadBar.confirmReset}
             </AppButton>
-            <AppButton variant="ghost" size="sm" onClick={clearResetConfirm}>
+            <AppButton variant="ghost" size="sm" onPress={clearResetConfirm}>
               {t.downloadBar.cancel}
             </AppButton>
           </span>
@@ -168,7 +168,7 @@ export function ResultsContent() {
           <AppButton
             variant="ghost"
             icon={<RotateCcw size={15} strokeWidth={1.75} aria-hidden="true" />}
-            onClick={requestReset}
+            onPress={requestReset}
           >
             {t.downloadBar.reset}
           </AppButton>
@@ -185,7 +185,7 @@ export function ResultsContent() {
 
       <nav
         aria-label={t.steps.progressLabel}
-        className="mt-6 border-t border-app-border pt-3"
+        className="mt-6 border-t border-border pt-3"
       >
         <ol className="flex flex-wrap gap-1.5">
           {STEPS.map((step) => (
@@ -193,7 +193,7 @@ export function ResultsContent() {
               <Link
                 href={stepHref(step, locale)}
                 className={cn(
-                  "inline-flex items-center gap-1 rounded-full border border-app-border px-2 py-0.5 text-[10px] font-semibold text-app-muted hover:border-app-primary hover:text-app-primary-ink",
+                  "inline-flex items-center gap-1 rounded-full border border-border px-2 py-0.5 text-[10px] font-semibold text-muted hover:border-accent hover:text-accent",
                 )}
               >
                 <span className="font-mono" dir="ltr">

@@ -52,13 +52,12 @@ export function OptionList<T extends string | number>({
             <label
               key={String(option.value)}
               className={cn(
-                "group flex min-w-0 cursor-pointer items-center gap-2.5 border px-2.5 py-2 transition-colors",
-                "has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-app-primary",
+                "group flex min-w-0 cursor-pointer items-center gap-2.5 rounded-[var(--app-radius-control)] border px-2.5 py-2 transition-colors",
+                "has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus",
                 selected
-                  ? "border-app-primary bg-app-primary-soft"
-                  : "border-app-border bg-app-surface hover:border-app-border-strong hover:bg-app-muted-bg/50",
+                  ? "border-foreground/35 bg-surface-secondary"
+                  : "border-border bg-surface hover:border-foreground/25 hover:bg-surface-secondary/60",
               )}
-              style={{ borderRadius: "var(--app-radius-control)" }}
             >
               <input
                 type="radio"
@@ -76,14 +75,14 @@ export function OptionList<T extends string | number>({
               ) : null}
               <span
                 className={cn(
-                  "min-w-0 flex-1 truncate text-xs font-semibold",
-                  selected ? "text-app-primary-ink" : "text-app-text",
+                  "min-w-0 flex-1 truncate text-[12px] font-semibold",
+                  selected ? "text-foreground" : "text-muted group-hover:text-foreground",
                 )}
               >
                 {option.label}
               </span>
               {option.meta ? (
-                <span className="shrink-0 font-mono text-[9px] text-app-muted">
+                <span className="shrink-0 font-mono text-[9px] text-muted">
                   {option.meta}
                 </span>
               ) : null}
@@ -92,7 +91,7 @@ export function OptionList<T extends string | number>({
                 strokeWidth={2.75}
                 aria-hidden="true"
                 className={cn(
-                  "shrink-0 text-app-primary transition-opacity",
+                  "shrink-0 text-accent transition-opacity",
                   selected ? "opacity-100" : "opacity-0",
                 )}
               />

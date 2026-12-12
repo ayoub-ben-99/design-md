@@ -38,7 +38,7 @@ export function RadiiSection({
             preview: (
               <span className="flex h-10 items-center justify-center">
                 <span
-                  className="block h-6 w-12 border-2 border-app-text/70 bg-app-muted-bg"
+                  className="block h-6 w-12 border-2 border-foreground/70 bg-surface-secondary"
                   style={{ borderRadius: radius.value }}
                 />
               </span>
@@ -61,7 +61,7 @@ export function RadiiSection({
             preview: (
               <span className="flex h-10 items-center justify-center">
                 <span
-                  className="block h-7 w-12 bg-app-surface"
+                  className="block h-7 w-12 bg-surface"
                   style={{
                     borderStyle: border.px === 0 ? "dashed" : "solid",
                     borderWidth: border.px === 0 ? "1px" : `${border.px}px`,

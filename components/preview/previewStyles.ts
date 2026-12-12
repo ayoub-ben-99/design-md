@@ -36,7 +36,7 @@ export const cardSurface: CSSProperties = {
   borderWidth: "var(--card-border-width)",
   borderStyle: "solid",
   borderColor: "var(--color-border)",
-  borderRadius: "var(--radius-lg)",
+  borderRadius: "var(--radius-card)",
   boxShadow: "var(--shadow-card)",
   padding: "var(--space-4)",
 };
@@ -60,7 +60,7 @@ export const dialogSurface: CSSProperties = {
   borderWidth: "var(--border-width)",
   borderStyle: "solid",
   borderColor: "var(--color-border-strong)",
-  borderRadius: "var(--radius-xl)",
+  borderRadius: "var(--radius-card)",
   boxShadow: "var(--shadow-dialog)",
   padding: "var(--space-6)",
 };

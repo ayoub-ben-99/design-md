@@ -12,12 +12,12 @@ export function ProjectNameCard() {
 
   return (
     <div
-      className="border border-app-border bg-app-surface p-4"
+      className="border border-border bg-surface p-4"
       style={{ borderRadius: "var(--app-radius-panel)" }}
     >
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0 flex-1">
-          <label htmlFor="project-name" className="block text-xs font-semibold text-app-text">
+          <label htmlFor="project-name" className="block text-xs font-semibold text-foreground">
             {t.project.label}
           </label>
           <input
@@ -30,16 +30,16 @@ export function ProjectNameCard() {
             maxLength={80}
             placeholder={t.project.placeholder}
             autoComplete="off"
-            className="mt-1.5 block w-full border border-app-border-strong bg-app-surface px-3 py-2 text-sm font-semibold text-app-text placeholder:font-normal placeholder:text-app-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-app-primary"
+            className="mt-1.5 block w-full border border-foreground/30 bg-surface px-3 py-2 text-sm font-semibold text-foreground placeholder:font-normal placeholder:text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
             style={{ borderRadius: "var(--app-radius-control)" }}
           />
         </div>
         <div className="shrink-0">
-          <span className="block text-[10px] font-semibold text-app-muted">
+          <span className="block text-[10px] font-semibold text-muted">
             {t.project.fileName}
           </span>
           <code
-            className="mt-1.5 block max-w-[16rem] truncate border border-app-border bg-app-muted-bg px-2.5 py-2 font-mono text-[11px] text-app-text"
+            className="mt-1.5 block max-w-[16rem] truncate border border-border bg-surface-secondary px-2.5 py-2 font-mono text-[11px] text-foreground"
             style={{ borderRadius: "var(--app-radius-control)" }}
             dir="ltr"
             title={fileName}
@@ -48,7 +48,7 @@ export function ProjectNameCard() {
           </code>
         </div>
       </div>
-      <p className="mt-2 text-[11px] text-app-muted">{t.project.hint}</p>
+      <p className="mt-2 text-[11px] text-muted">{t.project.hint}</p>
     </div>
   );
 }

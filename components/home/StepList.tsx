@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useRef } from "react";
 import {
-  ArrowUpRight,
   Layers,
   LayoutGrid,
   MousePointerClick,
@@ -32,23 +31,26 @@ const ICONS: Record<SectionId, typeof Type> = {
 };
 
 /**
- * The nine steps as a quiet numbered list. Hover lifts one row; the number and
- * the icon already say where you are, so no extra badges are needed.
+ * The nine steps as a compact grid of tiles.
+ *
+ * A vertical list of nine rows made the home page tall and pushed the preview
+ * far below the fold. Tiles keep the same information in a third of the height,
+ * and the stagger reads as the system assembling itself rather than as a menu.
  */
 export function StepList() {
   const { t, locale } = useI18n();
-  const scope = useRef<HTMLOListElement>(null);
+  const scope = useRef<HTMLUListElement>(null);
 
   useGSAP(
     () => {
       if (!scope.current || prefersReducedMotion()) return;
-      const rows = scope.current.querySelectorAll<HTMLElement>("[data-step-row]");
-      const tween = gsap.from(rows, {
-        y: 10,
+      const tiles = scope.current.querySelectorAll<HTMLElement>("[data-step-tile]");
+      const tween = gsap.from(tiles, {
+        y: 14,
         opacity: 0,
         duration: 0.42,
-        stagger: 0.045,
-        delay: 0.15,
+        stagger: { each: 0.04, from: "start" },
+        delay: 0.18,
         ease: "power2.out",
         clearProps: "transform,opacity",
       });
@@ -60,46 +62,38 @@ export function StepList() {
   );
 
   return (
-    <ol ref={scope} className="divide-y divide-app-border border-y border-app-border">
+    <ul
+      ref={scope}
+      className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-3"
+    >
       {STEPS.map((step) => {
         const Icon = ICONS[step.id];
         const meta = t.sectionMeta[step.id];
         return (
-          <li key={step.id} data-step-row>
+          <li key={step.id} data-step-tile>
             <Link
               href={stepHref(step, locale)}
-              className="group flex items-center gap-3 py-3 transition-colors hover:bg-app-muted-bg/50"
+              prefetch
+              className="group flex h-full flex-col gap-2 rounded-[var(--app-radius-panel)] border border-border bg-surface p-3.5 transition-colors hover:border-foreground/20 hover:bg-surface-secondary"
             >
-              <span
-                className="flex h-9 w-9 shrink-0 items-center justify-center border border-app-border bg-app-surface text-app-muted transition-colors group-hover:border-app-primary group-hover:text-app-primary-ink"
-                style={{ borderRadius: "10px" }}
-                aria-hidden="true"
-              >
-                <Icon size={16} strokeWidth={1.75} />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="flex items-baseline gap-2">
-                  <span className="font-mono text-[10px] text-app-muted" dir="ltr">
-                    {String(step.index).padStart(2, "0")}
-                  </span>
-                  <span className="truncate text-[13px] font-bold text-app-text">
-                    {meta.title}
-                  </span>
+              <span className="flex items-center justify-between">
+                <span
+                  aria-hidden="true"
+                  className="flex h-7 w-7 items-center justify-center rounded-[7px] bg-surface-secondary text-muted transition-colors group-hover:text-foreground"
+                >
+                  <Icon size={14} strokeWidth={1.75} />
                 </span>
-                <span className="mt-0.5 block truncate text-[11px] text-app-muted">
-                  {meta.summary}
+                <span className="font-mono text-[10px] text-border" dir="ltr">
+                  {String(step.index).padStart(2, "0")}
                 </span>
               </span>
-              <ArrowUpRight
-                size={15}
-                strokeWidth={1.75}
-                aria-hidden="true"
-                className="shrink-0 text-app-border-strong transition-colors group-hover:text-app-primary rtl:-scale-x-100"
-              />
+              <span className="text-[13px] font-medium leading-tight tracking-[-0.01em] text-foreground">
+                {meta.title}
+              </span>
             </Link>
           </li>
         );
       })}
-    </ol>
+    </ul>
   );
 }

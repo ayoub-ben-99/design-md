@@ -7,17 +7,42 @@ A bilingual (Arabic / English) design-system builder. You pick fonts, colors, sh
 ## Stack
 
 - Next.js 15 (App Router) + strict TypeScript
-- Tailwind CSS 4
+- Tailwind CSS 4 (configured in `globals.css` through `@theme`, no config file)
+- **HeroUI v3** (`@heroui/react` + `@heroui/styles`) for every interactive element
 - GSAP with `@gsap/react` (`useGSAP` + `gsap.context` cleanup)
 - `lucide-react` for every icon
 - No other runtime libraries: state lives in React Context + `useReducer`
+
+## Look and feel
+
+The interface follows the **Framer** design language from [getdesign.md](https://getdesign.md/framer/design-md):
+a near-black `#090909` canvas, charcoal `#141414` surfaces, hairline borders, one sky-blue accent (`#0099ff`)
+reserved for links and focus, white pill buttons, poster-scale display type with hard negative tracking,
+and two gradient spotlight tiles as the only chroma on the page. The brand is **dark only** — there is no
+light mode for the app chrome. The *sample canvas* still has its own light/dark toggle, because that toggle
+demonstrates the design system the visitor is building, not the builder's own theme.
+
+Every colour is a CSS variable in `oklch`, declared once in `app/globals.css`. Components never hard-code a
+colour, and HeroUI reads the same tokens, so a theme change is a single-file edit.
+
+```css
+@import "tailwindcss";
+@import "@heroui/styles";
+
+:root {
+  --background: oklch(0.145 0 0);  /* #090909 */
+  --surface:    oklch(0.205 0 0);  /* #141414 */
+  --border:     oklch(0.28 0 0);   /* #262626 */
+  --accent:     oklch(0.68 0.185 248); /* #0099ff */
+}
+```
 
 ## Run on Fedora
 
 ```bash
 npx create-next-app@latest design-md-builder --typescript --tailwind --app --eslint
 cd design-md-builder
-npm i gsap @gsap/react lucide-react
+npm i @heroui/react @heroui/styles gsap @gsap/react lucide-react
 
 # then copy this repository's files over your project and:
 npm install
@@ -56,7 +81,7 @@ NEXT_FONT_GOOGLE_MOCKED_RESPONSES=/path/to/font-mock.js npm run build
 
 - **The language is part of the URL.** Every page exists once per locale: `/ar/…` and `/en/…`. Both variants are prerendered, so `<html lang dir>` is correct before any JavaScript runs and each page is separately indexable.
 - `middleware.ts` redirects locale-free paths (`/`, `/step/fonts`) to the preferred locale, chosen from the `dmb-locale` cookie, then `Accept-Language`, then Arabic. Old links keep working.
-- The language switch navigates to the same page in the other locale (`/ar/step/fonts` → `/en/step/fonts`) and remembers the choice in the cookie.
+- The language switcher is a **HeroUI select** in the header (`components/ui/LanguageSelect.tsx`). Picking a language navigates to the same page in that locale (`/ar/step/fonts` → `/en/step/fonts`) and remembers the choice in the cookie.
 - Dictionaries: `lib/dictionaries/ar.ts` and `lib/dictionaries/en.ts` are typed by `UiStrings` in `lib/i18n.ts`, so a missing string is a type error. Both files always carry the same keys.
 - Canonical links and `hreflang` alternates point at the real localized URLs.
 
@@ -130,7 +155,7 @@ app/
   layout.tsx            minimal root: fonts + global CSS only
   [locale]/layout.tsx   <html lang dir>, providers, chrome, per-locale metadata
   [locale]/page.tsx     home and JSON-LD
-  globals.css           chrome tokens, Tailwind theme, utilities
+  globals.css           HeroUI theme (oklch), Tailwind @theme, utilities
   manifest.ts robots.ts sitemap.ts opengraph-image.tsx
 middleware.ts           picks the interface locale and sets the cookie
 components/
