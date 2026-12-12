@@ -16,7 +16,7 @@ import {
 } from "lucide-react";
 import { gsap, prefersReducedMotion, useGSAP } from "@/lib/gsap";
 import { useI18n } from "@/context/I18nContext";
-import { STEPS } from "@/lib/steps/registry";
+import { STEPS, stepHref } from "@/lib/steps/registry";
 import type { SectionId } from "@/lib/presets";
 
 const ICONS: Record<SectionId, typeof Type> = {
@@ -36,7 +36,7 @@ const ICONS: Record<SectionId, typeof Type> = {
  * the icon already say where you are, so no extra badges are needed.
  */
 export function StepList() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const scope = useRef<HTMLOListElement>(null);
 
   useGSAP(
@@ -67,7 +67,7 @@ export function StepList() {
         return (
           <li key={step.id} data-step-row>
             <Link
-              href={step.path}
+              href={stepHref(step, locale)}
               className="group flex items-center gap-3 py-3 transition-colors hover:bg-app-muted-bg/50"
             >
               <span

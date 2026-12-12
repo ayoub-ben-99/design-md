@@ -10,11 +10,9 @@ import { RadioCardGroup } from "@/components/ui/RadioCardGroup";
 import type { ContainerWidth, Direction, GridColumns } from "@/types/design";
 
 export function LayoutSection({
-  index,
   iconSize,
   stroke,
 }: {
-  index: number;
   iconSize: number;
   stroke: number;
 }) {
@@ -25,7 +23,6 @@ export function LayoutSection({
   return (
     <SectionShell
       id="layout"
-      index={index}
       title={t.sectionMeta.layout.title}
       description={t.sectionMeta.layout.description}
       icon={<LayoutGrid size={iconSize} strokeWidth={stroke} aria-hidden="true" />}

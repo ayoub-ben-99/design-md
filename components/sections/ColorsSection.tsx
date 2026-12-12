@@ -13,11 +13,9 @@ import { RadioCardGroup } from "@/components/ui/RadioCardGroup";
 import type { PaletteId } from "@/types/design";
 
 export function ColorsSection({
-  index,
   iconSize,
   stroke,
 }: {
-  index: number;
   iconSize: number;
   stroke: number;
 }) {
@@ -31,7 +29,6 @@ export function ColorsSection({
   return (
     <SectionShell
       id="colors"
-      index={index}
       title={t.sectionMeta.colors.title}
       description={t.sectionMeta.colors.description}
       icon={<Palette size={iconSize} strokeWidth={stroke} aria-hidden="true" />}

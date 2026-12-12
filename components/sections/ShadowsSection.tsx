@@ -9,11 +9,9 @@ import { RadioCardGroup } from "@/components/ui/RadioCardGroup";
 import type { ShadowKey } from "@/types/design";
 
 export function ShadowsSection({
-  index,
   iconSize,
   stroke,
 }: {
-  index: number;
   iconSize: number;
   stroke: number;
 }) {
@@ -25,7 +23,6 @@ export function ShadowsSection({
   return (
     <SectionShell
       id="shadows"
-      index={index}
       title={t.sectionMeta.shadows.title}
       description={t.sectionMeta.shadows.description}
       icon={<Layers size={iconSize} strokeWidth={stroke} aria-hidden="true" />}

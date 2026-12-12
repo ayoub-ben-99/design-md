@@ -4,7 +4,7 @@ import { useDesign } from "@/context/DesignContext";
 import { useI18n } from "@/context/I18nContext";
 import { COLOR_ROLES, PALETTES } from "@/lib/presets";
 import { currentColors } from "@/lib/theme";
-import { SampleCanvas, SampleFrame } from "@/components/steps/samples/SampleFrame";
+import { SampleCanvas, SampleToken } from "@/components/steps/samples/SampleFrame";
 
 /**
  * Result sample for the color step: the nine roles as swatches with the HEX
@@ -20,7 +20,7 @@ export function ColorsSample() {
       : (PALETTES.find((item) => item.id === state.paletteId)?.name ?? "");
 
   return (
-    <SampleFrame label={t.steps.sampleColors} token={palette}>
+    <SampleCanvas>
       <SampleCanvas>
         <ul className="grid grid-cols-3 gap-2">
           {COLOR_ROLES.map((role) => (
@@ -63,7 +63,8 @@ export function ColorsSample() {
             {state.colorMode === "dark" ? "dark" : "light"}
           </span>
         </div>
+        <SampleToken value={palette} />
       </SampleCanvas>
-    </SampleFrame>
+    </SampleCanvas>
   );
 }

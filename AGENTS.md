@@ -183,8 +183,11 @@ Scope: every page and every reusable component with search meaning.
 - Both dictionaries are typed by `UiStrings` in `lib/i18n.ts`. Add a key there first; a missing translation is a type error.
 - Read strings in client components with `useI18n()` from `context/I18nContext.tsx`; build metadata and server layout copy with `getDictionary(locale)`.
 - `interpolate(template, params)` from `lib/locale.ts` replaces `{name}` placeholders. Do not build sentences by concatenation.
-- The server resolves the locale in `middleware.ts` → `lib/seo/locale.ts`: cookie `dmb-locale`, then `Accept-Language`, then `ar`. The root layout must keep `<html lang dir>` in sync with it.
-- Interface language is stored in `DesignState.locale`; switching it also writes the cookie and updates `<html>` immediately. Keep the generated file English only.
+- The language lives in the URL: every page is under `app/[locale]/…` (`/ar/…`, `/en/…`). Never add a page to `app/` root — it would have no locale.
+- `<html lang dir>` belongs to `app/[locale]/layout.tsx`, not the root layout. Both locale trees are prerendered with `generateStaticParams`.
+- `middleware.ts` redirects locale-free paths to the preferred locale: cookie `dmb-locale`, then `Accept-Language`, then `ar`.
+- Build internal links with `href(locale, path)` or `stepHref(step, locale)` from `lib/steps/registry.tsx`. A bare `href="/step/..."` is a bug — it bypasses the locale.
+- Switching language navigates to the sibling locale path via `hooks/useLocaleSwitch.ts` and writes the cookie. Keep the generated file English only.
 - The live preview specimen follows `DesignState.direction` (RTL → Arabic samples, LTR → English samples) through `hooks/usePreviewCopy.ts`. Do not tie the specimen to the interface language.
 - Use logical Tailwind utilities (`ms`, `me`, `ps`, `pe`, `start`, `end`) so both directions stay correct.
 
@@ -197,6 +200,9 @@ Scope: every page and every reusable component with search meaning.
 - `lib/steps/registry.tsx` is the single source of truth for step order, paths and result samples. Derive navigation, progress, sitemap entries and page titles from it; never hardcode a step list a second time.
 - Every step page renders in the same order through `components/flow/StepPage.tsx`: progress, step header with live preview, controls, result sample, `design.md` fragment, previous/next. Keep that order.
 - A step's "result" must be real, not a mock: paint samples with the generated CSS variables (`SampleCanvas` defines them locally), and read the file fragment from `lib/generateDesignMd.ts` through `lib/steps/excerpt.ts`.
+- Layout rule: **the choices scroll, the result does not.** The options are one column; `components/flow/StickySample.tsx` pins the single sample beside it and collapses to one toggle on phones. Do not add a second sample, and do not put a wrapper between the grid and the sticky element — it collapses the containing block and sticky silently stops working.
+- Section panels use `SectionShell`, which renders only the icon and description; the step page owns the visible title. Don't reintroduce a second heading.
+- Prefer `OptionList` for long choices (families, palettes): a row with a specimen and a check mark. Avoid decorative white cards — they hide labels in dark designs.
 - `SampleCanvas` sets `varsStyle` itself, so samples work anywhere. Never rely on being inside the live preview stage.
 - Navigation controls are anchors, not buttons: use `components/ui/AppLinkButton.tsx`. Never nest a `<button>` inside a `<Link>` — it is invalid HTML and breaks assistive tech.
 - Step routes are statically generated with `generateStaticParams`; keep `dynamicParams = false` so an unknown step is a 404.

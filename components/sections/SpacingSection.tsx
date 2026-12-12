@@ -10,11 +10,9 @@ import { RadioCardGroup } from "@/components/ui/RadioCardGroup";
 import type { SpacingKey } from "@/types/design";
 
 export function SpacingSection({
-  index,
   iconSize,
   stroke,
 }: {
-  index: number;
   iconSize: number;
   stroke: number;
 }) {
@@ -26,7 +24,6 @@ export function SpacingSection({
   return (
     <SectionShell
       id="spacing"
-      index={index}
       title={t.sectionMeta.spacing.title}
       description={t.sectionMeta.spacing.description}
       icon={<Ruler size={iconSize} strokeWidth={stroke} aria-hidden="true" />}

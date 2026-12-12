@@ -10,11 +10,9 @@ import { RadioCardGroup } from "@/components/ui/RadioCardGroup";
 import type { BorderKey, RadiusKey } from "@/types/design";
 
 export function RadiiSection({
-  index,
   iconSize,
   stroke,
 }: {
-  index: number;
   iconSize: number;
   stroke: number;
 }) {
@@ -25,7 +23,6 @@ export function RadiiSection({
   return (
     <SectionShell
       id="radii"
-      index={index}
       title={t.sectionMeta.radii.title}
       description={t.sectionMeta.radii.description}
       icon={<Square size={iconSize} strokeWidth={stroke} aria-hidden="true" />}

@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, Check, Plus } from "lucide-react";
 import { useDesign } from "@/context/DesignContext";
-import { useI18n } from "@/context/I18nContext";
 import { usePreviewCopy } from "@/hooks/usePreviewCopy";
 import { BUTTON_SIZE_BY_KEY, BUTTON_STYLES } from "@/lib/presets";
 import {
@@ -11,7 +10,7 @@ import {
   buttonStyleLookup,
 } from "@/components/preview/previewStyles";
 import { cn } from "@/lib/cn";
-import { SampleCanvas, SampleFrame } from "@/components/steps/samples/SampleFrame";
+import { SampleCanvas } from "@/components/steps/samples/SampleFrame";
 
 /**
  * Result sample for the button step: the four styles, then the real selected
@@ -19,7 +18,6 @@ import { SampleCanvas, SampleFrame } from "@/components/steps/samples/SampleFram
  */
 export function ButtonsSample() {
   const { state } = useDesign();
-  const { t } = useI18n();
   const c = usePreviewCopy();
   const size = BUTTON_SIZE_BY_KEY[state.buttonSize];
   const [pressed, setPressed] = useState(false);
@@ -39,7 +37,7 @@ export function ButtonsSample() {
   };
 
   return (
-    <SampleFrame label={t.steps.sampleButtons} token={`${state.buttonStyle} · ${state.buttonSize}`}>
+    <SampleCanvas>
       <SampleCanvas>
         <ul className="grid grid-cols-2 gap-2">
           {BUTTON_STYLES.map((style) => (
@@ -117,6 +115,6 @@ export function ButtonsSample() {
           </button>
         </div>
       </SampleCanvas>
-    </SampleFrame>
+    </SampleCanvas>
   );
 }

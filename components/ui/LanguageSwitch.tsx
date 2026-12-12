@@ -7,8 +7,8 @@ import { cn } from "@/lib/cn";
 import { LOCALE_LABELS, LOCALES } from "@/lib/locale";
 
 /**
- * Switches the interface language. The generated design.md is always English,
- * so this only changes the builder chrome and its text direction.
+ * Switches the interface language by navigation. The generated design.md is
+ * always English, so this only changes the builder chrome and its direction.
  */
 export function LanguageSwitch() {
   const { locale, t } = useI18n();

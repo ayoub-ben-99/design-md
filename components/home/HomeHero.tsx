@@ -5,7 +5,7 @@ import { ArrowRight, Download, Sparkles } from "lucide-react";
 import { gsap, prefersReducedMotion, useGSAP } from "@/lib/gsap";
 import { useI18n } from "@/context/I18nContext";
 import { AppLinkButton } from "@/components/ui/AppLinkButton";
-import { FIRST_STEP } from "@/lib/steps/registry";
+import { FIRST_STEP, stepHref } from "@/lib/steps/registry";
 import { SITE } from "@/constants/site";
 
 /**
@@ -13,7 +13,7 @@ import { SITE } from "@/constants/site";
  * "design the design.md" call to action that starts the step flow.
  */
 export function HomeHero() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const scope = useRef<HTMLDivElement>(null);
 
   useGSAP(
@@ -100,7 +100,7 @@ export function HomeHero() {
 
       <div data-hero-item className="mt-6 flex flex-wrap items-center gap-3">
         <AppLinkButton
-          href={FIRST_STEP.path}
+          href={stepHref(FIRST_STEP, locale)}
           variant="primary"
           icon={<Download size={17} strokeWidth={1.9} aria-hidden="true" />}
           iconAfter={

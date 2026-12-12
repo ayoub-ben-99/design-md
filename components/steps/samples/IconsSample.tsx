@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import { useDesign } from "@/context/DesignContext";
 import { useI18n } from "@/context/I18nContext";
-import { SampleCanvas, SampleFrame } from "@/components/steps/samples/SampleFrame";
+import { SampleCanvas } from "@/components/steps/samples/SampleFrame";
 
 const ICONS = [Search, Bell, Settings, Download, Copy, Check, Heart, ArrowRight] as const;
 
@@ -22,10 +22,7 @@ export function IconsSample() {
   const { t } = useI18n();
 
   return (
-    <SampleFrame
-      label={t.steps.sampleIcons}
-      token={`${state.iconSize}px · ${state.iconStroke}`}
-    >
+    <SampleCanvas>
       <SampleCanvas>
         <ul className="grid grid-cols-4 gap-2 sm:grid-cols-8">
           {ICONS.map((Icon, index) => (
@@ -54,6 +51,6 @@ export function IconsSample() {
           Lucide · {t.preview.iconButton}
         </p>
       </SampleCanvas>
-    </SampleFrame>
+    </SampleCanvas>
   );
 }

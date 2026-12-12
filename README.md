@@ -54,9 +54,11 @@ NEXT_FONT_GOOGLE_MOCKED_RESPONSES=/path/to/font-mock.js npm run build
 | Live preview specimens | follows the **design** direction (RTL → Arabic samples, LTR → English samples) | follows `DesignState.direction` |
 | Generated `design.md` | English only | follows `DesignState.direction` |
 
-- Dictionaries: `lib/dictionaries/ar.ts` and `lib/dictionaries/en.ts` are typed by `UiStrings` in `lib/i18n.ts`, so a missing string is a type error.
-- The server resolves the locale from the `dmb-locale` cookie (`middleware.ts`), then `Accept-Language`, then Arabic, and renders the correct `<html lang dir>` on the first paint.
-- Switching the language writes the cookie, updates `<html>` instantly and is stored in the saved design state.
+- **The language is part of the URL.** Every page exists once per locale: `/ar/…` and `/en/…`. Both variants are prerendered, so `<html lang dir>` is correct before any JavaScript runs and each page is separately indexable.
+- `middleware.ts` redirects locale-free paths (`/`, `/step/fonts`) to the preferred locale, chosen from the `dmb-locale` cookie, then `Accept-Language`, then Arabic. Old links keep working.
+- The language switch navigates to the same page in the other locale (`/ar/step/fonts` → `/en/step/fonts`) and remembers the choice in the cookie.
+- Dictionaries: `lib/dictionaries/ar.ts` and `lib/dictionaries/en.ts` are typed by `UiStrings` in `lib/i18n.ts`, so a missing string is a type error. Both files always carry the same keys.
+- Canonical links and `hreflang` alternates point at the real localized URLs.
 
 ## Design options
 
@@ -75,20 +77,22 @@ NEXT_FONT_GOOGLE_MOCKED_RESPONSES=/path/to/font-mock.js npm run build
 
 The builder is split into **one page per step**, plus a home page and a results page.
 
-| Route | What it is |
+| Route (per locale) | What it is |
 | --- | --- |
-| `/` | Home: GSAP-animated hero, the primary **صمّم design.md** button, the nine steps, and a live excerpt of the real output |
-| `/step/fonts` … `/step/layout` | One page per decision, in order |
-| `/results` | Download, copy, export/import JSON, reset |
+| `/[locale]` | Home: GSAP-animated hero, the primary **صمّم design.md** button, the nine steps, and a live excerpt of the real output |
+| `/[locale]/step/fonts` … `/step/layout` | One page per decision, in order |
+| `/[locale]/results` | Download, copy, export/import JSON, reset |
+
+The step layout follows one rule: **the choices scroll, the result does not.** The options occupy a single column and the sample column is pinned beside it, so every tweak stays visible while you work. On phones the sample collapses to one toggle line above the options, which is the only sensible use of that vertical space.
 
 Each step page follows the same order, so nothing is ever hidden:
 
-1. **Progress** — a GSAP-animated bar, `Step N of 9` and a dot per step.
-2. **Step header** — a collapsible live preview, pinned to the top while you scroll on phones.
-3. **Controls** — only the options for that step.
-4. **Result sample** — a real specimen painted with *your* tokens for that step (font specimen, color swatches with the live contrast verdict, a real card with your shadow, the button matrix, actual GSAP motion, the container drawn to scale…).
-5. **Result in the file** — the exact `design.md` fragment this step produces, read from the same generator that powers the download.
-6. **Previous / Next** — the last step leads to `/results` with **إلى النتيجة**.
+1. **Progress** — a GSAP-animated bar and `Step N of 9`.
+2. **Title** — the step name and a one-line summary of what it decides.
+3. **Controls** — only the options for that step, in one scrolling column.
+4. **Result sample** — pinned beside them: a real specimen painted with *your* tokens (font specimen, color swatches with the live contrast verdict, a real card with your shadow, the button matrix, actual GSAP motion, the container drawn to scale…). One sample, never two.
+5. **Result in the file** — collapsed below: the exact `design.md` fragment this step produces, read from the same generator as the download.
+6. **Previous / Next** — the last step leads to the results page.
 
 Step metadata lives in one registry (`lib/steps/registry.ts`), so the home list, progress bar, page titles, sitemap and navigation can never drift apart.
 
@@ -123,19 +127,20 @@ Project name and description, at-a-glance table, color role table with HEX/oklch
 
 ```
 app/
-  layout.tsx            fonts, locale-aware metadata, providers
-  page.tsx              the page and JSON-LD
+  layout.tsx            minimal root: fonts + global CSS only
+  [locale]/layout.tsx   <html lang dir>, providers, chrome, per-locale metadata
+  [locale]/page.tsx     home and JSON-LD
   globals.css           chrome tokens, Tailwind theme, utilities
   manifest.ts robots.ts sitemap.ts opengraph-image.tsx
 middleware.ts           picks the interface locale and sets the cookie
 components/
   home/                 hero, step list, live output preview
-  flow/                 FlowHeader, StepPage, StepProgress, StepNavigation,
-                        StepHeader, MdExcerptPanel, ResultsContent
+  flow/                 FlowShell, StepPage, StepProgress, StepNavigation,
+                        StickySample, MdExcerptPanel, ResultsContent
   steps/samples/        one result sample per step
   sections/             one file per step's controls
   preview/              badge, button, card, fields, dialog, specimen
-  ui/                   small shared components (buttons, inputs, toast)
+  ui/                   shared components (buttons, OptionList, toast)
 context/
   DesignContext.tsx     state + reducer + localStorage + locale sync
   I18nContext.tsx       dictionary and preview samples

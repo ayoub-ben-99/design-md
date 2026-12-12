@@ -9,7 +9,7 @@ import { PreviewStage } from "@/components/preview/PreviewStage";
 import { ViewportToggle, type PreviewViewport } from "@/components/preview/ViewportToggle";
 import { cn } from "@/lib/cn";
 import type { SectionId } from "@/lib/presets";
-import { STEP_COUNT, STEP_BY_ID } from "@/lib/steps/registry";
+import { STEP_COUNT, STEP_BY_ID, href } from "@/lib/steps/registry";
 
 interface StepHeaderProps {
   stepId: SectionId;
@@ -22,7 +22,7 @@ interface StepHeaderProps {
  * pinned to the top of the scroll while you change options.
  */
 export function StepHeader({ stepId }: StepHeaderProps) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const meta = t.sectionMeta[stepId];
   const step = STEP_BY_ID[stepId];
   const [viewport, setViewport] = useState<PreviewViewport>("desktop");
@@ -32,7 +32,7 @@ export function StepHeader({ stepId }: StepHeaderProps) {
   return (
     <header data-reveal-title className="min-w-0">
       <Link
-        href="/"
+        href={href(locale)}
         className="inline-flex items-center gap-1 text-[11px] font-semibold text-app-muted hover:text-app-text"
       >
         <ArrowLeft size={13} strokeWidth={1.75} aria-hidden="true" className="rtl:-scale-x-100" />
