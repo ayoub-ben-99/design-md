@@ -1,77 +1,220 @@
-import {
-  Cairo,
-  IBM_Plex_Sans_Arabic,
-  Inter,
-  JetBrains_Mono,
-  Playfair_Display,
-  Poppins,
-  Space_Grotesk,
-  Tajawal,
-} from "next/font/google";
+/*
+ * =============================================================================
+ *  Fonts
+ * =============================================================================
+ *  Self-hosted through @fontsource instead of fetched by `next/font` at build
+ *  time.
+ *
+ *  Why: `next/font/google` downloads every family at build time, and eighteen
+ *  families is enough to trip Google's rate limit. A deployment that cannot
+ *  reach fonts.googleapis.com then fails outright — the build is fine on one
+ *  machine and red on the next. Fontsource ships the same files inside the
+ *  package, so the build touches the network zero times and produces the same
+ *  output everywhere.
+ *
+ *  Only the subsets and weights the builder actually offers are imported:
+ *  Latin (plus Latin-ext) for the Latin families, and Arabic + Latin for the
+ *  bilingual ones — the same coverage `next/font` was given.
+ *
+ *  Every imported face defines its family name as the literal CSS family, so
+ *  `lib/presets` references names like "Cairo" directly, with no generated
+ *  CSS variable and no interposed class.
+ */
 
-export const inter = Inter({
-  subsets: ["latin", "latin-ext"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-inter",
-  display: "swap",
-});
+/* ---- Latin only --------------------------------------------------------- */
 
-export const poppins = Poppins({
-  subsets: ["latin", "latin-ext"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-poppins",
-  display: "swap",
-});
+/* Inter 400/500/600/700 */
+import "@fontsource/inter/latin-400.css";
+import "@fontsource/inter/latin-500.css";
+import "@fontsource/inter/latin-600.css";
+import "@fontsource/inter/latin-700.css";
+import "@fontsource/inter/latin-ext-400.css";
+import "@fontsource/inter/latin-ext-500.css";
+import "@fontsource/inter/latin-ext-600.css";
+import "@fontsource/inter/latin-ext-700.css";
 
-export const cairo = Cairo({
-  subsets: ["arabic", "latin", "latin-ext"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-cairo",
-  display: "swap",
-});
+/* Poppins 400/500/600/700 */
+import "@fontsource/poppins/latin-400.css";
+import "@fontsource/poppins/latin-500.css";
+import "@fontsource/poppins/latin-600.css";
+import "@fontsource/poppins/latin-700.css";
+import "@fontsource/poppins/latin-ext-400.css";
+import "@fontsource/poppins/latin-ext-500.css";
+import "@fontsource/poppins/latin-ext-600.css";
+import "@fontsource/poppins/latin-ext-700.css";
 
-export const tajawal = Tajawal({
-  subsets: ["arabic", "latin"],
-  weight: ["400", "500", "700"],
-  variable: "--font-tajawal",
-  display: "swap",
-});
+/* DM Sans 400/500/600/700 */
+import "@fontsource/dm-sans/latin-400.css";
+import "@fontsource/dm-sans/latin-500.css";
+import "@fontsource/dm-sans/latin-600.css";
+import "@fontsource/dm-sans/latin-700.css";
+import "@fontsource/dm-sans/latin-ext-400.css";
+import "@fontsource/dm-sans/latin-ext-500.css";
+import "@fontsource/dm-sans/latin-ext-600.css";
+import "@fontsource/dm-sans/latin-ext-700.css";
 
-export const ibmPlexSansArabic = IBM_Plex_Sans_Arabic({
-  subsets: ["arabic", "latin", "latin-ext"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-ibm-plex-sans-arabic",
-  display: "swap",
-});
+/* Manrope 400/500/600/700 */
+import "@fontsource/manrope/latin-400.css";
+import "@fontsource/manrope/latin-500.css";
+import "@fontsource/manrope/latin-600.css";
+import "@fontsource/manrope/latin-700.css";
+import "@fontsource/manrope/latin-ext-400.css";
+import "@fontsource/manrope/latin-ext-500.css";
+import "@fontsource/manrope/latin-ext-600.css";
+import "@fontsource/manrope/latin-ext-700.css";
 
-export const spaceGrotesk = Space_Grotesk({
-  subsets: ["latin", "latin-ext"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-space-grotesk",
-  display: "swap",
-});
+/* Space Grotesk 400/500/600/700 */
+import "@fontsource/space-grotesk/latin-400.css";
+import "@fontsource/space-grotesk/latin-500.css";
+import "@fontsource/space-grotesk/latin-600.css";
+import "@fontsource/space-grotesk/latin-700.css";
+import "@fontsource/space-grotesk/latin-ext-400.css";
+import "@fontsource/space-grotesk/latin-ext-500.css";
+import "@fontsource/space-grotesk/latin-ext-600.css";
+import "@fontsource/space-grotesk/latin-ext-700.css";
 
-export const playfairDisplay = Playfair_Display({
-  subsets: ["latin", "latin-ext"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-playfair-display",
-  display: "swap",
-});
+/* Outfit 400/500/600/700 */
+import "@fontsource/outfit/latin-400.css";
+import "@fontsource/outfit/latin-500.css";
+import "@fontsource/outfit/latin-600.css";
+import "@fontsource/outfit/latin-700.css";
+import "@fontsource/outfit/latin-ext-400.css";
+import "@fontsource/outfit/latin-ext-500.css";
+import "@fontsource/outfit/latin-ext-600.css";
+import "@fontsource/outfit/latin-ext-700.css";
 
-export const jetBrainsMono = JetBrains_Mono({
-  subsets: ["latin", "latin-ext"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-jetbrains-mono",
-  display: "swap",
-});
+/* Playfair Display 400/500/600/700 */
+import "@fontsource/playfair-display/latin-400.css";
+import "@fontsource/playfair-display/latin-500.css";
+import "@fontsource/playfair-display/latin-600.css";
+import "@fontsource/playfair-display/latin-700.css";
+import "@fontsource/playfair-display/latin-ext-400.css";
+import "@fontsource/playfair-display/latin-ext-500.css";
+import "@fontsource/playfair-display/latin-ext-600.css";
+import "@fontsource/playfair-display/latin-ext-700.css";
 
-export const fontVariables = [
-  inter.variable,
-  poppins.variable,
-  cairo.variable,
-  tajawal.variable,
-  ibmPlexSansArabic.variable,
-  spaceGrotesk.variable,
-  playfairDisplay.variable,
-  jetBrainsMono.variable,
-].join(" ");
+/* Lora 400/500/600/700 */
+import "@fontsource/lora/latin-400.css";
+import "@fontsource/lora/latin-500.css";
+import "@fontsource/lora/latin-600.css";
+import "@fontsource/lora/latin-700.css";
+import "@fontsource/lora/latin-ext-400.css";
+import "@fontsource/lora/latin-ext-500.css";
+import "@fontsource/lora/latin-ext-600.css";
+import "@fontsource/lora/latin-ext-700.css";
+
+/* Fraunces 400/500/600/700 */
+import "@fontsource/fraunces/latin-400.css";
+import "@fontsource/fraunces/latin-500.css";
+import "@fontsource/fraunces/latin-600.css";
+import "@fontsource/fraunces/latin-700.css";
+import "@fontsource/fraunces/latin-ext-400.css";
+import "@fontsource/fraunces/latin-ext-500.css";
+import "@fontsource/fraunces/latin-ext-600.css";
+import "@fontsource/fraunces/latin-ext-700.css";
+
+/* JetBrains Mono 400/500/600/700 */
+import "@fontsource/jetbrains-mono/latin-400.css";
+import "@fontsource/jetbrains-mono/latin-500.css";
+import "@fontsource/jetbrains-mono/latin-600.css";
+import "@fontsource/jetbrains-mono/latin-700.css";
+import "@fontsource/jetbrains-mono/latin-ext-400.css";
+import "@fontsource/jetbrains-mono/latin-ext-500.css";
+import "@fontsource/jetbrains-mono/latin-ext-600.css";
+import "@fontsource/jetbrains-mono/latin-ext-700.css";
+
+/* Fira Code 400/500/600/700 */
+import "@fontsource/fira-code/latin-400.css";
+import "@fontsource/fira-code/latin-500.css";
+import "@fontsource/fira-code/latin-600.css";
+import "@fontsource/fira-code/latin-700.css";
+import "@fontsource/fira-code/latin-ext-400.css";
+import "@fontsource/fira-code/latin-ext-500.css";
+import "@fontsource/fira-code/latin-ext-600.css";
+import "@fontsource/fira-code/latin-ext-700.css";
+
+/* ---- Arabic + Latin ----------------------------------------------------- */
+
+/* Cairo 400/500/600/700 */
+import "@fontsource/cairo/arabic-400.css";
+import "@fontsource/cairo/arabic-500.css";
+import "@fontsource/cairo/arabic-600.css";
+import "@fontsource/cairo/arabic-700.css";
+import "@fontsource/cairo/latin-400.css";
+import "@fontsource/cairo/latin-500.css";
+import "@fontsource/cairo/latin-600.css";
+import "@fontsource/cairo/latin-700.css";
+import "@fontsource/cairo/latin-ext-400.css";
+import "@fontsource/cairo/latin-ext-500.css";
+import "@fontsource/cairo/latin-ext-600.css";
+import "@fontsource/cairo/latin-ext-700.css";
+
+/* Tajawal 400/500/700 */
+import "@fontsource/tajawal/arabic-400.css";
+import "@fontsource/tajawal/arabic-500.css";
+import "@fontsource/tajawal/arabic-700.css";
+import "@fontsource/tajawal/latin-400.css";
+import "@fontsource/tajawal/latin-500.css";
+import "@fontsource/tajawal/latin-700.css";
+
+/* Almarai 400/700 */
+import "@fontsource/almarai/arabic-400.css";
+import "@fontsource/almarai/arabic-700.css";
+import "@fontsource/almarai/latin-400.css";
+import "@fontsource/almarai/latin-700.css";
+
+/* IBM Plex Sans Arabic 400/500/600/700 */
+import "@fontsource/ibm-plex-sans-arabic/arabic-400.css";
+import "@fontsource/ibm-plex-sans-arabic/arabic-500.css";
+import "@fontsource/ibm-plex-sans-arabic/arabic-600.css";
+import "@fontsource/ibm-plex-sans-arabic/arabic-700.css";
+import "@fontsource/ibm-plex-sans-arabic/latin-400.css";
+import "@fontsource/ibm-plex-sans-arabic/latin-500.css";
+import "@fontsource/ibm-plex-sans-arabic/latin-600.css";
+import "@fontsource/ibm-plex-sans-arabic/latin-700.css";
+import "@fontsource/ibm-plex-sans-arabic/latin-ext-400.css";
+import "@fontsource/ibm-plex-sans-arabic/latin-ext-500.css";
+import "@fontsource/ibm-plex-sans-arabic/latin-ext-600.css";
+import "@fontsource/ibm-plex-sans-arabic/latin-ext-700.css";
+
+/* Alexandria 400/500/600/700 */
+import "@fontsource/alexandria/arabic-400.css";
+import "@fontsource/alexandria/arabic-500.css";
+import "@fontsource/alexandria/arabic-600.css";
+import "@fontsource/alexandria/arabic-700.css";
+import "@fontsource/alexandria/latin-400.css";
+import "@fontsource/alexandria/latin-500.css";
+import "@fontsource/alexandria/latin-600.css";
+import "@fontsource/alexandria/latin-700.css";
+import "@fontsource/alexandria/latin-ext-400.css";
+import "@fontsource/alexandria/latin-ext-500.css";
+import "@fontsource/alexandria/latin-ext-600.css";
+import "@fontsource/alexandria/latin-ext-700.css";
+
+/* Noto Kufi Arabic 400/500/600/700 */
+import "@fontsource/noto-kufi-arabic/arabic-400.css";
+import "@fontsource/noto-kufi-arabic/arabic-500.css";
+import "@fontsource/noto-kufi-arabic/arabic-600.css";
+import "@fontsource/noto-kufi-arabic/arabic-700.css";
+import "@fontsource/noto-kufi-arabic/latin-400.css";
+import "@fontsource/noto-kufi-arabic/latin-500.css";
+import "@fontsource/noto-kufi-arabic/latin-600.css";
+import "@fontsource/noto-kufi-arabic/latin-700.css";
+import "@fontsource/noto-kufi-arabic/latin-ext-400.css";
+import "@fontsource/noto-kufi-arabic/latin-ext-500.css";
+import "@fontsource/noto-kufi-arabic/latin-ext-600.css";
+import "@fontsource/noto-kufi-arabic/latin-ext-700.css";
+
+/* Readex Pro 400/500/600/700 */
+import "@fontsource/readex-pro/arabic-400.css";
+import "@fontsource/readex-pro/arabic-500.css";
+import "@fontsource/readex-pro/arabic-600.css";
+import "@fontsource/readex-pro/arabic-700.css";
+import "@fontsource/readex-pro/latin-400.css";
+import "@fontsource/readex-pro/latin-500.css";
+import "@fontsource/readex-pro/latin-600.css";
+import "@fontsource/readex-pro/latin-700.css";
+import "@fontsource/readex-pro/latin-ext-400.css";
+import "@fontsource/readex-pro/latin-ext-500.css";
+import "@fontsource/readex-pro/latin-ext-600.css";
+import "@fontsource/readex-pro/latin-ext-700.css";

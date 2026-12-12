@@ -2,6 +2,8 @@
 
 import type { ReactNode } from "react";
 import { useDesign } from "@/context/DesignContext";
+import { useI18n } from "@/context/I18nContext";
+import { resolveDirection } from "@/lib/theme";
 
 /**
  * Bordered surface that every step sample sits on. It also defines the design
@@ -10,10 +12,11 @@ import { useDesign } from "@/context/DesignContext";
  */
 export function SampleCanvas({ children }: { children: ReactNode }) {
   const { state, varsStyle } = useDesign();
+  const { locale } = useI18n();
 
   return (
     <div
-      dir={state.direction}
+      dir={resolveDirection(state.direction, locale)}
       style={{
         ...varsStyle,
         backgroundColor: "var(--color-background)",

@@ -7,7 +7,7 @@ import { CONTAINER_WIDTHS, DIRECTIONS, GRID_COLUMNS } from "@/lib/presets";
 import { SectionShell } from "@/components/ui/SectionShell";
 import { ControlRow } from "@/components/ui/ControlRow";
 import { RadioCardGroup } from "@/components/ui/RadioCardGroup";
-import type { ContainerWidth, Direction, GridColumns } from "@/types/design";
+import type { ContainerWidth, DirectionMode, GridColumns } from "@/types/design";
 
 export function LayoutSection({
   iconSize,
@@ -28,18 +28,44 @@ export function LayoutSection({
       icon={<LayoutGrid size={iconSize} strokeWidth={stroke} aria-hidden="true" />}
     >
       <ControlRow label={copy.directionLabel}>
-        <RadioCardGroup<Direction>
+        <RadioCardGroup<DirectionMode>
           legend={copy.directionLegend}
           name="direction"
+          columns={3}
           options={DIRECTIONS.map((direction) => ({
             value: direction.key,
-            label: direction.key.toUpperCase(),
+            label:
+              direction.key === "auto" ? copy.siteDefault : direction.key.toUpperCase(),
             description:
-              direction.key === "rtl" ? copy.rtlHint : copy.ltrHint,
+              direction.key === "rtl"
+                ? copy.rtlHint
+                : direction.key === "ltr"
+                  ? copy.ltrHint
+                  : copy.siteDefaultHint,
+            preview:
+              direction.key === "auto" ? (
+                <span className="flex h-8 items-center gap-1 rounded-[6px] border border-border bg-surface-secondary/70 px-1.5">
+                  <span className="block h-4 flex-1 rounded-[2px] bg-foreground/25" />
+                  <span className="block h-4 flex-1 rounded-[2px] bg-foreground/25" />
+                  <span className="mt-0.5 inline-flex items-center justify-center font-mono text-[9px] text-muted">
+                    ⇄
+                  </span>
+                </span>
+              ) : (
+                <span className="flex h-8 items-center gap-1 rounded-[6px] border border-border bg-surface-secondary/70 px-1.5">
+                  <span
+                    className={
+                      direction.key === "rtl"
+                        ? "ms-auto block h-4 w-5 rounded-[2px] bg-foreground/40"
+                        : "block h-4 w-5 rounded-[2px] bg-foreground/40"
+                    }
+                  />
+                  <span className="block h-4 flex-1 rounded-[2px] bg-foreground/15" />
+                </span>
+              ),
           }))}
           value={state.direction}
           onChange={(value) => dispatch({ type: "setDirection", value })}
-          columns={2}
         />
       </ControlRow>
 

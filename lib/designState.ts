@@ -18,6 +18,7 @@ import {
   RADII,
   SHADOWS,
   SPACING_OPTIONS,
+  SURFACE_TINTS,
   TYPE_SCALES,
   buildColors,
 } from "@/lib/presets";
@@ -128,6 +129,9 @@ export function sanitizeState(value: unknown): DesignState | null {
     direction: hasValue(DIRECTIONS, candidate.direction)
       ? candidate.direction
       : DEFAULT_STATE.direction,
+    surfaceTint: hasValue(SURFACE_TINTS, candidate.surfaceTint)
+      ? candidate.surfaceTint
+      : DEFAULT_STATE.surfaceTint,
     container: hasScalar(CONTAINER_WIDTHS, candidate.container)
       ? candidate.container
       : DEFAULT_STATE.container,
@@ -203,6 +207,8 @@ export function designReducer(
       return { ...state, iconSize: action.value };
     case "setDirection":
       return { ...state, direction: action.value };
+    case "setSurfaceTint":
+      return { ...state, surfaceTint: action.value };
     case "setContainer":
       return { ...state, container: action.value };
     case "setColumns":

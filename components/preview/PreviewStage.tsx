@@ -2,6 +2,8 @@
 
 import type { RefObject } from "react";
 import { useDesign } from "@/context/DesignContext";
+import { useI18n } from "@/context/I18nContext";
+import { resolveDirection } from "@/lib/theme";
 import { PreviewSpecimen } from "@/components/preview/PreviewSpecimen";
 import { VIEWPORT_WIDTH, type PreviewViewport } from "@/components/preview/ViewportToggle";
 
@@ -17,6 +19,7 @@ interface PreviewStageProps {
  */
 export function PreviewStage({ viewport, surfaceRef, onPrimaryAction }: PreviewStageProps) {
   const { state, varsStyle } = useDesign();
+  const { locale } = useI18n();
 
   return (
     <div className="max-h-[52vh] overflow-y-auto px-3 pb-3 scrollbar-slim sm:max-h-[56vh] lg:max-h-[calc(100dvh-10rem)] lg:px-4 lg:pb-4">
@@ -31,7 +34,7 @@ export function PreviewStage({ viewport, surfaceRef, onPrimaryAction }: PreviewS
         <div
           id="preview-surface"
           ref={surfaceRef}
-          dir={state.direction}
+          dir={resolveDirection(state.direction, locale)}
           className="w-full"
           style={{
             ...varsStyle,

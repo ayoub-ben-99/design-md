@@ -19,7 +19,7 @@ export function ControlRow({ label, hint, action, children, className }: Control
         <p className="text-xs font-semibold text-foreground">{label}</p>
         {action ? <div className="shrink-0 text-[10px] text-muted">{action}</div> : null}
       </div>
-      {children}
+      <div className="space-y-2">{children}</div>
       {hint ? <p className="text-[11px] leading-relaxed text-muted">{hint}</p> : null}
     </div>
   );

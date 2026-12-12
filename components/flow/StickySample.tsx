@@ -1,12 +1,12 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { ChevronDown, Eye } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Eye, EyeOff, MonitorPlay, Monitor, Smartphone } from "lucide-react";
 import type { SectionId } from "@/lib/presets";
 import { useI18n } from "@/context/I18nContext";
 import { ColorModeToggle } from "@/components/preview/ColorModeToggle";
 import { PreviewStage } from "@/components/preview/PreviewStage";
-import { ViewportToggle, type PreviewViewport } from "@/components/preview/ViewportToggle";
+import type { PreviewViewport } from "@/components/preview/ViewportToggle";
 import { cn } from "@/lib/cn";
 
 interface StickySampleProps {
@@ -15,17 +15,53 @@ interface StickySampleProps {
   children: React.ReactNode;
 }
 
+type SampleMode = "sample" | "live";
+
+const VIEWPORTS = [
+  { key: "desktop" as const, icon: Monitor },
+  { key: "mobile" as const, icon: Smartphone },
+];
+
+const iconButton =
+  "inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-[7px] border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+
 /**
  * The result column. On large screens it is pinned next to the options, so
  * scrolling the choices never scrolls the example away: the example stays put
- * and only the options move. On phones it collapses to a single toggle, which
- * is the only sane use of vertical space on a small screen.
+ * and only the options move.
+ *
+ * Its whole toolbar is icon-only and sits on one line at the top of the panel:
+ * the live-preview switch, the monitor/phone width pair, and the eye that
+ * shows or hides the body. Choosing a width also switches to the live preview,
+ * because a width only means something for the real specimen.
  */
 export function StickySample({ stepId, children }: StickySampleProps) {
   const { t } = useI18n();
+  const [mode, setMode] = useState<SampleMode>("sample");
   const [viewport, setViewport] = useState<PreviewViewport>("desktop");
-  const [openOnMobile, setOpenOnMobile] = useState(false);
+  /*
+   * `null` is the un-decided state: the sample is open on large screens, where
+   * it has its own column, and collapsed on phones, where it would otherwise
+   * push the options below the fold. One tap decides it explicitly.
+   *
+   * The breakpoint has to be read in JS rather than left to CSS, because
+   * `aria-expanded` must describe what is actually on screen — a toggle that
+   * says "expanded" over a hidden body is a lie to screen readers and to the
+   * tests that guard this.
+   */
+  const [open, setOpen] = useState<boolean | null>(null);
+  const [isWide, setIsWide] = useState(true);
+  useEffect(() => {
+    const query = window.matchMedia("(min-width: 1024px)");
+    const sync = () => setIsWide(query.matches);
+    sync();
+    query.addEventListener("change", sync);
+    return () => query.removeEventListener("change", sync);
+  }, []);
+  const expanded = open ?? isWide;
   const surfaceRef = useRef<HTMLDivElement>(null);
+
+  const live = mode === "live";
 
   return (
     <div
@@ -33,60 +69,98 @@ export function StickySample({ stepId, children }: StickySampleProps) {
       className="min-w-0 lg:sticky lg:top-3 lg:max-h-[calc(100dvh-6rem)] lg:self-start lg:overflow-y-auto lg:pb-1 scrollbar-slim"
     >
       <div className="overflow-hidden rounded-[var(--app-radius-panel)] border border-border bg-surface">
-        <div className="flex items-center gap-2 border-b border-border px-3 py-2">
-          <h2 className="min-w-0 flex-1 truncate text-[12px] font-bold text-foreground">
-            {t.sectionMeta[stepId].sample}
+        <div className="flex items-center gap-1 border-b border-border px-2 py-1.5">
+          <h2 className="min-w-0 flex-1 truncate ps-1 text-[12px] font-bold text-foreground">
+            {live ? t.preview.liveLabel : t.sectionMeta[stepId].sample}
           </h2>
-          <div className="hidden items-center gap-1.5 sm:flex">
-            <ColorModeToggle />
-            <ViewportToggle
-              value={viewport}
-              onChange={setViewport}
-              labels={{ desktop: t.preview.viewDesktop, mobile: t.preview.viewMobile }}
-            />
-          </div>
+
+          <ColorModeToggle />
+
+          {/* Live preview switch — an icon, sitting next to the width pair. */}
           <button
             type="button"
-            onClick={() => setOpenOnMobile((value) => !value)}
-            aria-expanded={openOnMobile}
-            aria-controls="sticky-sample-body"
-            className="inline-flex cursor-pointer items-center gap-1 rounded-[7px] px-1.5 py-1 text-[11px] font-semibold text-muted hover:bg-surface-secondary hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus lg:hidden"
+            onClick={() => setMode((value) => (value === "live" ? "sample" : "live"))}
+            aria-pressed={live}
+            aria-label={t.preview.title}
+            title={t.preview.title}
+            className={cn(
+              iconButton,
+              live
+                ? "border-foreground/30 bg-surface-secondary text-foreground"
+                : "border-border bg-surface text-muted hover:text-foreground",
+            )}
           >
-            <Eye size={13} strokeWidth={1.9} aria-hidden="true" />
-            {openOnMobile ? t.preview.collapse : t.preview.expand}
-            <ChevronDown
-              size={13}
-              strokeWidth={2}
-              aria-hidden="true"
-              className={cn("transition-transform", openOnMobile && "rotate-180")}
-            />
+            <MonitorPlay size={14} strokeWidth={1.9} aria-hidden="true" />
+          </button>
+
+          {/* Width pair — only meaningful for the live preview, so picking one
+              opens it instead of quietly changing nothing. */}
+          <div
+            role="group"
+            aria-label={t.preview.viewDesktop}
+            className="flex shrink-0 items-center gap-0.5 rounded-[7px] border border-border bg-surface p-0.5"
+          >
+            {VIEWPORTS.map(({ key, icon: Icon }) => {
+              const active = live && viewport === key;
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  aria-pressed={active}
+                  aria-label={key === "desktop" ? t.preview.viewDesktop : t.preview.viewMobile}
+                  title={key === "desktop" ? t.preview.viewDesktop : t.preview.viewMobile}
+                  onClick={() => {
+                    setViewport(key);
+                    setMode("live");
+                    setOpen(true);
+                  }}
+                  className={cn(
+                    "inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[5px] transition-colors",
+                    "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
+                    active ? "bg-accent text-background" : "text-muted hover:text-foreground",
+                  )}
+                >
+                  <Icon size={13} strokeWidth={1.75} aria-hidden="true" />
+                </button>
+              );
+            })}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setOpen(!expanded)}
+            aria-expanded={expanded}
+            aria-controls="sticky-sample-body"
+            aria-label={expanded ? t.preview.collapse : t.preview.expand}
+            title={expanded ? t.preview.collapse : t.preview.expand}
+            className={cn(
+              iconButton,
+              open === true
+                ? "border-foreground/30 bg-surface-secondary text-foreground"
+                : "border-border bg-surface text-muted hover:text-foreground",
+            )}
+          >
+            {expanded ? (
+              <Eye size={14} strokeWidth={1.9} aria-hidden="true" />
+            ) : (
+              <EyeOff size={14} strokeWidth={1.9} aria-hidden="true" />
+            )}
           </button>
         </div>
 
         <div
           id="sticky-sample-body"
-          className={cn("p-3", !openOnMobile && "hidden lg:block")}
+          className={cn("p-3", !expanded && "hidden")}
         >
-          {children}
+          {live ? (
+            <div className="overflow-hidden rounded-[calc(var(--app-radius-control)-2px)] border border-border bg-background">
+              <PreviewStage viewport={viewport} surfaceRef={surfaceRef} />
+            </div>
+          ) : (
+            children
+          )}
         </div>
       </div>
-
-      {/* The live product preview, available on demand from the same column. */}
-      <details className="group mt-2 hidden lg:block">
-        <summary className="flex cursor-pointer list-none items-center gap-1.5 rounded-[var(--app-radius-control)] border border-border bg-surface px-2.5 py-1.5 text-[11px] font-semibold text-muted transition-colors hover:text-foreground">
-          <Eye size={12} strokeWidth={1.9} aria-hidden="true" />
-          {t.preview.title}
-          <ChevronDown
-            size={12}
-            strokeWidth={2}
-            aria-hidden="true"
-            className="ms-auto transition-transform group-open:rotate-180"
-          />
-        </summary>
-        <div className="dot-grid mt-1.5 overflow-hidden rounded-[var(--app-radius-control)] border border-border bg-background">
-          <PreviewStage viewport={viewport} surfaceRef={surfaceRef} />
-        </div>
-      </details>
     </div>
   );
 }

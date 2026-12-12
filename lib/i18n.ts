@@ -74,6 +74,11 @@ export interface UiStrings {
       adopted: string;
       supportsArabic: string;
       latinOnly: string;
+      arabicGroup: string;
+      latinGroup: string;
+      arabicWarningTitle: string;
+      arabicWarning: string;
+      warningBadge: string;
     };
     colors: {
       paletteLabel: string;
@@ -104,6 +109,27 @@ export interface UiStrings {
         "on-accent": string;
         "muted-background": string;
       };
+      paletteFilterAll: string;
+      paletteFilterBrand: string;
+      paletteFilterNeutral: string;
+      tintLabel: string;
+      tintHint: string;
+      tintLegend: string;
+      tintNeutral: string;
+      tintSubtle: string;
+      tintTinted: string;
+      tintNeutralHint: string;
+      tintSubtleHint: string;
+      tintTintedHint: string;
+      primaryColor: string;
+      backgroundTintPreview: string;
+      roleTab: string;
+      hexFieldLabel: string;
+      colorPickerLabel: string;
+      colorPickerHint: string;
+      presetsLabel: string;
+      black: string;
+      white: string;
     };
     shadows: {
       legend: string;
@@ -153,6 +179,9 @@ export interface UiStrings {
       rtlHint: string;
       ltrHint: string;
       columnUnit: string;
+      siteDefault: string;
+      siteDefaultHint: string;
+      directionRule: string;
     };
   };
   steps: {
