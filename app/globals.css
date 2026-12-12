@@ -29,13 +29,13 @@
   color-scheme: dark;
 
   /* ---- Surfaces: near-black canvas with faint warmth ---------------------- */
-  --background: oklch(0.145 0 0); /* #090909 */
+  --background: oklch(0.140 0 0); /* #090909 */
   --foreground: oklch(1 0 0); /* #ffffff */
 
-  --surface: oklch(0.205 0 0); /* #141414 */
+  --surface: oklch(0.191 0 0); /* #141414 */
   --surface-foreground: oklch(1 0 0);
 
-  --surface-secondary: oklch(0.244 0 0); /* #1c1c1c */
+  --surface-secondary: oklch(0.226 0 0); /* #1c1c1c */
   --surface-secondary-foreground: oklch(1 0 0);
 
   --surface-tertiary: oklch(0.268 0 0);
@@ -45,17 +45,17 @@
   --overlay-foreground: oklch(1 0 0);
 
   /* ---- Text ------------------------------------------------------------- */
-  --muted: oklch(0.66 0 0); /* #999999 */
+  --muted: oklch(0.683 0 0); /* #999999 */
 
   /* ---- Borders: hairlines, never heavy ---------------------------------- */
-  --border: oklch(0.28 0 0); /* #262626 */
-  --separator: oklch(0.22 0 0); /* #1a1a1a */
+  --border: oklch(0.269 0 0); /* #262626 */
+  --separator: oklch(0.218 0 0); /* #1a1a1a */
 
   /* ---- Brand accent: the single sky blue ------------------------------- */
-  --accent: oklch(0.68 0.185 248); /* #0099ff */
+  --accent: oklch(0.669 0.184 248.8); /* #0099ff */
   --accent-foreground: oklch(1 0 0);
-  --link: oklch(0.68 0.185 248);
-  --focus: oklch(0.68 0.185 248);
+  --link: oklch(0.669 0.184 248.8); /* #0099ff */
+  --focus: oklch(0.669 0.184 248.8); /* #0099ff */
 
   /* ---- Default (neutral) fills ----------------------------------------- */
   --default: oklch(0.205 0 0);
@@ -68,7 +68,7 @@
   --field-border: transparent;
 
   /* ---- Status ----------------------------------------------------------- */
-  --success: oklch(0.72 0.19 150); /* #22c55e */
+  --success: oklch(0.723 0.192 149.6); /* #22c55e */
   --success-foreground: oklch(0.145 0 0);
   --warning: oklch(0.78 0.16 72);
   --warning-foreground: oklch(0.145 0 0);
@@ -102,15 +102,17 @@
 @layer components {
   .button--primary {
     --button-bg: var(--foreground);
-    --button-bg-hover: oklch(1 0 0 / 0.9);
-    --button-bg-pressed: oklch(1 0 0 / 0.8);
+    --button-bg-hover: oklch(1 0 0 / 0.92);
+    /* Framer's pressed state is a scale shrink (HeroUI does this), not a
+       darkened fill, so the pressed background matches the resting one. */
+    --button-bg-pressed: var(--foreground);
     --button-fg: var(--background);
   }
 
   .button--secondary {
     --button-bg: var(--surface);
     --button-bg-hover: var(--surface-secondary);
-    --button-bg-pressed: var(--surface-secondary);
+    --button-bg-pressed: var(--surface);
     --button-fg: var(--foreground);
     --button-border: var(--border);
   }
@@ -118,15 +120,25 @@
   .button--tertiary {
     --button-bg: transparent;
     --button-bg-hover: var(--surface);
-    --button-bg-pressed: var(--surface-secondary);
+    --button-bg-pressed: transparent;
     --button-fg: var(--foreground);
+  }
+
+  /* Spec: 14px/500 type, 10px/15px padding, pill radius. */
+  .button {
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    border-radius: var(--app-radius-pill);
+    padding-inline: 15px;
+    padding-block: 10px;
   }
 
   .button--ghost,
   .button--outline {
     --button-bg: transparent;
     --button-bg-hover: var(--surface);
-    --button-bg-pressed: var(--surface-secondary);
+    --button-bg-pressed: transparent;
     --button-fg: var(--muted);
     --button-border: var(--border);
   }
@@ -137,10 +149,11 @@
  * inside an otherwise monochrome grid — never as a section background.
  */
 :root {
-  --spotlight-violet: oklch(0.56 0.22 285);
-  --spotlight-magenta: oklch(0.66 0.27 320);
-  --spotlight-orange: oklch(0.72 0.18 45);
-  --spotlight-coral: oklch(0.68 0.21 10);
+  /* Exact oklch conversions of the spec's gradient hexes. */
+  --spotlight-violet: oklch(0.553 0.238 283.5); /* #6a4cf5 */
+  --spotlight-magenta: oklch(0.667 0.25 320.2); /* #d44df0 */
+  --spotlight-orange: oklch(0.726 0.178 43.2); /* #ff7a3d */
+  --spotlight-coral: oklch(0.689 0.205 12.6); /* #ff5577 */
 }
 
 @theme inline {
@@ -215,7 +228,8 @@
     background-color: var(--background);
     color: var(--foreground);
     font-family: var(--font-sans);
-    font-feature-settings: "cv01", "cv05", "cv09", "cv11", "ss03";
+    /* The spec calls these the brand voice: keep the full set, not a subset. */
+    font-feature-settings: "cv01", "cv05", "cv09", "cv11", "ss03", "ss07", "dlig";
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
