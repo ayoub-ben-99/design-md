@@ -204,21 +204,32 @@ export function generateDesignMd(state: DesignState): string {
       : "The heading font and the body font are separate in this system.",
   );
   push();
-  push("### Loading with next/font");
+  push("### Loading the fonts");
   push();
-  push("```tsx");
-  push('import { /* Fonts */ } from "next/font/google";');
+  push(
+    "Self-host the files with `@fontsource` and import only the subsets and weights in use. This keeps the build offline and the first paint free of a third-party request.",
+  );
   push();
+  push("```bash");
   for (const font of loadableFonts(state)) {
-    push(`export const ${fontImportVar(font.key)} = ${font.importName}({`);
-    push(`  subsets: [${font.subsets.map((subset) => `"${subset}"`).join(", ")}],`);
-    push(`  weight: [${font.weights.join(", ")}],`);
-    push(`  variable: "${font.cssVar}",`);
-    push('  display: "swap",');
-    push("});");
-    push();
+    push(`npm install @fontsource/${fontsourceSlug(font.key)}`);
   }
   push("```");
+  push();
+  push("```ts");
+  for (const font of loadableFonts(state)) {
+    const slug = fontsourceSlug(font.key);
+    for (const subset of font.subsets) {
+      for (const weight of font.weights) {
+        push(`import "@fontsource/${slug}/${subset}-${weight}.css";`);
+      }
+    }
+  }
+  push("```");
+  push();
+  push(
+    "Each import registers the family under its plain CSS name, so `--font-heading` and `--font-body` are ordinary quoted font stacks.",
+  );
   push();
   push("### Type scale");
   push();
@@ -543,15 +554,9 @@ function scaledRadius(state: DesignState, factor: number): string {
   return `${Math.max(0, Math.round(px * factor * 100) / 100)}px`;
 }
 
-function fontImportVar(key: DesignState["headlineFont"]): string {
-  return FONT_BY_KEY[key].importName
-    .split("_")
-    .map((part, index) =>
-      index === 0
-        ? part.toLowerCase()
-        : part.charAt(0).toUpperCase() + part.slice(1).toLowerCase(),
-    )
-    .join("");
+/** @fontsource package name for a family, e.g. "IBM Plex Sans Arabic" → "ibm-plex-sans-arabic". */
+function fontsourceSlug(key: DesignState["headlineFont"]): string {
+  return FONT_BY_KEY[key].family.toLowerCase().replace(/\s+/g, "-");
 }
 
 function loadableFonts(state: DesignState) {

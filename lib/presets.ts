@@ -36,7 +36,6 @@ export interface FontOption {
   nameEn: string;
   family: string;
   importName: string;
-  cssVar: string;
   fallback: string;
   category: FontCategory;
   subsets: FontSubset[];
@@ -53,7 +52,6 @@ export const FONTS: readonly FontOption[] = [
     nameEn: "Inter",
     family: "Inter",
     importName: "Inter",
-    cssVar: "--font-inter",
     fallback: "system-ui, -apple-system, Segoe UI, sans-serif",
     category: "sans",
     subsets: ["latin", "latin-ext"],
@@ -67,7 +65,6 @@ export const FONTS: readonly FontOption[] = [
     nameEn: "Poppins",
     family: "Poppins",
     importName: "Poppins",
-    cssVar: "--font-poppins",
     fallback: "system-ui, Segoe UI, sans-serif",
     category: "sans",
     subsets: ["latin", "latin-ext"],
@@ -81,7 +78,6 @@ export const FONTS: readonly FontOption[] = [
     nameEn: "DM Sans",
     family: "DM Sans",
     importName: "DM_Sans",
-    cssVar: "--font-dm-sans",
     fallback: "system-ui, Segoe UI, sans-serif",
     category: "sans",
     subsets: ["latin", "latin-ext"],
@@ -95,7 +91,6 @@ export const FONTS: readonly FontOption[] = [
     nameEn: "Manrope",
     family: "Manrope",
     importName: "Manrope",
-    cssVar: "--font-manrope",
     fallback: "system-ui, Segoe UI, sans-serif",
     category: "sans",
     subsets: ["latin", "latin-ext"],
@@ -109,7 +104,6 @@ export const FONTS: readonly FontOption[] = [
     nameEn: "Space Grotesk",
     family: "Space Grotesk",
     importName: "Space_Grotesk",
-    cssVar: "--font-space-grotesk",
     fallback: "system-ui, Segoe UI, sans-serif",
     category: "sans",
     subsets: ["latin", "latin-ext"],
@@ -123,7 +117,6 @@ export const FONTS: readonly FontOption[] = [
     nameEn: "Outfit",
     family: "Outfit",
     importName: "Outfit",
-    cssVar: "--font-outfit",
     fallback: "system-ui, Segoe UI, sans-serif",
     category: "sans",
     subsets: ["latin", "latin-ext"],
@@ -137,7 +130,6 @@ export const FONTS: readonly FontOption[] = [
     nameEn: "Playfair Display",
     family: "Playfair Display",
     importName: "Playfair_Display",
-    cssVar: "--font-playfair-display",
     fallback: "Georgia, Times New Roman, serif",
     category: "serif",
     subsets: ["latin", "latin-ext"],
@@ -151,7 +143,6 @@ export const FONTS: readonly FontOption[] = [
     nameEn: "Lora",
     family: "Lora",
     importName: "Lora",
-    cssVar: "--font-lora",
     fallback: "Georgia, Times New Roman, serif",
     category: "serif",
     subsets: ["latin", "latin-ext"],
@@ -165,7 +156,6 @@ export const FONTS: readonly FontOption[] = [
     nameEn: "Fraunces",
     family: "Fraunces",
     importName: "Fraunces",
-    cssVar: "--font-fraunces",
     fallback: "Georgia, Times New Roman, serif",
     category: "serif",
     subsets: ["latin", "latin-ext"],
@@ -179,7 +169,6 @@ export const FONTS: readonly FontOption[] = [
     nameEn: "JetBrains Mono",
     family: "JetBrains Mono",
     importName: "JetBrains_Mono",
-    cssVar: "--font-jetbrains-mono",
     fallback: "ui-monospace, SFMono-Regular, Menlo, monospace",
     category: "mono",
     subsets: ["latin", "latin-ext"],
@@ -193,7 +182,6 @@ export const FONTS: readonly FontOption[] = [
     nameEn: "Fira Code",
     family: "Fira Code",
     importName: "Fira_Code",
-    cssVar: "--font-fira-code",
     fallback: "ui-monospace, SFMono-Regular, Menlo, monospace",
     category: "mono",
     subsets: ["latin", "latin-ext"],
@@ -209,7 +197,6 @@ export const FONTS: readonly FontOption[] = [
     nameEn: "Cairo",
     family: "Cairo",
     importName: "Cairo",
-    cssVar: "--font-cairo",
     fallback: "Segoe UI, Tahoma, sans-serif",
     category: "sans",
     subsets: ["arabic", "latin", "latin-ext"],
@@ -223,7 +210,6 @@ export const FONTS: readonly FontOption[] = [
     nameEn: "Tajawal",
     family: "Tajawal",
     importName: "Tajawal",
-    cssVar: "--font-tajawal",
     fallback: "Segoe UI, Tahoma, sans-serif",
     category: "sans",
     subsets: ["arabic", "latin"],
@@ -237,7 +223,6 @@ export const FONTS: readonly FontOption[] = [
     nameEn: "Almarai",
     family: "Almarai",
     importName: "Almarai",
-    cssVar: "--font-almarai",
     fallback: "Segoe UI, Tahoma, sans-serif",
     category: "sans",
     subsets: ["arabic", "latin"],
@@ -251,7 +236,6 @@ export const FONTS: readonly FontOption[] = [
     nameEn: "IBM Plex Sans Arabic",
     family: "IBM Plex Sans Arabic",
     importName: "IBM_Plex_Sans_Arabic",
-    cssVar: "--font-ibm-plex-sans-arabic",
     fallback: "Segoe UI, Tahoma, sans-serif",
     category: "sans",
     subsets: ["arabic", "latin", "latin-ext"],
@@ -265,7 +249,6 @@ export const FONTS: readonly FontOption[] = [
     nameEn: "Alexandria",
     family: "Alexandria",
     importName: "Alexandria",
-    cssVar: "--font-alexandria",
     fallback: "Segoe UI, Tahoma, sans-serif",
     category: "sans",
     subsets: ["arabic", "latin", "latin-ext"],
@@ -279,7 +262,6 @@ export const FONTS: readonly FontOption[] = [
     nameEn: "Noto Kufi Arabic",
     family: "Noto Kufi Arabic",
     importName: "Noto_Kufi_Arabic",
-    cssVar: "--font-noto-kufi-arabic",
     fallback: "Segoe UI, Tahoma, sans-serif",
     category: "sans",
     subsets: ["arabic", "latin", "latin-ext"],
@@ -293,7 +275,6 @@ export const FONTS: readonly FontOption[] = [
     nameEn: "Readex Pro",
     family: "Readex Pro",
     importName: "Readex_Pro",
-    cssVar: "--font-readex-pro",
     fallback: "Segoe UI, Tahoma, sans-serif",
     category: "sans",
     subsets: ["arabic", "latin", "latin-ext"],
@@ -321,10 +302,14 @@ export const FONT_BY_KEY: Record<FontKey, FontOption> = FONTS.reduce(
   {} as Record<FontKey, FontOption>,
 );
 
-/** Full CSS font stack that references the next/font variable correctly. */
+/**
+ * CSS font stack for the live preview. Every family is registered by
+ * @fontsource under its literal CSS name (see lib/fonts.ts), so this is a
+ * plain quoted family followed by the system fallbacks.
+ */
 export function fontStack(key: FontKey): string {
   const font = FONT_BY_KEY[key];
-  return `var(${font.cssVar}), ${font.webFallbacks.join(", ")}`;
+  return `"${font.family}", ${font.webFallbacks.join(", ")}`;
 }
 
 /** Literal CSS font stack, valid outside this app (for the generated file). */

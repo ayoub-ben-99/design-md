@@ -45,7 +45,7 @@ export function FontsSection({
       <span
         className="flex h-8 w-11 items-center justify-center rounded-[5px] border border-border bg-surface-secondary text-foreground"
         style={{
-          fontFamily: `var(${font.cssVar}), ${font.webFallbacks.join(", ")}`,
+          fontFamily: `"${font.family}", ${font.webFallbacks.join(", ")}`,
           fontSize: 17,
           lineHeight: 1,
         }}
