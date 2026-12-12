@@ -27,6 +27,8 @@ export interface UiStrings {
     exampleTitle: string;
     exampleHint: string;
     previewLabel: string;
+    /** Card action on home: open the results page for the current design. */
+    openResult: string;
     resultHeading: string;
     resultBody: string;
     fileHeading: string;

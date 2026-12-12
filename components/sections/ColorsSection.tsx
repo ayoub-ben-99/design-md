@@ -54,7 +54,6 @@ export function ColorsSection({
    * cannot see.
    */
   const colors = currentColors(state);
-  const painted = tintedColors(state);
   const contrastPairs = buildContrastPairs(colors);
   const failing = contrastPairs.filter((pair) => !pair.report.passesAA).length;
 
@@ -68,9 +67,11 @@ export function ColorsSection({
       <span className="flex h-8 overflow-hidden rounded-[5px] border border-black/10">
         {[
           palette[mode as keyof Pick<typeof palette, "light" | "dark">].primary,
-          palette[mode as keyof Pick<typeof palette, "light" | "dark">].secondary,
+          palette[mode as keyof Pick<typeof palette, "light" | "dark">]
+            .secondary,
           palette[mode as keyof Pick<typeof palette, "light" | "dark">].accent,
-          palette[mode as keyof Pick<typeof palette, "light" | "dark">].background,
+          palette[mode as keyof Pick<typeof palette, "light" | "dark">]
+            .background,
           palette[mode as keyof Pick<typeof palette, "light" | "dark">].surface,
         ].map((color, i) => (
           <span
@@ -84,28 +85,28 @@ export function ColorsSection({
   });
 
   /*
-   * The preview paints the real surfaces for that mode, so the choice is
-   * judged on colour rather than on a label: "blend" shows the tinted canvas
-   * with the primary beside it, "solid" shows the neutral siblings.
+   * Each card previews *itself*, not the current selection.
+   *
+   * This used to draw the neutral option from `colors` — the raw palette — so
+   * "neutral only" showed the palette's own tinted canvas instead of a grey
+   * one. Both cards then looked tinted and the pair read as reversed. Tinting
+   * is a pure function of the state, so the honest preview is the same state
+   * with that one option applied.
    */
   const tintPreview = (tint: SurfaceTint) => {
-    const blended = tint === "blend";
+    const preview = tintedColors({ ...state, surfaceTint: tint });
     return (
       <span
         className="flex h-8 items-center justify-center gap-1 rounded-[6px] border border-black/10 p-1"
-        style={{
-          backgroundColor: blended ? painted.background : colors.background,
-        }}
+        style={{ backgroundColor: preview.background }}
       >
         <span
           className="block h-4 flex-1 rounded-[3px] border border-black/5"
-          style={{
-            backgroundColor: blended ? painted.surface : colors.surface,
-          }}
+          style={{ backgroundColor: preview.surface }}
         />
         <span
           className="block h-3 w-3 shrink-0 rounded-full"
-          style={{ backgroundColor: colors.primary }}
+          style={{ backgroundColor: preview.primary }}
         />
       </span>
     );
@@ -237,7 +238,9 @@ export function ColorsSection({
                       />
                       <span
                         className="block h-4 flex-1 rounded-[3px] border border-black/10"
-                        style={{ backgroundColor: state.colors.dark.background }}
+                        style={{
+                          backgroundColor: state.colors.dark.background,
+                        }}
                       />
                     </>
                   ) : (
@@ -245,13 +248,15 @@ export function ColorsSection({
                       <span
                         className="block h-3 w-3 rounded-full"
                         style={{
-                          backgroundColor: state.colors[choice as ColorMode].primary,
+                          backgroundColor:
+                            state.colors[choice as ColorMode].primary,
                         }}
                       />
                       <span
                         className="block h-4 flex-1 rounded-[3px]"
                         style={{
-                          backgroundColor: state.colors[choice as ColorMode].surface,
+                          backgroundColor:
+                            state.colors[choice as ColorMode].surface,
                         }}
                       />
                     </>

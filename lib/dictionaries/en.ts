@@ -25,6 +25,7 @@ export const en: UiStrings = {
     exampleTitle: "Example output",
     exampleHint: "A real excerpt from the design.md you get after the steps.",
     previewLabel: "File preview",
+    openResult: "Open the design.md result",
     resultHeading: "One clear file",
     resultBody:
       "Every decision you make lands in design.md as a table, a code block or a rule. No vague advice, no open options.",

@@ -1,7 +1,7 @@
 "use client";
 
-import { useMemo, useRef } from "react";
-import { FileCode2 } from "lucide-react";
+import { useMemo, useRef, useState } from "react";
+import { Download, FileCode2 } from "lucide-react";
 import { gsap, prefersReducedMotion, useGSAP } from "@/lib/gsap";
 import { useDesign } from "@/context/DesignContext";
 import { useI18n } from "@/context/I18nContext";
@@ -9,28 +9,55 @@ import { generateDesignMd } from "@/lib/generateDesignMd";
 import { designFileName } from "@/lib/download";
 import { interpolate } from "@/lib/locale";
 import { literalFontStack } from "@/lib/presets";
+import { MarkdownDocument } from "@/components/flow/MarkdownDocument";
+import {
+  MarkdownViewToggle,
+  type MarkdownView,
+} from "@/components/flow/MarkdownViewToggle";
+import { AppLinkButton } from "@/components/ui/AppLinkButton";
+import { RESULTS_PATH, href } from "@/lib/steps/registry";
 
-const PREVIEW_LINES = 15;
+/*
+ * How much of the file this card shows. The document is ~600 lines; the card
+ * exists to prove *what* the file is, not to be a reader for all of it. The
+ * head is the most legible part — title, the one-paragraph summary, and the
+ * at-a-glance table — so it is what a reader sees first.
+ */
+const PREVIEW_CHARS = 1100;
 
 /**
- * Home-page proof of the output: the first lines of the real design.md built
- * from the current state, not a mock. Monospace, left aligned, read-only.
+ * Home-page proof of the output: the real `design.md` built from the current
+ * state, not a mock.
+ *
+ * Two ways to read it. The **formatted** view is the default, because a person
+ * checking what they will get wants to read a document rather than parse a
+ * monospace dump — it also brings real markdown rendering (headings, tables) to
+ * what used to be raw text. The **source** view is one icon away for the reader
+ * who wants to see the exact bytes, and it wraps rather than scrolling
+ * sideways: a code preview that needs a horizontal scrollbar hides the end of
+ * every long line, which on this content is most of them.
  */
 export function OutputPreview() {
   const { state } = useDesign();
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const scope = useRef<HTMLDivElement>(null);
+  const [view, setView] = useState<MarkdownView>("formatted");
+  const formatted = view === "formatted";
 
-  const { lines, total } = useMemo(() => {
-    const markdown = generateDesignMd(state);
-    const all = markdown.split("\n");
-    return { lines: all.slice(0, PREVIEW_LINES), total: all.length };
+  const { excerpt, total } = useMemo(() => {
+    const full = generateDesignMd(state);
+    return {
+      /* Cut on a line boundary so the excerpt never ends mid-table-row. */
+      excerpt: full.slice(0, PREVIEW_CHARS).replace(/\n[^\n]*$/, ""),
+      total: full.split("\n").length,
+    };
   }, [state]);
 
   useGSAP(
     () => {
       if (!scope.current || prefersReducedMotion()) return;
-      const rowLines = scope.current.querySelectorAll<HTMLElement>("[data-code-line]");
+      const rowLines =
+        scope.current.querySelectorAll<HTMLElement>("[data-code-line]");
       const tween = gsap.from(rowLines, {
         opacity: 0,
         x: -6,
@@ -59,40 +86,81 @@ export function OutputPreview() {
           <span className="h-2 w-2 rounded-full bg-foreground/30" />
           <span className="h-2 w-2 rounded-full bg-foreground/30" />
         </span>
-        <FileCode2 size={13} strokeWidth={1.75} aria-hidden="true" className="ms-1 text-muted" />
+        <FileCode2
+          size={13}
+          strokeWidth={1.75}
+          aria-hidden="true"
+          className="ms-1 shrink-0 text-muted"
+        />
         <span className="truncate font-mono text-[10px] text-muted" dir="ltr">
           {designFileName(state.projectName, "md")}
         </span>
-        <span className="ms-auto shrink-0 font-mono text-[10px] text-muted" dir="ltr">
+        <span
+          className="ms-auto shrink-0 font-mono text-[10px] text-muted"
+          dir="ltr"
+        >
           {interpolate(t.md.linesCount, { count: total })}
         </span>
+        <MarkdownViewToggle
+          view={view}
+          onChange={setView}
+          controls="home-output-body"
+        />
       </div>
-      <pre
-        dir="ltr"
-        aria-label={t.home.previewLabel}
-        className="overflow-x-auto p-3 font-mono text-[11px] leading-[1.75] text-foreground scrollbar-slim"
+
+      <div
+        id="home-output-body"
+        className="max-h-[26rem] overflow-y-auto px-3 py-3 scrollbar-slim"
       >
-        <code>
-          {lines.map((line, index) => (
-            <span
-              key={index}
-              data-code-line
-              className={
-                line.startsWith("#")
-                  ? "block font-semibold text-accent"
-                  : "block whitespace-pre text-foreground"
-              }
-            >
-              {line || "\u00A0"}
-            </span>
-          ))}
-        </code>
-      </pre>
-      <div className="flex items-center justify-between gap-2 border-t border-border px-3 py-2 text-[10px] text-muted">
-        <span>{t.home.exampleHint}</span>
-        <code className="shrink-0 font-mono" dir="ltr">
-          --font-heading: {literalFontStack(state.font).split(",")[0]}
-        </code>
+        {formatted ? (
+          <div className="md-preview">
+            <MarkdownDocument source={excerpt} />
+          </div>
+        ) : (
+          <pre
+            dir="ltr"
+            aria-label={t.home.previewLabel}
+            className="font-mono text-[11px] leading-[1.7] text-foreground"
+          >
+            <code>
+              {excerpt.split("\n").map((line, index) => (
+                <span
+                  key={index}
+                  data-code-line
+                  className={
+                    line.startsWith("#")
+                      ? "block break-words font-semibold text-accent"
+                      : "block whitespace-pre-wrap break-words text-foreground"
+                  }
+                >
+                  {line || "\u00A0"}
+                </span>
+              ))}
+            </code>
+          </pre>
+        )}
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border px-3 py-2">
+        <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+          <span className="text-[10px] leading-snug text-muted">
+            {t.home.exampleHint}
+          </span>
+          {/* The chosen family, spelled out: it is the one token that changes
+              the whole document's voice, so proving it here is worth the line. */}
+          <code className="shrink-0 font-mono text-[10px] text-muted" dir="ltr">
+            --font-heading: {literalFontStack(state.font).split(",")[0]}
+          </code>
+        </div>
+        <AppLinkButton
+          href={href(locale, RESULTS_PATH)}
+          variant="secondary"
+          size="sm"
+          className="shrink-0"
+          iconAfter={<Download size={13} strokeWidth={2} aria-hidden="true" />}
+        >
+          {t.home.openResult}
+        </AppLinkButton>
       </div>
     </div>
   );

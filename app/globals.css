@@ -190,7 +190,15 @@
    * and nowhere else.
    */
   --font-sans: "Cairo", "Inter", system-ui, sans-serif;
-  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+  /*
+   * "JetBrains Mono" by its literal name, not `var(--font-jetbrains-mono)`.
+   * That variable came from `next/font`, which this app no longer uses — the
+   * @fontsource migration registers families under their real names and defines
+   * no CSS variables. The dangling reference resolved to nothing, so every mono
+   * surface (the file preview, token readouts, the hero's `design.md`) silently
+   * fell back to the platform mono.
+   */
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", monospace;
 
   /* HeroUI semantic colors exposed to Tailwind utilities. */
   --color-background: var(--background);
