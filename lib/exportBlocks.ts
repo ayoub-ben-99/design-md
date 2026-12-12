@@ -101,10 +101,14 @@ export function buildCssVariablesBlock(state: DesignState): string {
   return lines.join("\n");
 }
 
+/**
+ * A step of the radius scale for *surfaces*. A 9999px base is a capsule: right
+ * for buttons, wrong for cards, so derived surface steps stay finite.
+ */
 function scaledRadius(state: DesignState, factor: number): string {
   const { px } = RADIUS_BY_KEY[state.radius];
   if (px === 0) return "0px";
-  if (px === 9999) return "9999px";
+  if (px === 9999) return `${Math.min(30, Math.round(40 * factor))}px`;
   return `${Math.max(0, Math.round(px * factor * 100) / 100)}px`;
 }
 

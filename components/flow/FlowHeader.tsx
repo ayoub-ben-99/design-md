@@ -1,21 +1,29 @@
 "use client";
 
 import Link from "next/link";
-import { FileCode2 } from "lucide-react";
+import { FileCode2, House } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useI18n } from "@/context/I18nContext";
 import { LanguageSelect } from "@/components/ui/LanguageSelect";
-import { cn } from "@/lib/cn";
 import { href } from "@/lib/steps/registry";
+import { cn } from "@/lib/cn";
 
 /**
- * Framer-style top bar: a monogram tile, the wordmark, and nothing else except
- * the language select. On a black canvas the chrome stays silent so the page
- * statement leads.
+ * Framer-style top bar.
+ *
+ * The chrome adapts to where you are instead of showing every control always:
+ *
+ * - On the home page there is nowhere to go back to, so the home control is
+ *   gone entirely — only the identity and the language select remain.
+ * - Inside the flow it appears, as an icon only, so it never competes with the
+ *   step content for attention.
+ *
+ * The brand tile is always a link home, which is the conventional way back.
  */
 export function FlowHeader() {
   const { t, locale } = useI18n();
   const pathname = usePathname();
+  const isHome = pathname === `/${locale}`;
 
   return (
     <header className="mx-auto w-full max-w-6xl px-5 pb-2 pt-5 sm:px-8">
@@ -41,17 +49,22 @@ export function FlowHeader() {
         </Link>
 
         <nav aria-label={t.steps.progressLabel} className="flex items-center gap-2">
-          <Link
-            href={href(locale)}
-            className={cn(
-              "hidden rounded-full px-3 py-1.5 text-[13px] font-medium transition-colors sm:inline-flex",
-              pathname === `/${locale}`
-                ? "bg-surface text-foreground"
-                : "text-muted hover:bg-surface hover:text-foreground",
-            )}
-          >
-            {t.steps.backHome}
-          </Link>
+          {!isHome ? (
+            <Link
+              href={href(locale)}
+              prefetch
+              aria-label={t.steps.backHome}
+              title={t.steps.backHome}
+              className={cn(
+                "flex h-9 w-9 items-center justify-center rounded-[var(--radius-item)] border border-border text-muted transition-colors",
+                "hover:border-foreground/25 hover:bg-surface hover:text-foreground",
+                "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
+              )}
+            >
+              <House size={15} strokeWidth={1.9} aria-hidden="true" />
+            </Link>
+          ) : null}
+
           <LanguageSelect />
         </nav>
       </div>

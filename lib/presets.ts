@@ -649,9 +649,18 @@ export const RADIUS_BY_KEY: Record<RadiusKey, RadiusOption> = RADII.reduce(
   {} as Record<RadiusKey, RadiusOption>,
 );
 
+/** Largest finite radius a surface may have when the scale is set to a pill. */
+const PILL_SAFE_RADIUS = 30;
+
+/**
+ * Derives a step of the radius scale. `9999px` is a capsule radius: correct for
+ * a button, catastrophic for a card (it becomes an oval). So a pill base caps
+ * every derived step at a large finite value instead of inheriting 9999px.
+ */
 export function scaleRadius(radius: RadiusKey, factor: number): string {
   const { px } = RADIUS_BY_KEY[radius];
-  if (px === 0 || px === 9999) return `${px}px`;
+  if (px === 0) return "0px";
+  if (px === 9999) return `${Math.min(PILL_SAFE_RADIUS, Math.round(40 * factor))}px`;
   return `${Math.max(0, Math.round(px * factor * 100) / 100)}px`;
 }
 

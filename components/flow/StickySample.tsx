@@ -30,7 +30,7 @@ export function StickySample({ stepId, children }: StickySampleProps) {
   return (
     <div
       data-step-reveal
-      className="min-w-0 lg:sticky lg:top-3 lg:max-h-[calc(100dvh-1.5rem)] lg:self-start lg:overflow-y-auto lg:pb-1 scrollbar-slim"
+      className="min-w-0 lg:sticky lg:top-3 lg:max-h-[calc(100dvh-6rem)] lg:self-start lg:overflow-y-auto lg:pb-1 scrollbar-slim"
     >
       <div className="overflow-hidden rounded-[var(--app-radius-panel)] border border-border bg-surface">
         <div className="flex items-center gap-2 border-b border-border px-3 py-2">

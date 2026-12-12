@@ -1,7 +1,7 @@
 "use client";
 
+import NextLink from "next/link";
 import type { ReactNode } from "react";
-import { Link } from "@heroui/react";
 import { cn } from "@/lib/cn";
 
 interface AppLinkButtonProps {
@@ -21,8 +21,12 @@ const sizeClass: Record<"sm" | "md" | "lg", string> = {
 };
 
 /**
- * Navigation rendered in the button visual language. A real anchor, so
- * middle-click and open-in-new-tab keep working — a button cannot do that.
+ * Navigation rendered in the button visual language.
+ *
+ * This deliberately uses `next/link` rather than an anchor: the guided flow is
+ * nine pages that all share one layout, and Next can prefetch them so a click
+ * swaps the content instead of reloading the document. The `.button` classes
+ * come from the HeroUI theme, so it still looks and presses like a Button.
  */
 export function AppLinkButton({
   href,
@@ -34,8 +38,9 @@ export function AppLinkButton({
   className,
 }: AppLinkButtonProps) {
   return (
-    <Link
+    <NextLink
       href={href}
+      prefetch
       className={cn(
         "button inline-flex items-center justify-center gap-1.5 rounded-[var(--app-radius-pill)] font-medium no-underline transition-colors",
         `button--${variant}`,
@@ -54,6 +59,6 @@ export function AppLinkButton({
           {iconAfter}
         </span>
       ) : null}
-    </Link>
+    </NextLink>
   );
 }
