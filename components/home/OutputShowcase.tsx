@@ -12,11 +12,12 @@ import { MarkdownDocument } from "@/components/flow/MarkdownDocument";
 import { AppLinkButton } from "@/components/ui/AppLinkButton";
 import { RESULTS_PATH, href } from "@/lib/steps/registry";
 import { FONT_BY_KEY, RADIUS_BY_KEY } from "@/lib/presets";
+import { currentColors } from "@/lib/theme";
 
 /*
- * How much of the file each stage shows. Stage 1 is a code panel, so it gets
- * fewer lines than stage 2, which is a document and needs enough table rows to
- * look like one.
+ * How much of the file each stage shows. The source stage is a code panel, so it
+ * gets fewer lines than the document stage, which needs enough table rows to
+ * read as one.
  */
 const SOURCE_CHARS = 620;
 const FORMATTED_CHARS = 1100;
@@ -24,51 +25,74 @@ const FORMATTED_CHARS = 1100;
 type Stage = 0 | 1 | 2;
 
 /**
- * The three faces of the same file, cross-fading in place.
+ * Readable ink for a filled swatch. The palette is user-authored and can be any
+ * lightness, so a fixed white label would vanish on a pale accent.
+ */
+function contrastOn(hex: string): string {
+  const value = hex.replace("#", "");
+  const full =
+    value.length === 3
+      ? value
+          .split("")
+          .map((c) => c + c)
+          .join("")
+      : value;
+  const r = parseInt(full.slice(0, 2), 16) / 255;
+  const g = parseInt(full.slice(2, 4), 16) / 255;
+  const b = parseInt(full.slice(4, 6), 16) / 255;
+  const lin = (c: number) =>
+    c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  const luminance = 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+  return luminance > 0.45 ? "#0b0b0b" : "#ffffff";
+}
+
+/**
+ * Three faces of the same file, transforming inside one fixed frame.
  *
- * This replaces the nine step tiles. The tiles were a menu, and a menu is the
- * least interesting thing to show someone who has not tried the tool yet. The
- * claim worth making is narrower and more concrete: one set of decisions on the
- * left of the sentence becomes a file, and that file is enough to rebuild the
- * interface — three answers to "what do I actually get?".
+ * The frame — border, radius, chrome bar — never moves. Only the *elements*
+ * inside it change, each one staggering out and the next one staggering in.
+ * That is deliberate: fading two whole panels over each other reads as page
+ * navigation, like a slideshow, and the eye has to re-find the panel every
+ * time. Keeping the shell still and animating its contents says "this is one
+ * thing changing state", which is what is actually true — it is one file.
  *
- *   1. **Source.** The raw markdown, monospace, with the generator's own lines.
- *   2. **Document.** The same bytes rendered — headings, a real table.
- *   3. **Applied.** Tokens from that file driving a real card: the chosen
- *      family as `--font-heading`, the radius scale as buttons, the palette as
- *      swatches.
- *
- * All three sit stacked in one grid cell, so the page does not jump as it
- * cycles. Only opacity and transform animate.
+ *  1. **Source.** The raw markdown, monospace, straight from the generator.
+ *  2. **Markdown.** The same bytes rendered — headings, a real table.
+ *  3. **Applied.** A full-width surface built from the file's own values: the
+ *     chosen family, the radius scale on its controls, the palette as swatches.
+ *     The *chrome* stays in this site's theme, because it is the site talking;
+ *     the values inside are the reader's, because that is the information.
  */
 export function OutputShowcase() {
-  const { state, varsStyle } = useDesign();
+  const { state } = useDesign();
   const { t, locale } = useI18n();
   const scope = useRef<HTMLDivElement>(null);
   const [stage, setStage] = useState<Stage>(0);
   const [paused, setPaused] = useState(false);
   /*
-   * Once someone clicks a stage they are reading it on purpose. The cycle must
-   * not pull it out from under them three seconds later, so a manual choice
-   * latches and the automatic advance stops for the rest of the visit.
+   * Once someone picks a stage they are reading it on purpose. The cycle must
+   * not pull it away three seconds later, so a manual choice latches and the
+   * automatic advance stops for the rest of the visit.
    */
   const [manual, setManual] = useState(false);
   /*
-   * Also mirrored into a ref, because the pending beat must consult the *live*
-   * value at the moment it fires. React state can be one commit behind the
-   * scheduled callback, and cleanup of a pending `delayedCall` did not reliably
-   * run on the manual switch — the cycle won and yanked the stage away.
+   * Mirrored into refs because a pending beat must consult the *live* value when
+   * it fires. React state can be one commit behind a scheduled callback, and
+   * relying on cleanup to kill an in-flight `delayedCall` proved unreliable —
+   * the cycle won and yanked the stage away.
    */
   const autoStop = useRef(false);
   const pausedRef = useRef(false);
+  /* The stage currently painted, so the transition knows what it is leaving. */
+  const painted = useRef<Stage>(0);
 
   const full = generateDesignMd(state);
 
   /*
-   * Cut at the last blank line before the limit, not at the limit itself.
-   * A character cut lands mid-table and leaves a row with no header above it
-   * or a half-written sentence; trimming back to the previous paragraph break
-   * means each excerpt ends on a complete block.
+   * Cut at the last blank line before the limit, not at the limit itself. A
+   * character cut lands mid-table and leaves a row with no header above it or a
+   * half-written sentence; trimming to the previous paragraph break means each
+   * excerpt ends on a complete block.
    */
   const excerpt = (limit: number): string => {
     const head = full.slice(0, limit);
@@ -82,25 +106,26 @@ export function OutputShowcase() {
   const formatted = excerpt(FORMATTED_CHARS);
   const total = full.split("\n").length;
 
-  /*
-   * Real tokens, so stage 3 is the user's design and not a mock. The card reads
-   * the app's own themed variables (`--color-*`, derived and contrast-checked in
-   * `lib/theme.ts`) rather than re-mixing the raw palette: an ad-hoc
-   * `color-mix()` of two stored colors rendered a washed-out grey instead of the
-   * dark surface the rest of the interface uses.
-   */
   const typeface = FONT_BY_KEY[state.font];
   const radius = RADIUS_BY_KEY[state.radius];
-
   /*
-   * Cycle. GSAP drives it so the timing sits in the same system as every other
-   * reveal on the page, and `prefers-reduced-motion` turns it off rather than
-   * leaving a panel that silently changes under the reader.
+   * The reader's actual palette, as literal values.
+   *
+   * `--color-*` and even the `--color-ds-*` aliases only resolve where
+   * `varsStyle` is spread (the live preview and the step samples). This panel
+   * deliberately does *not* spread it — the frame is site chrome — so the
+   * swatches read the stored values directly instead of inheriting a theme the
+   * surrounding page does not have.
    */
+  const palette = currentColors(state);
+
+  /* ---------------------------------------------------------------------- */
+  /* Cycle                                                                   */
+  /* ---------------------------------------------------------------------- */
   useGSAP(
     () => {
       if (!scope.current || prefersReducedMotion() || paused || manual) return;
-      const beat = gsap.delayedCall(4.2, () => {
+      const beat = gsap.delayedCall(4.6, () => {
         if (autoStop.current || pausedRef.current) return;
         setStage((current) => ((current + 1) % 3) as Stage);
       });
@@ -108,54 +133,111 @@ export function OutputShowcase() {
         beat.kill();
       };
     },
-    /*
-     * `stage` is a dependency on purpose. With only `paused` here the effect
-     * runs once, advances to stage 1, and never schedules another beat — the
-     * showcase froze on its second frame. Every stage change now arms the next.
-     */
     { scope, dependencies: [paused, manual, stage] },
   );
 
-  /* Cross-fade: the outgoing layer leaves, the incoming one settles in. */
+  /* ---------------------------------------------------------------------- */
+  /* The transition                                                          */
+  /* ---------------------------------------------------------------------- */
   useGSAP(
     () => {
-      if (!scope.current || prefersReducedMotion()) return;
+      if (!scope.current) return;
       const layers = gsap.utils.toArray<HTMLElement>(
         "[data-stage]",
         scope.current,
       );
+      const from = painted.current;
 
       /*
-       * The incoming layer fades in *from* the outgoing layer's last opacity
-       * rather than from 0. A plain cross-fade dips to nothing in the middle:
-       * both layers are half-transparent at the same moment, so the stage reads
-       * as a flash of empty panel between frames. Sequencing the two halves —
-       * kill anything in flight, drop the old layer under the new one, then bring
-       * the new one to full — keeps at least one layer opaque at every frame.
+       * Park every layer first. `fromTo` on the incoming layer says nothing
+       * about the other two, so without this they keep the opacity they were
+       * born with — all three painted on top of each other, text over text.
        */
-      layers.forEach((layer) => gsap.killTweensOf(layer));
+      layers.forEach((layer, index) => {
+        if (index !== stage) gsap.set(layer, { autoAlpha: 0 });
+      });
+      gsap.set(layers[stage], { autoAlpha: 1 });
 
+      /* Reduced motion: swap instantly, no stagger, no sweep. */
+      if (prefersReducedMotion()) {
+        layers.forEach((layer, index) => {
+          gsap.set(layer, {
+            autoAlpha: index === stage ? 1 : 0,
+            clearProps: "transform",
+          });
+        });
+        painted.current = stage;
+        return;
+      }
+
+      const outgoing = layers[from];
       const incoming = layers[stage];
-      const outgoing = layers.filter((_, index) => index !== stage);
+      const outEls = outgoing?.querySelectorAll<HTMLElement>("[data-el]");
+      const inEls = incoming?.querySelectorAll<HTMLElement>("[data-el]");
 
-      /* The old layer goes first and stays mounted, just behind. */
-      gsap.to(outgoing, { opacity: 0, duration: 0.22, ease: "power1.in" });
-
-      const tween = gsap.fromTo(
-        incoming,
-        { opacity: 0, y: 8, scale: 0.99 },
-        {
-          opacity: 1,
-          y: 0,
-          scale: 1,
-          duration: 0.4,
-          delay: 0.12,
-          ease: "power2.out",
-          clearProps: "transform",
+      const tl = gsap.timeline({
+        defaults: { ease: "power2.out" },
+        onComplete: () => {
+          painted.current = stage;
         },
-      );
+      });
+
+      /*
+       * Elements leave one by one, top to bottom, then the incoming set arrives
+       * the same way. A half-beat of overlap keeps the frame from ever looking
+       * empty, which is the failure mode of a plain cross-fade: both sides sit
+       * at 50% at the same instant and read as a flash.
+       */
+      if (from !== stage && outEls?.length) {
+        tl.to(outEls, {
+          opacity: 0,
+          y: -8,
+          duration: 0.22,
+          stagger: 0.018,
+        });
+        tl.set(outgoing, { autoAlpha: 0 });
+      }
+
+      tl.set(incoming, { autoAlpha: 1 }, from !== stage ? ">-0.02" : 0);
+
+      if (inEls?.length) {
+        tl.fromTo(
+          inEls,
+          { opacity: 0, y: 12 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.42,
+            stagger: 0.045,
+            clearProps: "transform",
+          },
+          "<",
+        );
+      }
+
+      /*
+       * One sweep down the frame on every change: a thin accent line that
+       * crosses the panel. It reads as the file being processed rather than as
+       * a slide being replaced.
+       */
+      const sweep = scope.current.querySelector<HTMLElement>("[data-sweep]");
+      if (sweep) {
+        tl.fromTo(
+          sweep,
+          { yPercent: -100, opacity: 0 },
+          {
+            yPercent: 100,
+            opacity: 1,
+            duration: 0.55,
+            ease: "power1.inOut",
+            onComplete: () => gsap.set(sweep, { opacity: 0 }),
+          },
+          0,
+        );
+      }
+
       return () => {
-        tween.kill();
+        tl.kill();
       };
     },
     { scope, dependencies: [stage] },
@@ -166,6 +248,7 @@ export function OutputShowcase() {
     t.home.stageDocument,
     t.home.stageApplied,
   ];
+  const stageIndex = stage;
 
   return (
     <section
@@ -179,8 +262,14 @@ export function OutputShowcase() {
         pausedRef.current = false;
         setPaused(false);
       }}
-      onFocusCapture={() => setPaused(true)}
-      onBlurCapture={() => setPaused(false)}
+      onFocusCapture={() => {
+        pausedRef.current = true;
+        setPaused(true);
+      }}
+      onBlurCapture={() => {
+        pausedRef.current = false;
+        setPaused(false);
+      }}
     >
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <p
@@ -195,9 +284,9 @@ export function OutputShowcase() {
               key={index}
               className="h-1 rounded-full transition-all duration-300"
               style={{
-                width: index === stage ? 18 : 6,
+                width: index === stageIndex ? 18 : 6,
                 background:
-                  index === stage
+                  index === stageIndex
                     ? "var(--color-accent)"
                     : "var(--color-border)",
               }}
@@ -206,63 +295,99 @@ export function OutputShowcase() {
         </div>
       </div>
 
+      {/* ------------------------------------------------------------------ */}
+      {/* The frame. This element is the anchor: it never animates, so the    */}
+      {/* eye stays locked to one object while its contents change.           */}
+      {/* ------------------------------------------------------------------ */}
       <div
-        className="relative mt-3 grid"
-        style={{ minHeight: "clamp(15rem, 34vw, 17.5rem)" }}
+        className="relative mt-3 w-full overflow-hidden border border-border bg-surface"
+        style={{ borderRadius: "var(--app-radius-panel)" }}
       >
-        {/* ---------------------------------------------------------------- */}
-        {/* 1. Source                                                        */}
-        {/* ---------------------------------------------------------------- */}
-        <div
-          data-stage
-          aria-hidden={stage !== 0}
-          className="col-start-1 row-start-1"
-          style={{
-            visibility: stage === 0 ? "visible" : "hidden",
-          }}
+        {/* Progress hairline — the cycle's clock, and the only moving chrome. */}
+        <span
+          aria-hidden="true"
+          className="absolute inset-x-0 top-0 z-10 h-px bg-foreground/10"
         >
-          <div
-            className="h-full overflow-hidden border border-border bg-surface"
-            style={{ borderRadius: "var(--app-radius-panel)" }}
+          <span
+            className="block h-px origin-left bg-accent/70"
+            style={{
+              width:
+                stageIndex === 0
+                  ? "33.3%"
+                  : stageIndex === 1
+                    ? "66.6%"
+                    : "100%",
+              transition: "width 700ms cubic-bezier(0.16, 1, 0.3, 1)",
+            }}
+          />
+        </span>
+
+        {/* The sweep line that crosses the frame on each change. */}
+        <span
+          data-sweep
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 z-20 h-full opacity-0"
+          style={{
+            background:
+              "linear-gradient(to bottom, transparent 0%, transparent 42%, var(--color-accent) 50%, transparent 58%, transparent 100%)",
+            mixBlendMode: "screen",
+            opacity: 0,
+            maskImage:
+              "linear-gradient(to bottom, transparent, black 20%, black 80%, transparent)",
+            WebkitMaskImage:
+              "linear-gradient(to bottom, transparent, black 20%, black 80%, transparent)",
+          }}
+        />
+
+        {/* Chrome bar — belongs to the frame, not to any stage. */}
+        <div className="flex items-center gap-2 border-b border-border px-4 py-2.5">
+          <span className="flex items-center gap-1" aria-hidden="true">
+            <span className="h-2 w-2 rounded-full bg-foreground/25" />
+            <span className="h-2 w-2 rounded-full bg-foreground/25" />
+            <span className="h-2 w-2 rounded-full bg-foreground/25" />
+          </span>
+          <FileCode2
+            size={13}
+            strokeWidth={1.75}
+            aria-hidden="true"
+            className="ms-1 shrink-0 text-muted"
+          />
+          <span className="truncate font-mono text-[10px] text-muted" dir="ltr">
+            {designFileName(state.projectName, "md")}
+          </span>
+          <span
+            className="ms-auto shrink-0 font-mono text-[10px] text-muted"
+            dir="ltr"
           >
-            <div className="flex items-center gap-2 border-b border-border px-3 py-2">
-              <span className="flex items-center gap-1" aria-hidden="true">
-                <span className="h-2 w-2 rounded-full bg-foreground/30" />
-                <span className="h-2 w-2 rounded-full bg-foreground/30" />
-                <span className="h-2 w-2 rounded-full bg-foreground/30" />
-              </span>
-              <FileCode2
-                size={13}
-                strokeWidth={1.75}
-                aria-hidden="true"
-                className="ms-1 shrink-0 text-muted"
-              />
-              <span
-                className="truncate font-mono text-[10px] text-muted"
-                dir="ltr"
-              >
-                {designFileName(state.projectName, "md")}
-              </span>
-              <span
-                className="ms-auto shrink-0 font-mono text-[10px] text-muted"
-                dir="ltr"
-              >
-                {interpolate(t.md.linesCount, { count: total })}
-              </span>
-            </div>
+            {interpolate(t.md.linesCount, { count: total })}
+          </span>
+        </div>
+
+        {/* The stack. All three are mounted in one cell so the frame's height
+            is the tallest of them and nothing jumps between stages. */}
+        <div className="relative grid w-full">
+          {/* ----------------------------------------------------------- */}
+          {/* 1. Source                                                    */}
+          {/* ----------------------------------------------------------- */}
+          <div
+            data-stage
+            aria-hidden={stage !== 0}
+            className="col-start-1 row-start-1 w-full"
+          >
             <pre
               dir="ltr"
               aria-label={t.home.previewLabel}
-              className="max-h-[12.5rem] overflow-y-auto px-3 py-3 font-mono text-[11px] leading-[1.75] scrollbar-slim"
+              className="max-h-[19rem] overflow-y-auto px-4 py-3.5 font-mono text-[11.5px] leading-[1.85] scrollbar-slim"
             >
               <code>
                 {source.split("\n").map((line, index) => (
                   <span
                     key={index}
+                    data-el
                     className={
                       line.startsWith("#")
                         ? "block break-words font-semibold text-accent"
-                        : "block whitespace-pre-wrap break-words text-foreground"
+                        : "block whitespace-pre-wrap break-words text-foreground/90"
                     }
                   >
                     {line || "\u00A0"}
@@ -271,174 +396,198 @@ export function OutputShowcase() {
               </code>
             </pre>
           </div>
-        </div>
 
-        {/* ---------------------------------------------------------------- */}
-        {/* 2. Document                                                      */}
-        {/* ---------------------------------------------------------------- */}
-        <div
-          data-stage
-          aria-hidden={stage !== 1}
-          className="col-start-1 row-start-1"
-          style={{
-            visibility: stage === 1 ? "visible" : "hidden",
-          }}
-        >
+          {/* ----------------------------------------------------------- */}
+          {/* 2. Markdown                                                  */}
+          {/* ----------------------------------------------------------- */}
           <div
-            className="h-full overflow-hidden border border-border bg-surface"
-            style={{ borderRadius: "var(--app-radius-panel)" }}
+            data-stage
+            aria-hidden={stage !== 1}
+            className="col-start-1 row-start-1 w-full"
           >
-            <div className="flex items-center gap-2 border-b border-border px-3 py-2">
-              <FileCode2
-                size={13}
-                strokeWidth={1.75}
-                aria-hidden="true"
-                className="shrink-0 text-muted"
-              />
-              <span className="text-[10px] font-medium text-muted">
-                {t.home.stageDocument}
-              </span>
-              <span
-                className="ms-auto shrink-0 font-mono text-[10px] text-muted"
-                dir="ltr"
-              >
-                .md
-              </span>
-            </div>
-            <div className="max-h-[12.5rem] overflow-y-auto px-4 py-3 scrollbar-slim">
+            <div
+              data-el
+              className="max-h-[19rem] overflow-y-auto px-5 py-4 scrollbar-slim"
+            >
               <MarkdownDocument source={formatted} />
             </div>
           </div>
-        </div>
 
-        {/* ---------------------------------------------------------------- */}
-        {/* 3. Applied                                                       */}
-        {/* ---------------------------------------------------------------- */}
-        <div
-          data-stage
-          aria-hidden={stage !== 2}
-          className="col-start-1 row-start-1"
-          style={{
-            visibility: stage === 2 ? "visible" : "hidden",
-          }}
-        >
+          {/* ----------------------------------------------------------- */}
+          {/* 3. Applied                                                   */}
+          {/* ----------------------------------------------------------- */}
           <div
-            className="mx-auto flex h-full w-full max-w-[30rem] flex-col overflow-hidden border"
-            style={{
-              ...varsStyle,
-              borderRadius: "var(--app-radius-panel)",
-              borderColor: "var(--color-border)",
-              background: "var(--color-surface)",
-              color: "var(--color-text)",
-              fontFamily: "var(--font-body)",
-            }}
+            data-stage
+            aria-hidden={stage !== 2}
+            className="col-start-1 row-start-1 flex w-full items-stretch"
           >
-            <div
-              className="flex items-center justify-between gap-2 px-4 py-3"
-              style={{ borderBottom: "1px solid var(--color-border)" }}
-            >
-              <span
-                className="truncate text-[13px] font-semibold"
-                style={{
-                  fontFamily: typeface.family + ", " + typeface.webFallbacks[0],
-                  color: "var(--color-text)",
-                }}
-              >
-                {state.projectName || "My Project"}
-              </span>
-              <span
-                className="shrink-0 rounded-full px-2 py-0.5 text-[10px]"
-                style={{
-                  border: "1px solid var(--color-border)",
-                  color: "var(--color-muted)",
-                }}
-              >
-                {t.home.appliedBadge}
-              </span>
-            </div>
+            <div className="grid w-full items-center gap-8 px-6 py-6 sm:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] sm:gap-10 sm:px-8">
+              {/* Left: the specimen, built from the reader's own values. */}
+              <div data-el className="flex flex-col gap-4">
+                <div>
+                  <p
+                    className="text-[24px] font-semibold leading-[1.1] tracking-[-0.025em]"
+                    style={{ fontFamily: typeface.family }}
+                  >
+                    {t.home.appliedHeading}
+                  </p>
+                  <p className="mt-1.5 max-w-[32rem] text-[12px] leading-relaxed text-muted">
+                    {t.home.appliedBody}
+                  </p>
+                </div>
 
-            <div className="flex flex-1 flex-col justify-center gap-3 px-4 py-3">
-              <p
-                className="text-[17px] font-semibold leading-tight"
-                style={{
-                  fontFamily: typeface.family + ", " + typeface.webFallbacks[0],
-                  color: "var(--color-text)",
-                }}
-              >
-                {t.home.appliedHeading}
-              </p>
-              <p
-                className="mt-1 text-[11px] leading-snug"
-                style={{ color: "var(--color-muted)" }}
-              >
-                {t.home.appliedBody}
-              </p>
-
-              <div className="flex flex-wrap items-center gap-2">
-                <span
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-semibold"
-                  style={{
-                    borderRadius:
-                      radius.value === "9999px" ? "9999px" : radius.value,
-                    background: "var(--color-primary)",
-                    color: "var(--color-on-primary)",
-                  }}
-                >
-                  {t.home.start}
-                  <ArrowRight size={11} strokeWidth={2.5} aria-hidden="true" />
-                </span>
-                <span
-                  className="inline-flex items-center px-3 py-1.5 text-[11px] font-medium"
-                  style={{
-                    borderRadius:
-                      radius.value === "9999px" ? "9999px" : radius.value,
-                    background: "var(--color-secondary)",
-                    color: "var(--color-on-secondary)",
-                  }}
-                >
-                  {t.home.appliedSecondary}
-                </span>
-              </div>
-
-              <div className="flex items-center gap-1.5">
-                {(
-                  ["primary", "accent", "success", "warning", "error"] as const
-                ).map((role) => (
+                {/* Field + controls: the two places a radius actually shows. */}
+                <div className="flex flex-wrap items-center gap-2">
                   <span
-                    key={role}
-                    title={role}
-                    className="h-5 w-5"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 text-[11.5px] font-semibold"
                     style={{
                       borderRadius:
-                        radius.value === "9999px"
-                          ? "9999px"
-                          : `calc(${radius.value} * 0.6)`,
-                      background: `var(--color-${role})`,
+                        radius.px === 9999 ? "9999px" : radius.value,
+                      background: "var(--color-foreground)",
+                      color: "var(--color-background)",
                     }}
-                  />
-                ))}
-              </div>
-            </div>
+                  >
+                    {t.home.start}
+                    <ArrowRight
+                      size={11}
+                      strokeWidth={2.5}
+                      aria-hidden="true"
+                    />
+                  </span>
+                  <span
+                    className="inline-flex items-center px-3.5 py-2 text-[11.5px] font-medium"
+                    style={{
+                      borderRadius:
+                        radius.px === 9999 ? "9999px" : radius.value,
+                      border: "1px solid var(--color-border)",
+                      background: "var(--color-surface-secondary)",
+                      color: "var(--color-surface-secondary-foreground)",
+                    }}
+                  >
+                    {t.home.appliedSecondary}
+                  </span>
+                  <span
+                    className="inline-flex h-8 items-center px-3 text-[11px] text-muted"
+                    style={{
+                      borderRadius:
+                        radius.px === 9999 ? "9999px" : radius.value,
+                      border: "1px dashed var(--color-border)",
+                      background: "var(--color-background)",
+                    }}
+                    dir="ltr"
+                  >
+                    {designFileName(state.projectName, "md")}
+                  </span>
+                </div>
 
-            <div
-              className="flex items-center gap-2 px-4 py-2 font-mono text-[9.5px]"
-              style={{
-                borderTop: "1px solid var(--color-border)",
-                color: "var(--color-muted)",
-              }}
-              dir="ltr"
-            >
-              <span className="truncate">--font-heading: {typeface.label}</span>
-              <span className="ms-auto shrink-0">
-                --radius-base: {radius.value}
-              </span>
+                {/* A row of the components the file specifies, side by side. */}
+                <div className="flex flex-wrap items-center gap-2">
+                  <span
+                    className="inline-flex items-center gap-1 px-2 py-1 text-[10px] font-semibold"
+                    style={{
+                      borderRadius:
+                        radius.px === 9999 ? "9999px" : radius.value,
+                      background: palette.primary,
+                      color: contrastOn(palette.primary),
+                    }}
+                  >
+                    {t.home.appliedChip}
+                  </span>
+                  <span
+                    className="inline-flex items-center gap-1 px-2 py-1 text-[10px] font-semibold"
+                    style={{
+                      borderRadius:
+                        radius.px === 9999 ? "9999px" : radius.value,
+                      background: palette.accent,
+                      color: contrastOn(palette.accent),
+                    }}
+                  >
+                    {t.home.appliedChip}
+                  </span>
+                  <span
+                    className="inline-flex items-center gap-1 px-2 py-1 text-[10px] font-semibold"
+                    style={{
+                      borderRadius:
+                        radius.px === 9999 ? "9999px" : radius.value,
+                      background: palette.success,
+                      color: contrastOn(palette.success),
+                    }}
+                  >
+                    {t.home.appliedChip}
+                  </span>
+                  <span
+                    className="text-[10px] text-muted"
+                    style={{ fontFamily: typeface.family }}
+                  >
+                    {t.home.appliedSample}
+                  </span>
+                </div>
+              </div>
+
+              {/* Right: the table of values that produced all of it. */}
+              <div
+                data-el
+                className="flex flex-col gap-3 border-t border-border pt-4 sm:border-s sm:border-t-0 sm:ps-8 sm:pt-0"
+              >
+                <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
+                  {t.home.appliedTokens}
+                </span>
+
+                <div className="grid grid-cols-6 gap-1.5">
+                  {(
+                    [
+                      "primary",
+                      "secondary",
+                      "accent",
+                      "success",
+                      "warning",
+                      "error",
+                    ] as const
+                  ).map((role) => (
+                    <span
+                      key={role}
+                      title={role}
+                      className="h-7 w-full"
+                      style={{
+                        borderRadius:
+                          radius.px === 9999
+                            ? "9999px"
+                            : `calc(${radius.value} * 0.6)`,
+                        background: palette[role],
+                      }}
+                    />
+                  ))}
+                </div>
+
+                <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 font-mono text-[10.5px]">
+                  <dt className="text-muted/70">font</dt>
+                  <dd className="truncate text-foreground/85" dir="ltr">
+                    {typeface.label}
+                  </dd>
+                  <dt className="text-muted/70">radius</dt>
+                  <dd className="text-foreground/85" dir="ltr">
+                    {radius.value}
+                  </dd>
+                  <dt className="text-muted/70">scale</dt>
+                  <dd className="truncate text-foreground/85" dir="ltr">
+                    {state.typeScale}
+                  </dd>
+                  <dt className="text-muted/70">mode</dt>
+                  <dd className="truncate text-foreground/85" dir="ltr">
+                    {state.colorMode}
+                  </dd>
+                </dl>
+              </div>
             </div>
           </div>
         </div>
       </div>
 
+      {/* ------------------------------------------------------------------ */}
+      {/* Stage switcher + the way out.                                       */}
+      {/* ------------------------------------------------------------------ */}
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
           {stages.map((label, index) => (
             <button
               key={label}

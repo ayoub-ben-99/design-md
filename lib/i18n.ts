@@ -38,6 +38,12 @@ export interface UiStrings {
     appliedHeading: string;
     appliedBody: string;
     appliedSecondary: string;
+    /** Small caps label above the palette swatches. */
+    appliedTokens: string;
+    /** Short label on the small specimen chips in the applied stage. */
+    appliedChip: string;
+    /** One line of the chosen family, set at body size. */
+    appliedSample: string;
     resultHeading: string;
     resultBody: string;
     fileHeading: string;

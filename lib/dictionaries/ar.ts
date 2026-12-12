@@ -32,6 +32,9 @@ export const ar: UiStrings = {
     appliedHeading: "ابنِ النظام",
     appliedBody: "كل قرار يصل إلى ملف واحد يتبعه وكيل البرمجة حرفيا.",
     appliedSecondary: "معاينة",
+    appliedTokens: "القيم",
+    appliedChip: "وسم",
+    appliedSample: "نصٌّ تجريبيّ بخطك",
     resultHeading: "ملف واحد واضح",
     resultBody:
       "كل قرار تكتبه في الخطوات يظهر في design.md كجدول أو كتلة كود أو قاعدة. لا عموميات ولا خيارات مفتوحة.",
