@@ -22,13 +22,28 @@ export interface UiStrings {
     start: string;
     startHint: string;
     howItWorksTitle: string;
-    stepsTitle: string;
-    stepsHint: string;
     exampleTitle: string;
     exampleHint: string;
     previewLabel: string;
     /** Card action on home: open the results page for the current design. */
     openResult: string;
+    /** Heading over the three-stage showcase on home. */
+    showcaseTitle: string;
+    /** Stage names, also used as the manual stage switcher labels. */
+    stageSource: string;
+    stageDocument: string;
+    stageApplied: string;
+    /** Words inside the applied-theme card (stage 3). */
+    appliedBadge: string;
+    appliedHeading: string;
+    appliedBody: string;
+    appliedSecondary: string;
+    /** Small caps label above the palette swatches. */
+    appliedTokens: string;
+    /** Short label on the small specimen chips in the applied stage. */
+    appliedChip: string;
+    /** One line of the chosen family, set at body size. */
+    appliedSample: string;
     resultHeading: string;
     resultBody: string;
     fileHeading: string;
