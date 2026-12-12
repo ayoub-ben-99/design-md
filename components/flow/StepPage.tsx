@@ -165,7 +165,15 @@ export function StepPage({ stepId }: StepPageProps) {
              * implicit `auto` track, which shrink-wraps to the hidden panel's
              * 28px rail and squeezes the whole page into it.
              */
-            "grid grid-cols-1 items-start gap-4 lg:gap-5",
+            /*
+             * `items-start` on phones only. From `lg` the two cells must stretch
+             * to the row's height: a cell that is only as tall as the panel
+             * inside it gives `sticky` nowhere to travel, so a fixed-height
+             * panel sits at the top of a short step and scrolls away with the
+             * page — while on a long step it happens to look pinned. Stretching
+             * the cell makes the behaviour identical on every step.
+             */
+            "grid grid-cols-1 items-start gap-4 lg:items-start lg:gap-5",
             "lg:transition-[grid-template-columns] lg:duration-400 lg:ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none",
             previewOpen
               ? "lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]"
@@ -190,7 +198,15 @@ export function StepPage({ stepId }: StepPageProps) {
           <div
             className={cn(
               "min-w-0",
-              !previewOpen && "w-fit justify-self-end lg:w-auto lg:justify-self-auto",
+              /* The cell has to fill the row's height, otherwise a `sticky`
+                 child inside it has no tall ancestor to travel within and it
+                 scrolls away with the page instead of pinning. */
+              /* Reserve the viewport height for the row so a fixed-height panel
+                 always has a container tall enough to stick inside, even on a
+                 step whose options column is only a few hundred pixels. */
+              previewOpen && "lg:min-h-[calc(100dvh-6rem)]",
+              !previewOpen &&
+                "w-fit justify-self-end lg:w-auto lg:justify-self-auto",
             )}
           >
             <StickySample

@@ -25,6 +25,7 @@ export const ar: UiStrings = {
     exampleTitle: "مثال على الناتج",
     exampleHint: "هذا مقتطف حقيقي من ملف design.md بعد إكمال الخطوات.",
     previewLabel: "معاينة الملف",
+    openResult: "افتح نتيجة design.md",
     resultHeading: "ملف واحد واضح",
     resultBody:
       "كل قرار تكتبه في الخطوات يظهر في design.md كجدول أو كتلة كود أو قاعدة. لا عموميات ولا خيارات مفتوحة.",
