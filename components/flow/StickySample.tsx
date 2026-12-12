@@ -24,8 +24,17 @@ interface StickySampleProps {
 
 type SampleMode = "sample" | "live";
 
+/*
+ * Every toolbar control is 28px tall. Icon-only controls are also 28px wide, so
+ * the row reads as a run of equal squares — but anything carrying a label must
+ * be allowed to *widen*. `w-7` was on the shared class, so the language button
+ * was pinned at 28px, squeezed its `Languages` glyph down to 6px and pushed
+ * "EN" out through its own border onto the eye button beside it.
+ */
 const iconButton =
-  "inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-[7px] border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+  "inline-flex h-7 shrink-0 cursor-pointer items-center justify-center rounded-[7px] border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+const iconOnly = cn(iconButton, "w-7");
+const iconWithLabel = cn(iconButton, "gap-1 px-1.5");
 
 /**
  * The result column. On large screens it is pinned next to the options, so
@@ -92,23 +101,23 @@ export function StickySample({
               <ColorModeToggle />
 
               {/* Live preview switch. */}
-          <button
-            type="button"
-            onClick={() =>
-              setMode((value) => (value === "live" ? "sample" : "live"))
-            }
-            aria-pressed={live}
-            aria-label={t.preview.title}
-            title={t.preview.title}
-            className={cn(
-              iconButton,
-              live
-                ? "border-foreground/30 bg-surface-secondary text-foreground"
-                : "border-border bg-surface text-muted hover:text-foreground",
-            )}
-          >
-            <MonitorPlay size={14} strokeWidth={1.9} aria-hidden="true" />
-          </button>
+              <button
+                type="button"
+                onClick={() =>
+                  setMode((value) => (value === "live" ? "sample" : "live"))
+                }
+                aria-pressed={live}
+                aria-label={t.preview.title}
+                title={t.preview.title}
+                className={cn(
+                  iconOnly,
+                  live
+                    ? "border-foreground/30 bg-surface-secondary text-foreground"
+                    : "border-border bg-surface text-muted hover:text-foreground",
+                )}
+              >
+                <MonitorPlay size={14} strokeWidth={1.9} aria-hidden="true" />
+              </button>
 
               {/* Example language — the copy inside the sample, nothing else. */}
               <button
@@ -117,15 +126,23 @@ export function StickySample({
                 aria-label={t.sections.layout.directionSample}
                 title={t.sections.layout.directionSample}
                 className={cn(
-                  iconButton,
-                  "gap-1 px-1.5",
+                  iconWithLabel,
                   lang === "ar"
                     ? "border-border bg-surface text-muted hover:text-foreground"
                     : "border-foreground/30 bg-surface-secondary text-foreground",
                 )}
               >
-                <Languages size={14} strokeWidth={1.9} aria-hidden="true" />
-                <span className="font-mono text-[9px] font-bold uppercase">
+                {/*
+                 * 12px, not 14: at toolbar size the mirror-writing strokes of a
+                 * 14px `Languages` glyph close up and read as a smudge. The
+                 * label keeps a fixed width so switching ar↔en does not resize
+                 * the row under the cursor.
+                 */}
+                <Languages size={12} strokeWidth={2} aria-hidden="true" />
+                <span
+                  className="inline-block w-4 text-center font-mono text-[9px] font-bold uppercase leading-none"
+                  dir="ltr"
+                >
                   {lang}
                 </span>
               </button>
@@ -140,7 +157,7 @@ export function StickySample({
             aria-label={expanded ? t.preview.collapse : t.preview.expand}
             title={expanded ? t.preview.collapse : t.preview.expand}
             className={cn(
-              iconButton,
+              iconOnly,
               /* Lit while hidden: the button is the way back. */
               !expanded
                 ? "border-foreground/30 bg-surface-secondary text-foreground"
