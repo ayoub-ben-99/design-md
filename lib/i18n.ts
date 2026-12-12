@@ -22,13 +22,22 @@ export interface UiStrings {
     start: string;
     startHint: string;
     howItWorksTitle: string;
-    stepsTitle: string;
-    stepsHint: string;
     exampleTitle: string;
     exampleHint: string;
     previewLabel: string;
     /** Card action on home: open the results page for the current design. */
     openResult: string;
+    /** Heading over the three-stage showcase on home. */
+    showcaseTitle: string;
+    /** Stage names, also used as the manual stage switcher labels. */
+    stageSource: string;
+    stageDocument: string;
+    stageApplied: string;
+    /** Words inside the applied-theme card (stage 3). */
+    appliedBadge: string;
+    appliedHeading: string;
+    appliedBody: string;
+    appliedSecondary: string;
     resultHeading: string;
     resultBody: string;
     fileHeading: string;
