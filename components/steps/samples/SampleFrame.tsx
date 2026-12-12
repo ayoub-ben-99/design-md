@@ -2,8 +2,7 @@
 
 import type { ReactNode } from "react";
 import { useDesign } from "@/context/DesignContext";
-import { useI18n } from "@/context/I18nContext";
-import { resolveDirection } from "@/lib/theme";
+import { usePreviewDirection } from "@/hooks/usePreviewCopy";
 
 /**
  * Bordered surface that every step sample sits on. It also defines the design
@@ -11,12 +10,12 @@ import { resolveDirection } from "@/lib/theme";
  * depends on being placed inside the live preview stage.
  */
 export function SampleCanvas({ children }: { children: ReactNode }) {
-  const { state, varsStyle } = useDesign();
-  const { locale } = useI18n();
+  const { varsStyle } = useDesign();
+  const dir = usePreviewDirection();
 
   return (
     <div
-      dir={resolveDirection(state.direction, locale)}
+      dir={dir}
       style={{
         ...varsStyle,
         backgroundColor: "var(--color-background)",

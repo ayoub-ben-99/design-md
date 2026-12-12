@@ -65,7 +65,10 @@ interface DesignProviderProps {
   initialLocale?: DesignState["locale"];
 }
 
-export function DesignProvider({ children, initialLocale }: DesignProviderProps) {
+export function DesignProvider({
+  children,
+  initialLocale,
+}: DesignProviderProps) {
   const [state, dispatch] = useReducer(designReducer, {
     ...DEFAULT_STATE,
     locale: initialLocale ?? DEFAULT_STATE.locale,
@@ -107,6 +110,19 @@ export function DesignProvider({ children, initialLocale }: DesignProviderProps)
   }, []);
 
   const vars = useMemo(() => buildThemeVars(state), [state]);
+
+  /*
+   * The whole site speaks in the chosen family, so the document root carries it
+   * too. This is deliberately the *only* place the chrome takes a token from
+   * the design: colour and radius stay product chrome, or the builder would
+   * disappear into the thing it is measuring.
+   */
+  useEffect(() => {
+    const family = vars["--font-body"];
+    if (typeof family === "string" && family.length > 0) {
+      document.documentElement.style.setProperty("--font-ds", family);
+    }
+  }, [vars]);
   const varsStyle = useMemo(
     () => ({ ...vars, colorScheme: state.colorMode }) as CSSVariableStyle,
     [vars, state.colorMode],
@@ -137,7 +153,9 @@ export function DesignProvider({ children, initialLocale }: DesignProviderProps)
     ],
   );
 
-  return <DesignContext.Provider value={value}>{children}</DesignContext.Provider>;
+  return (
+    <DesignContext.Provider value={value}>{children}</DesignContext.Provider>
+  );
 }
 
 export function useDesign(): DesignContextValue {

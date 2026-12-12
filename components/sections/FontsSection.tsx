@@ -3,14 +3,20 @@
 import { Type } from "lucide-react";
 import { useDesign } from "@/context/DesignContext";
 import { useI18n } from "@/context/I18nContext";
-import { FONTS_ARABIC, FONTS_LATIN_ONLY, TYPE_SCALES, buildTypeSystem, formatPx } from "@/lib/presets";
+import {
+  FONT_BY_KEY,
+  FONT_SCRIPTS,
+  TYPE_SCALES,
+  buildTypeSystem,
+  fontsForScript,
+  formatPx,
+  type FontScriptId,
+} from "@/lib/presets";
 import { SectionShell } from "@/components/ui/SectionShell";
 import { ControlRow } from "@/components/ui/ControlRow";
-import { OptionList } from "@/components/ui/OptionList";
 import { RadioCardGroup } from "@/components/ui/RadioCardGroup";
 import { ArabicSupportAlert } from "@/components/ui/ArabicSupportAlert";
-import type { FontKey } from "@/types/design";
-import type { FontOption } from "@/lib/presets";
+import { cn } from "@/lib/cn";
 
 const scaleOptions = TYPE_SCALES.map((scale) => ({
   value: scale.key,
@@ -19,11 +25,30 @@ const scaleOptions = TYPE_SCALES.map((scale) => ({
   description: scale.note,
 }));
 
+/** The glyphs each group shows on its sample chip. */
+const SCRIPT_GLYPH: Record<FontScriptId, string> = {
+  arabic: "أبجد",
+  chinese: "汉字",
+  latin: "Aa",
+};
+
+/* Latin-only badges on purpose: the chrome renders in the design's own font,
+   so a CJK badge would fall back to tofu until a Chinese family is picked. */
+const SCRIPT_BADGE: Record<FontScriptId, string> = {
+  arabic: "AR + EN",
+  chinese: "ZH",
+  latin: "EN",
+};
+
 /**
- * Font step. Families are split into the two groups that actually matter when
- * a product may ship in Arabic: the ones with Arabic glyphs, and the ones
- * without. Choosing from the second group in the Arabic interface raises a
- * HeroUI alert, because the fallback is silent otherwise.
+ * The typography step: **one** family for the entire site.
+ *
+ * There is no heading font and no body font to pair — a site has one
+ * typographic voice, and pairing two unrelated faces is a different decision
+ * from this one. The choice is therefore grouped by *script support*: the
+ * families that can set Arabic, the ones that can set Chinese, and the
+ * English-only faces. Picking a family that cannot render the interface
+ * language raises a HeroUI alert saying what will fall back.
  */
 export function FontsSection({
   iconSize,
@@ -36,31 +61,7 @@ export function FontsSection({
   const { t, locale } = useI18n();
   const copy = t.sections.fonts;
   const type = buildTypeSystem(state.typeScale);
-
-  const row = (font: FontOption) => ({
-    value: font.key,
-    label: font.label,
-    meta: font.supportsArabic ? copy.supportsArabic : copy.latinOnly,
-    leading: (
-      <span
-        className="flex h-8 w-11 items-center justify-center rounded-[5px] border border-border bg-surface-secondary text-foreground"
-        style={{
-          fontFamily: `"${font.family}", ${font.webFallbacks.join(", ")}`,
-          fontSize: 17,
-          lineHeight: 1,
-        }}
-      >
-        {font.supportsArabic ? "أبجد" : "Aa"}
-      </span>
-    ),
-  });
-
-  const headline = [...FONTS_ARABIC, ...FONTS_LATIN_ONLY].find(
-    (font) => font.key === state.headlineFont,
-  );
-  const body = [...FONTS_ARABIC, ...FONTS_LATIN_ONLY].find(
-    (font) => font.key === state.bodyFont,
-  );
+  const selected = FONT_BY_KEY[state.font];
 
   return (
     <SectionShell
@@ -69,65 +70,83 @@ export function FontsSection({
       description={t.sectionMeta.fonts.description}
       icon={<Type size={iconSize} strokeWidth={stroke} aria-hidden="true" />}
     >
-      <ControlRow label={copy.headlineLabel} hint={copy.headlineHint}>
+      <ControlRow label={copy.familyLabel} hint={copy.familyHint}>
         <ArabicSupportAlert
-          supportsArabic={headline?.supportsArabic ?? true}
+          supportsArabic={selected.scripts.includes("arabic")}
           locale={locale}
         />
-        <div className="space-y-2">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-muted">
-            {copy.arabicGroup}
-          </p>
-          <OptionList<FontKey>
-            legend={copy.headlineLegend}
-            name="headlineFont"
-            options={FONTS_ARABIC.map(row)}
-            value={state.headlineFont}
-            onChange={(value) => dispatch({ type: "setHeadlineFont", value })}
-            columns={2}
-          />
-          <p className="pt-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-muted">
-            {copy.latinGroup}
-          </p>
-          <OptionList<FontKey>
-            legend={copy.headlineLegend}
-            name="headlineFont"
-            options={FONTS_LATIN_ONLY.map(row)}
-            value={state.headlineFont}
-            onChange={(value) => dispatch({ type: "setHeadlineFont", value })}
-            columns={2}
-          />
-        </div>
-      </ControlRow>
 
-      <ControlRow label={copy.bodyLabel} hint={copy.bodyHint}>
-        <ArabicSupportAlert
-          supportsArabic={body?.supportsArabic ?? true}
-          locale={locale}
-        />
-        <div className="space-y-2">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-muted">
-            {copy.arabicGroup}
-          </p>
-          <OptionList<FontKey>
-            legend={copy.bodyLegend}
-            name="bodyFont"
-            options={FONTS_ARABIC.map(row)}
-            value={state.bodyFont}
-            onChange={(value) => dispatch({ type: "setBodyFont", value })}
-            columns={2}
-          />
-          <p className="pt-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-muted">
-            {copy.latinGroup}
-          </p>
-          <OptionList<FontKey>
-            legend={copy.bodyLegend}
-            name="bodyFont"
-            options={FONTS_LATIN_ONLY.map(row)}
-            value={state.bodyFont}
-            onChange={(value) => dispatch({ type: "setBodyFont", value })}
-            columns={2}
-          />
+        {/* The list itself is one control, but it is drawn in groups so the
+            constraint is visible: a face either sets Arabic or it does not. */}
+        <div className="space-y-3">
+          {FONT_SCRIPTS.map((group) => {
+            const fonts = fontsForScript(group.id);
+            if (fonts.length === 0) return null;
+            return (
+              <fieldset key={group.id} className="min-w-0">
+                <legend className="mb-1.5 flex w-full items-center gap-2">
+                  <span className="text-[11px] font-semibold text-foreground">
+                    {copy[group.labelKey]}
+                  </span>
+                  <span className="rounded-full border border-border px-1.5 py-px font-mono text-[9px] font-semibold uppercase tracking-[0.06em] text-muted">
+                    {SCRIPT_BADGE[group.id]}
+                  </span>
+                  <span className="text-[10px] text-muted">{fonts.length}</span>
+                </legend>
+                <p className="mb-1.5 text-[10.5px] leading-relaxed text-muted">
+                  {copy[group.noteKey]}
+                </p>
+                <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
+                  {fonts.map((font) => {
+                    const active = state.font === font.key;
+                    return (
+                      <button
+                        key={font.key}
+                        type="button"
+                        onClick={() =>
+                          dispatch({ type: "setFont", value: font.key })
+                        }
+                        aria-pressed={active}
+                        className={cn(
+                          "group/font flex cursor-pointer flex-col gap-1 rounded-[var(--radius-item)] border p-1.5 text-start transition-colors",
+                          "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
+                          active
+                            ? "border-foreground/40 bg-surface-secondary"
+                            : "border-border bg-surface hover:border-foreground/25 hover:bg-surface-secondary/60",
+                        )}
+                      >
+                        <span
+                          className="flex h-8 items-center justify-between gap-1 rounded-[5px] border border-border/70 bg-background px-1.5 text-foreground"
+                          style={{
+                            fontFamily: `"${font.family}", ${font.webFallbacks.join(", ")}`,
+                          }}
+                        >
+                          <span className="text-[15px] leading-none">
+                            {SCRIPT_GLYPH[group.id]}
+                          </span>
+                          <span
+                            dir="ltr"
+                            className="truncate font-mono text-[8.5px] text-muted"
+                            style={{ unicodeBidi: "isolate" }}
+                          >
+                            {font.weights.join("·")}
+                          </span>
+                        </span>
+                        <span
+                          className={cn(
+                            "truncate text-[11px] font-semibold",
+                            active ? "text-foreground" : "text-muted",
+                          )}
+                        >
+                          {font.label}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </fieldset>
+            );
+          })}
         </div>
       </ControlRow>
 

@@ -32,15 +32,14 @@ export function buildCssVariablesBlock(state: DesignState): string {
   const radius = RADIUS_BY_KEY[state.radius];
   const border = BORDER_BY_KEY[state.borderWidth];
   const motion = MOTION_BY_KEY[state.motion];
-  const heading = FONT_BY_KEY[state.headlineFont];
-  const body = FONT_BY_KEY[state.bodyFont];
+  const typeface = FONT_BY_KEY[state.font];
   const shadowCss = shadow.key === "none" ? "none" : shadow.value;
 
   const lines: string[] = [];
   lines.push(":root {");
   lines.push("  /* Typography */");
-  lines.push(`  --font-heading: ${literalFontStack(heading.key)};`);
-  lines.push(`  --font-body: ${literalFontStack(body.key)};`);
+  lines.push(`  --font-heading: ${literalFontStack(typeface.key)};`);
+  lines.push(`  --font-body: ${literalFontStack(typeface.key)};`);
   lines.push("  --font-weight-regular: 400;");
   lines.push("  --font-weight-medium: 500;");
   lines.push("  --font-weight-semibold: 600;");
@@ -55,14 +54,20 @@ export function buildCssVariablesBlock(state: DesignState): string {
   lines.push("  --tracking-normal: 0em;");
   lines.push("  --tracking-wide: 0.02em;");
   lines.push("");
-  lines.push(`  /* Colors (${state.colorMode === "dark" ? "dark" : "light"} mode) */`);
+  lines.push(
+    `  /* Colors (${state.colorMode === "dark" ? "dark" : "light"} mode) */`,
+  );
   for (const role of COLOR_ROLES) {
     lines.push(`  --color-${camel(role)}: ${colors[role]};`);
   }
   lines.push("");
   lines.push("  /* Surfaces, borders, states */");
-  lines.push("  --color-border: color-mix(in srgb, var(--color-text) 16%, var(--color-background));");
-  lines.push("  --color-muted: color-mix(in srgb, var(--color-text) 55%, var(--color-background));");
+  lines.push(
+    "  --color-border: color-mix(in srgb, var(--color-text) 16%, var(--color-background));",
+  );
+  lines.push(
+    "  --color-muted: color-mix(in srgb, var(--color-text) 55%, var(--color-background));",
+  );
   lines.push("  --color-focus-ring: var(--color-accent);");
   lines.push("  --color-scrim: rgba(0, 0, 0, 0.5);");
   lines.push("");
@@ -77,7 +82,9 @@ export function buildCssVariablesBlock(state: DesignState): string {
   lines.push("  /* Borders and elevation */");
   lines.push(`  --border-width: ${border.value};`);
   lines.push(`  --shadow-card: ${shadowCss};`);
-  lines.push(`  --shadow-dialog: ${shadow.key === "none" ? "0 10px 30px rgba(0, 0, 0, 0.25)" : shadowCss};`);
+  lines.push(
+    `  --shadow-dialog: ${shadow.key === "none" ? "0 10px 30px rgba(0, 0, 0, 0.25)" : shadowCss};`,
+  );
   lines.push("");
   lines.push(`  /* Spacing (${spacing.label}) */`);
   for (const step of spacing.scale) {
@@ -121,10 +128,10 @@ export function buildTailwindConfigBlock(state: DesignState): string {
   const radius = RADIUS_BY_KEY[state.radius];
   const border = BORDER_BY_KEY[state.borderWidth];
   const motion = MOTION_BY_KEY[state.motion];
-  const heading = FONT_BY_KEY[state.headlineFont];
-  const body = FONT_BY_KEY[state.bodyFont];
+  const typeface = FONT_BY_KEY[state.font];
   const button = BUTTON_SIZE_BY_KEY[state.buttonSize];
-  const palette = state.paletteId === "custom" ? null : PALETTE_BY_ID[state.paletteId];
+  const palette =
+    state.paletteId === "custom" ? null : PALETTE_BY_ID[state.paletteId];
 
   const colorEntries = COLOR_ROLES.map((role) => {
     const comment = COLOR_ROLE_DESCRIPTIONS[role];
@@ -195,7 +202,7 @@ export function buildTailwindConfigBlock(state: DesignState): string {
     "};",
     "",
     `// Palette: ${palette ? `${palette.name} (${palette.id})` : "custom"}`,
-    `// Heading font: ${heading.family} — Body font: ${body.family}`,
+    `// Typeface (headings and body): ${typeface.family}`,
     `// Button: ${BUTTON_STYLES.find((style) => style.key === state.buttonStyle)?.label ?? "Solid"} / ${state.buttonSize}`,
     `// Contrast text/background: ${contrastRatio(colors.text, colors.background).toFixed(2)}:1`,
     `// Grid: ${state.columns} columns at ${GRID_BREAKPOINTS[GRID_BREAKPOINTS.length - 1].token} (${GRID_BREAKPOINTS[GRID_BREAKPOINTS.length - 1].px}px), gutter 24px`,
@@ -206,7 +213,8 @@ export function buildTailwindConfigBlock(state: DesignState): string {
 export function buildOklchTokens(state: DesignState): string {
   const colors = tintedColors(state);
   const lines = COLOR_ROLES.map(
-    (role) => `  --color-${camel(role)}: ${hexToOklch(colors[role])}; /* ${colors[role]} */`,
+    (role) =>
+      `  --color-${camel(role)}: ${hexToOklch(colors[role])}; /* ${colors[role]} */`,
   );
   return ["@theme {", ...lines, "}"].join("\n");
 }

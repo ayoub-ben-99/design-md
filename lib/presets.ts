@@ -27,7 +27,14 @@ import type {
 /* -------------------------------------------------------------------------- */
 
 type FontCategory = "sans" | "serif" | "mono";
-type FontSubset = "arabic" | "latin" | "latin-ext";
+type FontSubset = "arabic" | "latin" | "latin-ext" | "chinese-simplified";
+
+/**
+ * The scripts a family can set. This is a property of the *type*, not a
+ * preference: it drives how the picker groups the list and which warning the
+ * Arabic interface shows.
+ */
+export type FontScriptId = "arabic" | "chinese" | "latin";
 
 export interface FontOption {
   key: FontKey;
@@ -41,10 +48,29 @@ export interface FontOption {
   subsets: FontSubset[];
   weights: number[];
   webFallbacks: string[];
-  supportsArabic: boolean;
+  /** The script group this family belongs to; also the picker group. */
+  script: FontScriptId;
+  /** Every script the shipped files can actually set. */
+  scripts: FontScriptId[];
 }
 
 export const FONTS: readonly FontOption[] = [
+  /* ---- Chinese Simplified ------------------------------------------------- */
+  {
+    key: "notoSansSC",
+    label: "Noto Sans SC",
+    nameEn: "Noto Sans SC",
+    family: "Noto Sans SC",
+    importName: "Noto_Sans_SC",
+    fallback: "PingFang SC, Microsoft YaHei, sans-serif",
+    category: "sans",
+    subsets: ["chinese-simplified"],
+    weights: [400, 500, 600, 700],
+    webFallbacks: ["PingFang SC", "Microsoft YaHei", "sans-serif"],
+    script: "chinese",
+    scripts: ["chinese", "latin"],
+  },
+
   /* ---- Latin only -------------------------------------------------------- */
   {
     key: "inter",
@@ -57,7 +83,8 @@ export const FONTS: readonly FontOption[] = [
     subsets: ["latin", "latin-ext"],
     weights: [400, 500, 600, 700],
     webFallbacks: ["system-ui", "-apple-system", "Segoe UI", "sans-serif"],
-    supportsArabic: false,
+    script: "latin",
+    scripts: ["latin"],
   },
   {
     key: "poppins",
@@ -70,7 +97,8 @@ export const FONTS: readonly FontOption[] = [
     subsets: ["latin", "latin-ext"],
     weights: [400, 500, 600, 700],
     webFallbacks: ["system-ui", "Segoe UI", "sans-serif"],
-    supportsArabic: false,
+    script: "latin",
+    scripts: ["latin"],
   },
   {
     key: "dmSans",
@@ -83,7 +111,8 @@ export const FONTS: readonly FontOption[] = [
     subsets: ["latin", "latin-ext"],
     weights: [400, 500, 600, 700],
     webFallbacks: ["system-ui", "Segoe UI", "sans-serif"],
-    supportsArabic: false,
+    script: "latin",
+    scripts: ["latin"],
   },
   {
     key: "manrope",
@@ -96,7 +125,8 @@ export const FONTS: readonly FontOption[] = [
     subsets: ["latin", "latin-ext"],
     weights: [400, 500, 600, 700],
     webFallbacks: ["system-ui", "Segoe UI", "sans-serif"],
-    supportsArabic: false,
+    script: "latin",
+    scripts: ["latin"],
   },
   {
     key: "spaceGrotesk",
@@ -109,7 +139,8 @@ export const FONTS: readonly FontOption[] = [
     subsets: ["latin", "latin-ext"],
     weights: [400, 500, 600, 700],
     webFallbacks: ["system-ui", "Segoe UI", "sans-serif"],
-    supportsArabic: false,
+    script: "latin",
+    scripts: ["latin"],
   },
   {
     key: "outfit",
@@ -122,7 +153,8 @@ export const FONTS: readonly FontOption[] = [
     subsets: ["latin", "latin-ext"],
     weights: [400, 500, 600, 700],
     webFallbacks: ["system-ui", "Segoe UI", "sans-serif"],
-    supportsArabic: false,
+    script: "latin",
+    scripts: ["latin"],
   },
   {
     key: "playfairDisplay",
@@ -135,7 +167,8 @@ export const FONTS: readonly FontOption[] = [
     subsets: ["latin", "latin-ext"],
     weights: [400, 500, 600, 700],
     webFallbacks: ["Georgia", "Times New Roman", "serif"],
-    supportsArabic: false,
+    script: "latin",
+    scripts: ["latin"],
   },
   {
     key: "lora",
@@ -148,7 +181,8 @@ export const FONTS: readonly FontOption[] = [
     subsets: ["latin", "latin-ext"],
     weights: [400, 500, 600, 700],
     webFallbacks: ["Georgia", "Times New Roman", "serif"],
-    supportsArabic: false,
+    script: "latin",
+    scripts: ["latin"],
   },
   {
     key: "fraunces",
@@ -161,7 +195,8 @@ export const FONTS: readonly FontOption[] = [
     subsets: ["latin", "latin-ext"],
     weights: [400, 500, 600, 700],
     webFallbacks: ["Georgia", "Times New Roman", "serif"],
-    supportsArabic: false,
+    script: "latin",
+    scripts: ["latin"],
   },
   {
     key: "jetBrainsMono",
@@ -174,7 +209,8 @@ export const FONTS: readonly FontOption[] = [
     subsets: ["latin", "latin-ext"],
     weights: [400, 500, 600, 700],
     webFallbacks: ["ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
-    supportsArabic: false,
+    script: "latin",
+    scripts: ["latin"],
   },
   {
     key: "firaCode",
@@ -187,7 +223,8 @@ export const FONTS: readonly FontOption[] = [
     subsets: ["latin", "latin-ext"],
     weights: [400, 500, 600, 700],
     webFallbacks: ["ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
-    supportsArabic: false,
+    script: "latin",
+    scripts: ["latin"],
   },
 
   /* ---- Arabic + Latin --------------------------------------------------- */
@@ -202,7 +239,8 @@ export const FONTS: readonly FontOption[] = [
     subsets: ["arabic", "latin", "latin-ext"],
     weights: [400, 500, 600, 700],
     webFallbacks: ["Segoe UI", "Tahoma", "sans-serif"],
-    supportsArabic: true,
+    script: "arabic",
+    scripts: ["arabic", "latin"],
   },
   {
     key: "tajawal",
@@ -215,7 +253,8 @@ export const FONTS: readonly FontOption[] = [
     subsets: ["arabic", "latin"],
     weights: [400, 500, 700],
     webFallbacks: ["Segoe UI", "Tahoma", "sans-serif"],
-    supportsArabic: true,
+    script: "arabic",
+    scripts: ["arabic", "latin"],
   },
   {
     key: "almarai",
@@ -228,7 +267,8 @@ export const FONTS: readonly FontOption[] = [
     subsets: ["arabic", "latin"],
     weights: [400, 700],
     webFallbacks: ["Segoe UI", "Tahoma", "sans-serif"],
-    supportsArabic: true,
+    script: "arabic",
+    scripts: ["arabic", "latin"],
   },
   {
     key: "ibmPlexSansArabic",
@@ -241,7 +281,8 @@ export const FONTS: readonly FontOption[] = [
     subsets: ["arabic", "latin", "latin-ext"],
     weights: [400, 500, 600, 700],
     webFallbacks: ["Segoe UI", "Tahoma", "sans-serif"],
-    supportsArabic: true,
+    script: "arabic",
+    scripts: ["arabic", "latin"],
   },
   {
     key: "alexandria",
@@ -254,7 +295,8 @@ export const FONTS: readonly FontOption[] = [
     subsets: ["arabic", "latin", "latin-ext"],
     weights: [400, 500, 600, 700],
     webFallbacks: ["Segoe UI", "Tahoma", "sans-serif"],
-    supportsArabic: true,
+    script: "arabic",
+    scripts: ["arabic", "latin"],
   },
   {
     key: "notoKufiArabic",
@@ -267,7 +309,8 @@ export const FONTS: readonly FontOption[] = [
     subsets: ["arabic", "latin", "latin-ext"],
     weights: [400, 500, 600, 700],
     webFallbacks: ["Segoe UI", "Tahoma", "sans-serif"],
-    supportsArabic: true,
+    script: "arabic",
+    scripts: ["arabic", "latin"],
   },
   {
     key: "readexPro",
@@ -280,17 +323,37 @@ export const FONTS: readonly FontOption[] = [
     subsets: ["arabic", "latin", "latin-ext"],
     weights: [400, 500, 600, 700],
     webFallbacks: ["Segoe UI", "Tahoma", "sans-serif"],
-    supportsArabic: true,
+    script: "arabic",
+    scripts: ["arabic", "latin"],
   },
 ] as const;
 
 /** Families split by script coverage, used to group the font picker. */
-export const FONTS_ARABIC: readonly FontOption[] = FONTS.filter(
-  (font) => font.supportsArabic,
+/** The script groups the picker shows, in the order it shows them. */
+export const FONT_SCRIPTS: readonly {
+  id: FontScriptId;
+  /** Key into t.sections.fonts for this group's label. */
+  labelKey: "arabicGroup" | "chineseGroup" | "latinGroup";
+  /** Key into t.sections.fonts for this group's one-line note. */
+  noteKey: "arabicNote" | "chineseNote" | "latinNote";
+}[] = [
+  { id: "arabic", labelKey: "arabicGroup", noteKey: "arabicNote" },
+  { id: "chinese", labelKey: "chineseGroup", noteKey: "chineseNote" },
+  { id: "latin", labelKey: "latinGroup", noteKey: "latinNote" },
+] as const;
+
+/** Everything that can set Arabic text, and everything that cannot. */
+export const FONTS_ARABIC: readonly FontOption[] = FONTS.filter((font) =>
+  font.scripts.includes("arabic"),
 );
 export const FONTS_LATIN_ONLY: readonly FontOption[] = FONTS.filter(
-  (font) => !font.supportsArabic,
+  (font) => font.script === "latin",
 );
+
+/** The families available for one script group. */
+export function fontsForScript(id: FontScriptId): readonly FontOption[] {
+  return FONTS.filter((font) => font.script === id);
+}
 
 export const FONT_KEYS: readonly FontKey[] = FONTS.map((font) => font.key);
 
@@ -866,7 +929,12 @@ export interface StateStyle {
 export const STATE_STYLES: readonly StateStyle[] = [
   { token: "hover", label: "Hover", mixTarget: "text", weight: 0.06 },
   { token: "active", label: "Pressed", mixTarget: "text", weight: 0.14 },
-  { token: "soft-tint", label: "Soft tint", mixTarget: "surface", weight: 0.86 },
+  {
+    token: "soft-tint",
+    label: "Soft tint",
+    mixTarget: "surface",
+    weight: 0.86,
+  },
 ];
 
 /* -------------------------------------------------------------------------- */
@@ -959,7 +1027,8 @@ const PILL_SAFE_RADIUS = 30;
 export function scaleRadius(radius: RadiusKey, factor: number): string {
   const { px } = RADIUS_BY_KEY[radius];
   if (px === 0) return "0px";
-  if (px === 9999) return `${Math.min(PILL_SAFE_RADIUS, Math.round(40 * factor))}px`;
+  if (px === 9999)
+    return `${Math.min(PILL_SAFE_RADIUS, Math.round(40 * factor))}px`;
   return `${Math.max(0, Math.round(px * factor * 100) / 100)}px`;
 }
 
@@ -1000,7 +1069,10 @@ export interface SpacingOption {
 const SPACING_TOKENS = [1, 2, 3, 4, 6, 8, 12, 16] as const;
 
 const buildSpacingScale = (values: readonly number[]) =>
-  SPACING_TOKENS.map((token, index) => ({ token: `${token}`, px: values[index] }));
+  SPACING_TOKENS.map((token, index) => ({
+    token: `${token}`,
+    px: values[index],
+  }));
 
 export const SPACING_OPTIONS: readonly SpacingOption[] = [
   {
@@ -1078,9 +1150,30 @@ export interface ButtonSizeOption {
 }
 
 export const BUTTON_SIZES: readonly ButtonSizeOption[] = [
-  { key: "sm", label: "Small", height: 32, paddingInline: 12, fontSize: 14, iconSize: 16 },
-  { key: "md", label: "Medium", height: 40, paddingInline: 16, fontSize: 16, iconSize: 20 },
-  { key: "lg", label: "Large", height: 48, paddingInline: 24, fontSize: 18, iconSize: 24 },
+  {
+    key: "sm",
+    label: "Small",
+    height: 32,
+    paddingInline: 12,
+    fontSize: 14,
+    iconSize: 16,
+  },
+  {
+    key: "md",
+    label: "Medium",
+    height: 40,
+    paddingInline: 16,
+    fontSize: 16,
+    iconSize: 20,
+  },
+  {
+    key: "lg",
+    label: "Large",
+    height: 48,
+    paddingInline: 24,
+    fontSize: 18,
+    iconSize: 24,
+  },
 ] as const;
 
 export const BUTTON_SIZE_BY_KEY: Record<ButtonSizeKey, ButtonSizeOption> =
@@ -1107,30 +1200,45 @@ export function buildComponentSpecs(
   const radius = RADIUS_BY_KEY[state.radius].value;
   const button = BUTTON_SIZE_BY_KEY[state.buttonSize];
   const fieldRadius = scaleRadius(state.radius, 0.75);
-  const activeStyle = BUTTON_STYLES.find((style) => style.key === state.buttonStyle);
+  const activeStyle = BUTTON_STYLES.find(
+    (style) => style.key === state.buttonStyle,
+  );
 
   return [
     {
       name: "Button",
       description: "The primary action component. One style per context.",
       properties: [
-        { name: "Styles", value: `${activeStyle?.label ?? "Solid"} (default) + Solid / Outline / Ghost / Soft` },
+        {
+          name: "Styles",
+          value: `${activeStyle?.label ?? "Solid"} (default) + Solid / Outline / Ghost / Soft`,
+        },
         { name: "Default size", value: `${button.label} (${button.key})` },
         { name: "Min height", value: `${button.height}px` },
         { name: "Inline padding", value: `${button.paddingInline}px` },
         { name: "Font size", value: `${button.fontSize}px` },
         { name: "Button icon size", value: `${button.iconSize}px` },
-        { name: "Touch target", value: "≥ 44×44px around the button on touch screens" },
+        {
+          name: "Touch target",
+          value: "≥ 44×44px around the button on touch screens",
+        },
         { name: "Radius", value: radius },
         { name: "Border", value: borderValue },
         { name: "Shadow", value: shadowValue },
-        { name: "Focus state", value: "2px outline in the primary color with a 2px offset" },
-        { name: "Disabled state", value: "opacity 0.5 with cursor: not-allowed" },
+        {
+          name: "Focus state",
+          value: "2px outline in the primary color with a 2px offset",
+        },
+        {
+          name: "Disabled state",
+          value: "opacity 0.5 with cursor: not-allowed",
+        },
       ],
     },
     {
       name: "Input",
-      description: "A text field with a clear focus state and semantic error state.",
+      description:
+        "A text field with a clear focus state and semantic error state.",
       properties: [
         { name: "Height", value: `${button.height}px` },
         { name: "Inline padding", value: `${button.paddingInline}px` },
@@ -1165,7 +1273,8 @@ export function buildComponentSpecs(
     },
     {
       name: "Dialog",
-      description: "A floating layer that needs focus management and Escape to close.",
+      description:
+        "A floating layer that needs focus management and Escape to close.",
       properties: [
         { name: "Radius", value: scaleRadius(state.radius, 2) },
         {
@@ -1246,13 +1355,14 @@ export const MOTION_OPTIONS: readonly MotionOption[] = [
   },
 ] as const;
 
-export const MOTION_BY_KEY: Record<MotionKey, MotionOption> = MOTION_OPTIONS.reduce(
-  (acc, motion) => {
-    acc[motion.key] = motion;
-    return acc;
-  },
-  {} as Record<MotionKey, MotionOption>,
-);
+export const MOTION_BY_KEY: Record<MotionKey, MotionOption> =
+  MOTION_OPTIONS.reduce(
+    (acc, motion) => {
+      acc[motion.key] = motion;
+      return acc;
+    },
+    {} as Record<MotionKey, MotionOption>,
+  );
 
 /* -------------------------------------------------------------------------- */
 /*  Icons                                                                      */
@@ -1272,29 +1382,19 @@ export const DIRECTIONS: readonly { key: DirectionMode; label: string }[] = [
 ] as const;
 
 /**
- * How much of the primary hue reaches the canvas and surfaces. Indexed by mode
- * because a tint that reads on white is invisible on black.
+ * A "blend" mix is deliberately the same recipe in both modes: a few percent
+ * of primary in the canvas, a little more in the cards, so the hue reads as a
+ * material rather than a wash. "solid" contributes nothing and the stored
+ * neutral values are used verbatim.
  */
-export const SURFACE_TINT_MIX: Record<
-  ColorMode,
-  Record<SurfaceTint, { background: number; surface: number; secondary: number }>
-> = {
-  light: {
-    neutral: { background: 0, surface: 0, secondary: 0 },
-    subtle: { background: 0.045, surface: 0.018, secondary: 0.028 },
-    tinted: { background: 0.09, surface: 0.035, secondary: 0.055 },
-  },
-  dark: {
-    neutral: { background: 0, surface: 0, secondary: 0 },
-    subtle: { background: 0.05, surface: 0.055, secondary: 0.075 },
-    tinted: { background: 0.1, surface: 0.11, secondary: 0.14 },
-  },
-};
+export const SURFACE_BLEND_MIX = {
+  background: 0.07,
+  surface: 0.032,
+} as const;
 
 export const SURFACE_TINTS: readonly { key: SurfaceTint; label: string }[] = [
-  { key: "neutral", label: "Neutral" },
-  { key: "subtle", label: "Subtle tint" },
-  { key: "tinted", label: "Tinted" },
+  { key: "blend", label: "Blend with primary" },
+  { key: "solid", label: "Neutral only" },
 ] as const;
 
 export const CONTAINER_WIDTHS: readonly ContainerWidth[] = [1024, 1280, 1440];
@@ -1346,8 +1446,7 @@ export function buildColors(paletteId: PaletteId): DesignColors {
 export const DEFAULT_STATE: DesignState = {
   locale: "ar",
   projectName: "My Project",
-  headlineFont: "cairo",
-  bodyFont: "cairo",
+  font: "cairo",
   typeScale: "medium",
   colorMode: "light",
   paletteId: DEFAULT_PALETTE_ID,
@@ -1362,7 +1461,7 @@ export const DEFAULT_STATE: DesignState = {
   iconStroke: 1.5,
   iconSize: 20,
   direction: "auto",
-  surfaceTint: "subtle",
+  surfaceTint: "blend",
   container: 1280,
   columns: 12,
 };

@@ -80,17 +80,25 @@ export function sanitizeState(value: unknown): DesignState | null {
       : "custom";
 
   return {
-    locale: isLocale(candidate.locale) ? candidate.locale : DEFAULT_STATE.locale,
+    locale: isLocale(candidate.locale)
+      ? candidate.locale
+      : DEFAULT_STATE.locale,
     projectName:
       typeof candidate.projectName === "string"
         ? candidate.projectName.slice(0, 80)
         : DEFAULT_STATE.projectName,
-    headlineFont: hasScalar(FONT_KEYS, candidate.headlineFont)
-      ? candidate.headlineFont
-      : DEFAULT_STATE.headlineFont,
-    bodyFont: hasScalar(FONT_KEYS, candidate.bodyFont)
-      ? candidate.bodyFont
-      : DEFAULT_STATE.bodyFont,
+    /*
+     * Older saves stored headlineFont + bodyFont. Rather than silently reset a
+     * returning visitor's typography, read the body face (the one used for
+     * most of the page) and fall back to the heading face.
+     */
+    font: hasScalar(FONT_KEYS, candidate.font)
+      ? candidate.font
+      : hasScalar(FONT_KEYS, candidate.bodyFont)
+        ? candidate.bodyFont
+        : hasScalar(FONT_KEYS, candidate.headlineFont)
+          ? candidate.headlineFont
+          : DEFAULT_STATE.font,
     typeScale: hasValue(TYPE_SCALES, candidate.typeScale)
       ? candidate.typeScale
       : DEFAULT_STATE.typeScale,
@@ -152,10 +160,8 @@ export function designReducer(
     case "setProjectName":
       return { ...state, projectName: action.value.slice(0, 80) };
 
-    case "setHeadlineFont":
-      return { ...state, headlineFont: action.value };
-    case "setBodyFont":
-      return { ...state, bodyFont: action.value };
+    case "setFont":
+      return { ...state, font: action.value };
     case "setTypeScale":
       return { ...state, typeScale: action.value };
     case "setColorMode":

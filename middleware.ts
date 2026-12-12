@@ -76,6 +76,12 @@ export const config = {
    * must stay at the site root (robots, sitemap, icons, OG image).
    */
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|icon.svg|apple-icon.svg|opengraph-image|robots.txt|sitemap.xml|manifest.webmanifest).*)",
+    /*
+     * Icons are listed by *shape*, not by exact filename: Next hashes these
+     * routes (`/icon.svg?9d45…`, `/apple-icon.png?502e…`) and a rename of the
+     * file would silently start redirecting the icon to a locale page — which
+     * looks like a broken favicon, not like a routing bug.
+     */
+    "/((?!_next/static|_next/image|favicon.ico|icon\\.(?:svg|png)|apple-icon\\.(?:svg|png|jpg|jpeg)|opengraph-image|robots.txt|sitemap.xml|manifest.webmanifest).*)",
   ],
 };

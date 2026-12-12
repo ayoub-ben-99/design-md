@@ -13,8 +13,7 @@ import { SampleCanvas } from "@/components/steps/samples/SampleFrame";
 export function FontsSample() {
   const { state } = useDesign();
   const c = usePreviewCopy();
-  const heading = FONT_BY_KEY[state.headlineFont];
-  const body = FONT_BY_KEY[state.bodyFont];
+  const typeface = FONT_BY_KEY[state.font];
   const type = buildTypeSystem(state.typeScale);
   const sizePx = (token: string) =>
     `${type.sizes.find((size) => size.token === token)?.px ?? 0}px`;
@@ -32,8 +31,7 @@ export function FontsSample() {
             }}
           >
             {interpolate(c.fontsLine, {
-              heading: heading.nameEn,
-              body: body.nameEn,
+              family: typeface.nameEn,
             })}
           </p>
 
@@ -66,7 +64,10 @@ export function FontsSample() {
 
           <dl
             className="mt-4 grid grid-cols-2 gap-2 font-mono text-[10px] sm:grid-cols-4"
-            style={{ borderTop: "1px solid var(--color-border)", paddingTop: "var(--space-3)" }}
+            style={{
+              borderTop: "1px solid var(--color-border)",
+              paddingTop: "var(--space-3)",
+            }}
           >
             {[
               { key: "base", px: sizePx("base") },
@@ -76,7 +77,10 @@ export function FontsSample() {
             ].map((item) => (
               <div key={item.key} className="min-w-0">
                 <dt style={{ color: "var(--color-muted)" }}>{item.key}</dt>
-                <dd dir="ltr" style={{ color: "var(--color-text)", fontWeight: 600 }}>
+                <dd
+                  dir="ltr"
+                  style={{ color: "var(--color-text)", fontWeight: 600 }}
+                >
                   {item.px}
                 </dd>
               </div>

@@ -8,7 +8,7 @@ import {
   MUTED_MIX_WEIGHT,
   STATE_STYLES,
   SURFACE_LEVELS,
-  SURFACE_TINT_MIX,
+  SURFACE_BLEND_MIX,
   buildTypeSystem,
   fontStack,
   formatPx,
@@ -51,12 +51,32 @@ export interface ContrastPair {
 }
 
 export const CONTRAST_PAIRS_CONFIG = [
-  { id: "text-background", label: "Text / background", fg: "text", bg: "background" },
+  {
+    id: "text-background",
+    label: "Text / background",
+    fg: "text",
+    bg: "background",
+  },
   { id: "text-surface", label: "Text / surface", fg: "text", bg: "surface" },
-  { id: "on-primary", label: "Text on primary", fg: "onPrimary", bg: "primary" },
-  { id: "on-secondary", label: "Text on secondary", fg: "onSecondary", bg: "secondary" },
+  {
+    id: "on-primary",
+    label: "Text on primary",
+    fg: "onPrimary",
+    bg: "primary",
+  },
+  {
+    id: "on-secondary",
+    label: "Text on secondary",
+    fg: "onSecondary",
+    bg: "secondary",
+  },
   { id: "on-accent", label: "Text on accent", fg: "onAccent", bg: "accent" },
-  { id: "muted-background", label: "Muted text / background", fg: "muted", bg: "background" },
+  {
+    id: "muted-background",
+    label: "Muted text / background",
+    fg: "muted",
+    bg: "background",
+  },
 ] as const;
 
 export function currentColors(state: DesignState): ColorValues {
@@ -73,28 +93,79 @@ export function surfaceSecondaryColor(colors: ColorValues): string {
 }
 
 /**
- * The colors the preview should actually paint. Background and surface are
- * pulled a few percent toward the primary so the canvas carries a hint of the
- * brand color — "if the primary is red, the page is a little red" — while the
- * text stays untouched. `neutral` means the stored values are used verbatim.
+ * The two surface modes.
  *
- * The tint is deliberately small: the neutral roles (text, muted, borders)
- * are still derived from the *stored* background, so contrast math and the
- * exported design.md agree with what is on screen within a few points.
+ * - `blend` — canvas and cards are pulled toward the primary, so a red brand
+ *   ships a page that is visibly red. The mix is a few percent, deliberately
+ *   small: the neutral roles (text, muted, border) stay legible, and the
+ *   exported design.md agrees with what is on screen.
+ * - `solid` — no primary anywhere in the surfaces. The canvas and cards are
+ *   neutral greys: `#fff`, `#f4f4f5`, `#000`, `#333`, `#444`. Palette tints are
+ *   removed, not merely left alone, because most palettes pre-tint their
+ *   background.
  */
 export function tintedColors(state: DesignState): ColorValues {
   const colors = currentColors(state);
-  const mix = SURFACE_TINT_MIX[state.colorMode][state.surfaceTint];
-  if (mix.background === 0 && mix.surface === 0) return colors;
 
-  const background = mixHex(colors.background, colors.primary, mix.background);
-  const surface = mixHex(colors.surface, colors.primary, mix.surface);
+  if (state.surfaceTint === "solid") {
+    const mono = neutralizeSurface(colors);
+    return { ...colors, ...mono };
+  }
+
+  const background = mixHex(
+    colors.background,
+    colors.primary,
+    SURFACE_BLEND_MIX.background,
+  );
+  const surface = mixHex(
+    colors.surface,
+    colors.primary,
+    SURFACE_BLEND_MIX.surface,
+  );
 
   return {
     ...colors,
     background,
     surface,
   };
+}
+
+/**
+ * Drops the hue out of the canvas and card colors while keeping their
+ * lightness, then re-derives a card step that is always distinct from the
+ * canvas. Both stay within the neutral greys the mode promises.
+ */
+function neutralizeSurface(colors: ColorValues): {
+  background: string;
+  surface: string;
+} {
+  /* The canvas keeps its brightness but loses its hue, so the page reads as
+     the same value — just grey. The card then steps away from the canvas
+     (darker on light pages, lighter on dark ones), which is how a neutral
+     system separates a card from its page. */
+  const base = luminance(colors.surface);
+  const step = luminance(colors.background) > 0.5 ? -0.035 : 0.06;
+  return {
+    background: toGrey(colors.background),
+    surface: toGreyValue(base + step),
+  };
+}
+
+function luminance(hex: string): number {
+  const channel = (index: number) =>
+    parseInt(hex.slice(index, index + 2), 16) / 255;
+  return 0.2126 * channel(1) + 0.7152 * channel(3) + 0.0722 * channel(5);
+}
+
+function toGrey(hex: string): string {
+  return toGreyValue(luminance(hex));
+}
+
+function toGreyValue(value: number): string {
+  const channel = Math.round(Math.min(1, Math.max(0, value)) * 255)
+    .toString(16)
+    .padStart(2, "0");
+  return `#${channel}${channel}${channel}`;
 }
 
 /**
@@ -176,12 +247,11 @@ export function buildThemeVars(state: DesignState): CssVars {
   const border = BORDER_BY_KEY[state.borderWidth];
   const spacing = SPACING_BY_KEY[state.spacing];
   const motion = MOTION_BY_KEY[state.motion];
-  const headingFont = FONT_BY_KEY[state.headlineFont];
-  const bodyFont = FONT_BY_KEY[state.bodyFont];
+  const typeface = FONT_BY_KEY[state.font];
 
   const vars: CssVars = {
-    "--font-heading": fontStack(headingFont.key),
-    "--font-body": fontStack(bodyFont.key),
+    "--font-heading": fontStack(typeface.key),
+    "--font-body": fontStack(typeface.key),
 
     "--color-primary": primary.base,
     "--color-primary-hover": primary.hover,
@@ -218,7 +288,10 @@ export function buildThemeVars(state: DesignState): CssVars {
     "--color-border": mixHex(colors.background, stored.text, 0.16),
     "--color-border-strong": mixHex(colors.background, stored.text, 0.32),
     "--color-focus-ring": mixHex(accent.base, colors.background, 0.2),
-    "--color-scrim": hexToRgba("#000000", state.colorMode === "dark" ? 0.6 : 0.5),
+    "--color-scrim": hexToRgba(
+      "#000000",
+      state.colorMode === "dark" ? 0.6 : 0.5,
+    ),
 
     "--font-weight-regular": "400",
     "--font-weight-medium": "500",
@@ -244,12 +317,17 @@ export function buildThemeVars(state: DesignState): CssVars {
     "--radius-base": radius.value,
     "--radius-lg": scaleRadius(state.radius, 1.5),
     "--radius-xl": scaleRadius(state.radius, 2),
-    "--radius-card": radius.key === "full" ? "30px" : scaleRadius(state.radius, 2.5),
+    "--radius-card":
+      radius.key === "full" ? "30px" : scaleRadius(state.radius, 2.5),
     "--radius-pill": "9999px",
 
     "--border-width": border.value,
     "--card-border-width":
-      border.px === 0 && shadow.key !== "none" ? "0px" : border.px === 0 ? "1px" : border.value,
+      border.px === 0 && shadow.key !== "none"
+        ? "0px"
+        : border.px === 0
+          ? "1px"
+          : border.value,
     "--shadow": shadow.value,
     "--shadow-dialog": shadow.value,
 
@@ -283,7 +361,6 @@ export function varsToCss(vars: CssVars, selector: string): string {
   return `${selector} {\n${body}\n}`;
 }
 
-
 /** Surfaces derived from surface + background/text, as documented in design.md. */
 export function surfaceRows(state: DesignState): {
   token: string;
@@ -297,7 +374,12 @@ export function surfaceRows(state: DesignState): {
     token: level.token,
     label: level.label,
     usage: level.usage,
-    value: level.token === "overlay" ? surfaces.overlay : level.token === "elevated" ? surfaces.elevated : surfaces.sunken,
+    value:
+      level.token === "overlay"
+        ? surfaces.overlay
+        : level.token === "elevated"
+          ? surfaces.elevated
+          : surfaces.sunken,
   }));
 }
 

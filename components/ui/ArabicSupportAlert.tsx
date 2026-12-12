@@ -14,10 +14,10 @@ interface ArabicSupportAlertProps {
 }
 
 /**
- * HeroUI's Alert, used for the "this font has no Arabic" notice. It only
- * appears in the Arabic interface — an English reader has no reason to care —
- * and it states the consequence (the browser falls back to a system font)
- * instead of only flagging the font as Latin-only.
+ * HeroUI's Alert, used when the chosen family cannot render the interface
+ * language. It only appears in the Arabic interface — an English reader has no
+ * reason to care — and it states the consequence (the browser falls back to a
+ * system font) instead of only flagging the font as Latin-only.
  */
 export function ArabicSupportAlert({
   supportsArabic,
