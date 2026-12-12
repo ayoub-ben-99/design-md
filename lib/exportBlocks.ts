@@ -25,7 +25,23 @@ const camel = (value: string) =>
 
 /** Ready-to-paste CSS variables block for the app's global stylesheet. */
 export function buildCssVariablesBlock(state: DesignState): string {
-  const colors = tintedColors(state);
+  /*
+   * "Both" ships two palettes: light is the base the stylesheet assumes, dark
+   * arrives as an override. A single-mode design keeps its one set of colors
+   * on `:root` and gets no extra blocks.
+   */
+  const shipsBoth = state.colorMode === "both";
+  const baseState = shipsBoth
+    ? { ...state, colorMode: "light" as const, resolvedMode: "light" as const }
+    : state;
+  const colors = tintedColors(baseState);
+  const darkColors = shipsBoth
+    ? tintedColors({
+        ...state,
+        colorMode: "dark" as const,
+        resolvedMode: "dark" as const,
+      })
+    : null;
   const type = buildTypeSystem(state.typeScale);
   const spacing = SPACING_BY_KEY[state.spacing];
   const shadow = SHADOW_BY_KEY[state.shadow];
@@ -54,23 +70,25 @@ export function buildCssVariablesBlock(state: DesignState): string {
   lines.push("  --tracking-normal: 0em;");
   lines.push("  --tracking-wide: 0.02em;");
   lines.push("");
-  lines.push(
-    `  /* Colors (${state.colorMode === "dark" ? "dark" : "light"} mode) */`,
-  );
-  for (const role of COLOR_ROLES) {
-    lines.push(`  --color-${camel(role)}: ${colors[role]};`);
-  }
-  lines.push("");
-  lines.push("  /* Surfaces, borders, states */");
-  lines.push(
-    "  --color-border: color-mix(in srgb, var(--color-text) 16%, var(--color-background));",
-  );
-  lines.push(
-    "  --color-muted: color-mix(in srgb, var(--color-text) 55%, var(--color-background));",
-  );
-  lines.push("  --color-focus-ring: var(--color-accent);");
-  lines.push("  --color-scrim: rgba(0, 0, 0, 0.5);");
-  lines.push("");
+  const colorLines = (values: typeof colors, label: string) => {
+    lines.push(`  /* Colors (${label}) */`);
+    for (const role of COLOR_ROLES) {
+      lines.push(`  --color-${camel(role)}: ${values[role]};`);
+    }
+    lines.push("");
+    lines.push("  /* Surfaces, borders, states */");
+    lines.push(
+      "  --color-border: color-mix(in srgb, var(--color-text) 16%, var(--color-background));",
+    );
+    lines.push(
+      "  --color-muted: color-mix(in srgb, var(--color-text) 55%, var(--color-background));",
+    );
+    lines.push("  --color-focus-ring: var(--color-accent);");
+    lines.push("  --color-scrim: rgba(0, 0, 0, 0.5);");
+    lines.push("");
+  };
+
+  colorLines(colors, shipsBoth ? "light" : state.colorMode);
   lines.push("  /* Radius */");
   lines.push(`  --radius-base: ${radius.value};`);
   lines.push(`  --radius-xs: ${scaledRadius(state, 0.5)};`);
@@ -104,6 +122,24 @@ export function buildCssVariablesBlock(state: DesignState): string {
   lines.push(`  --grid-columns: ${state.columns};`);
   lines.push("  /* END design.md tokens */");
   lines.push("}");
+
+  /*
+   * The dark half is emitted twice on purpose: once for the system preference,
+   * once for an explicit switch. Both resolve the same names, so components
+   * never branch on the mode.
+   */
+  if (darkColors) {
+    lines.push("");
+    lines.push("@media (prefers-color-scheme: dark) {");
+    lines.push("  :root {");
+    colorLines(darkColors, "dark — system preference");
+    lines.push("  }");
+    lines.push("}");
+    lines.push("");
+    lines.push('[data-theme="dark"] {');
+    colorLines(darkColors, "dark — explicit switch");
+    lines.push("}");
+  }
 
   return lines.join("\n");
 }

@@ -94,6 +94,10 @@ export interface UiStrings {
       dark: string;
       lightHint: string;
       darkHint: string;
+      both: string;
+      bothHint: string;
+      /** Label of the switch that flips which half is previewed. */
+      previewMode: string;
       rolesLabel: string;
       rolesMode: string;
       contrastLabel: string;
@@ -198,6 +202,8 @@ export interface UiStrings {
     previous: string;
     next: string;
     toResults: string;
+    creating: string;
+    creatingHint: string;
     backHome: string;
     keyboardHint: string;
     review: string;

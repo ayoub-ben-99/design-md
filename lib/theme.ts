@@ -22,7 +22,12 @@ import {
   readableTextColor,
   type ContrastResult,
 } from "@/lib/contrast";
-import type { ColorValues, CssVars, DesignState } from "@/types/design";
+import type {
+  ColorMode,
+  ColorValues,
+  CssVars,
+  DesignState,
+} from "@/types/design";
 
 export interface RoleColorTokens {
   base: string;
@@ -79,8 +84,20 @@ export const CONTRAST_PAIRS_CONFIG = [
   },
 ] as const;
 
+/**
+ * The half of the palette to paint and edit.
+ *
+ * A single-mode design always shows its own half. A "both" design shows
+ * `resolvedMode`, so the same document can be inspected on a dark page without
+ * changing what the file promises. Reading `colorMode` directly here is what
+ * would break as soon as "both" exists — it is not a key of `colors`.
+ */
+export function activeMode(state: DesignState): ColorMode {
+  return state.colorMode === "both" ? state.resolvedMode : state.colorMode;
+}
+
 export function currentColors(state: DesignState): ColorValues {
-  return state.colors[state.colorMode];
+  return state.colors[activeMode(state)];
 }
 
 /**
@@ -290,7 +307,7 @@ export function buildThemeVars(state: DesignState): CssVars {
     "--color-focus-ring": mixHex(accent.base, colors.background, 0.2),
     "--color-scrim": hexToRgba(
       "#000000",
-      state.colorMode === "dark" ? 0.6 : 0.5,
+      activeMode(state) === "dark" ? 0.6 : 0.5,
     ),
 
     "--font-weight-regular": "400",
@@ -329,6 +346,12 @@ export function buildThemeVars(state: DesignState): CssVars {
           ? "1px"
           : border.value,
     "--shadow": shadow.value,
+    /*
+     * The card alias the samples and components read. It was missing, so
+     * `box-shadow: var(--shadow-card)` resolved to nothing and every shadow
+     * choice looked identical — as if the step did not work.
+     */
+    "--shadow-card": shadow.value,
     "--shadow-dialog": shadow.value,
 
     "--duration": `${motion.duration}ms`,

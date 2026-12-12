@@ -40,7 +40,15 @@ export type ColorRole =
   | "warning"
   | "error";
 
+/** The mode actually rendered. "both" resolves to one of these at runtime. */
 export type ColorMode = "light" | "dark";
+
+/**
+ * What the designer chose. "Both" is a first-class answer: the file ships a
+ * light palette *and* a dark one, and the preview needs a switch to show them
+ * — so the choice and the rendered mode are two different things.
+ */
+export type ColorModeChoice = ColorMode | "both";
 
 export type ColorValues = Record<ColorRole, string>;
 
@@ -105,7 +113,14 @@ export interface DesignState {
   /** One family, used for headings *and* body copy. */
   font: FontKey;
   typeScale: TypeScaleKey;
-  colorMode: ColorMode;
+  /** What the designer chose: light, dark, or both. */
+  colorMode: ColorModeChoice;
+  /**
+   * The half currently on screen. Only meaningful when `colorMode` is "both",
+   * where the preview carries its own light/dark switch; in a single-mode
+   * design it simply mirrors `colorMode`.
+   */
+  resolvedMode: ColorMode;
   paletteId: PaletteSelection;
   colors: DesignColors;
   shadow: ShadowKey;
@@ -128,7 +143,9 @@ export type DesignAction =
   | { type: "setProjectName"; value: string }
   | { type: "setFont"; value: FontKey }
   | { type: "setTypeScale"; value: TypeScaleKey }
-  | { type: "setColorMode"; value: ColorMode }
+  | { type: "setColorMode"; value: ColorModeChoice }
+  /** Which half to show while `colorMode` is "both". */
+  | { type: "setResolvedMode"; value: ColorMode }
   | { type: "applyPalette"; value: PaletteId }
   | { type: "setColor"; role: ColorRole; value: string }
   | { type: "setShadow"; value: ShadowKey }

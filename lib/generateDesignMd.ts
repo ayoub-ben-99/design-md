@@ -93,8 +93,15 @@ export function generateDesignMd(state: DesignState): string {
     state.surfaceTint === "solid"
       ? "Neutral only — canvas and cards are greys; the primary is reserved for actions"
       : `Blend — the primary is mixed into the canvas and cards (${colors.primary.toUpperCase()})`;
-  const modeLabel =
-    COLOR_MODES.find((item) => item.key === state.colorMode)?.label ?? "Light";
+  /*
+   * "Both" is a promise the file has to keep, so the label says so and the
+   * block below ships two full palettes instead of one.
+   */
+  const shipsBoth = state.colorMode === "both";
+  const modeLabel = shipsBoth
+    ? "Light and dark"
+    : (COLOR_MODES.find((item) => item.key === state.colorMode)?.label ??
+      "Light");
   const projectName = state.projectName.trim() || "Untitled project";
   const contrastPairs = buildContrastPairs(colors);
   const mainContrast = contrastPairs[0];
@@ -194,7 +201,9 @@ export function generateDesignMd(state: DesignState): string {
   }
   push();
   push(
-    'Switch modes with `data-theme="dark"` or a class on the `html` element, and keep the same semantic names in both modes.',
+    shipsBoth
+      ? 'Both palettes ship together: read the system preference with `@media (prefers-color-scheme: dark)`, and let a `data-theme="dark"` switch override it. Every semantic name resolves in both modes, so no component needs to know which one is active.'
+      : `Ship the ${modeLabel.toLowerCase()} palette only. The other column above is kept as a reference for later, not as part of this build. Switch modes with \`data-theme="dark"\` or a class on the \`html\` element if you add it.`,
   );
   push();
 
