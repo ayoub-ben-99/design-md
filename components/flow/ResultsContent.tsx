@@ -18,7 +18,7 @@ import { AppButton } from "@/components/ui/AppButton";
 import { Badge } from "@/components/ui/Badge";
 import { ProjectNameCard } from "@/components/flow/ProjectNameCard";
 import { StepProgress } from "@/components/flow/StepProgress";
-import { STEP_COUNT, STEPS } from "@/lib/steps/registry";
+import { STEP_COUNT, STEPS, href, stepHref } from "@/lib/steps/registry";
 import { interpolate } from "@/lib/locale";
 import { cn } from "@/lib/cn";
 
@@ -27,7 +27,7 @@ import { cn } from "@/lib/cn";
  * The primary action is the same download the flow promised on home.
  */
 export function ResultsContent() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const actions = useDesignActions();
   const { markdown } = actions;
   const [open] = useState(true);
@@ -60,7 +60,7 @@ export function ResultsContent() {
 
       <header className="mt-4">
         <Link
-          href="/"
+          href={href(locale)}
           className="inline-flex items-center gap-1 text-[11px] font-semibold text-app-muted hover:text-app-text"
         >
           <ArrowLeft size={13} strokeWidth={1.75} aria-hidden="true" className="rtl:-scale-x-100" />
@@ -191,7 +191,7 @@ export function ResultsContent() {
           {STEPS.map((step) => (
             <li key={step.id}>
               <Link
-                href={step.path}
+                href={stepHref(step, locale)}
                 className={cn(
                   "inline-flex items-center gap-1 rounded-full border border-app-border px-2 py-0.5 text-[10px] font-semibold text-app-muted hover:border-app-primary hover:text-app-primary-ink",
                 )}

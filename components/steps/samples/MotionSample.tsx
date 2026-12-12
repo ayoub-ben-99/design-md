@@ -6,7 +6,7 @@ import { useDesign } from "@/context/DesignContext";
 import { useI18n } from "@/context/I18nContext";
 import { gsap, prefersReducedMotion, useGSAP } from "@/lib/gsap";
 import { MOTION_BY_KEY } from "@/lib/presets";
-import { SampleCanvas, SampleFrame } from "@/components/steps/samples/SampleFrame";
+import { SampleCanvas } from "@/components/steps/samples/SampleFrame";
 
 const CHIPS = [0, 1, 2] as const;
 
@@ -53,10 +53,7 @@ export function MotionSample() {
   const replay = useCallback(() => setRound((value) => value + 1), []);
 
   return (
-    <SampleFrame
-      label={t.steps.sampleMotion}
-      token={`${motion.duration}ms · ${motion.gsapEase}`}
-    >
+    <SampleCanvas>
       <SampleCanvas>
         <div ref={scope} className="flex flex-col gap-2">
           {CHIPS.map((chip) => (
@@ -94,6 +91,6 @@ export function MotionSample() {
           </button>
         </div>
       </SampleCanvas>
-    </SampleFrame>
+    </SampleCanvas>
   );
 }

@@ -2,7 +2,7 @@
 
 import { useDesign } from "@/context/DesignContext";
 import { useI18n } from "@/context/I18nContext";
-import { SampleCanvas, SampleFrame } from "@/components/steps/samples/SampleFrame";
+import { SampleCanvas } from "@/components/steps/samples/SampleFrame";
 
 /**
  * Result sample for the layout step: the container at its real width and the
@@ -13,10 +13,7 @@ export function LayoutSample() {
   const { t } = useI18n();
 
   return (
-    <SampleFrame
-      label={t.steps.sampleLayout}
-      token={`${state.container}px · ${state.columns}`}
-    >
+    <SampleCanvas>
       <SampleCanvas>
         <div className="flex items-center gap-2">
           <span
@@ -75,6 +72,6 @@ export function LayoutSample() {
           {state.columns}-{t.sections.layout.columnUnit}
         </p>
       </SampleCanvas>
-    </SampleFrame>
+    </SampleCanvas>
   );
 }

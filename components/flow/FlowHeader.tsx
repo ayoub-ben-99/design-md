@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useI18n } from "@/context/I18nContext";
 import { LanguageSwitch } from "@/components/ui/LanguageSwitch";
 import { cn } from "@/lib/cn";
+import { href } from "@/lib/steps/registry";
 
 /**
  * Minimal top bar. It carries only three things: the identity link home, the
@@ -13,14 +14,14 @@ import { cn } from "@/lib/cn";
  * lives in the page so the flow stays calm.
  */
 export function FlowHeader() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const pathname = usePathname();
 
   return (
     <header className="mx-auto w-full max-w-6xl px-4 pb-3 pt-4 sm:px-6">
       <div className="flex items-center justify-between gap-3">
         <Link
-          href="/"
+          href={href(locale)}
           className="inline-flex min-w-0 items-center gap-2 rounded-md text-app-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-app-primary"
         >
           <span
@@ -42,7 +43,7 @@ export function FlowHeader() {
 
         <nav aria-label={t.steps.progressLabel} className="flex items-center gap-2">
           <Link
-            href="/"
+            href={href(locale)}
             className={cn(
               "hidden rounded-full px-2.5 py-1 text-[11px] font-semibold sm:inline-flex",
               pathname === "/" ? "bg-app-muted-bg text-app-text" : "text-app-muted hover:text-app-text",

@@ -1,9 +1,8 @@
 "use client";
 
 import { useDesign } from "@/context/DesignContext";
-import { useI18n } from "@/context/I18nContext";
 import { SHADOW_BY_KEY } from "@/lib/presets";
-import { SampleCanvas, SampleFrame } from "@/components/steps/samples/SampleFrame";
+import { SampleCanvas } from "@/components/steps/samples/SampleFrame";
 
 /**
  * Result sample for the shadow step: the same card drawn with the chosen
@@ -11,11 +10,10 @@ import { SampleCanvas, SampleFrame } from "@/components/steps/samples/SampleFram
  */
 export function ShadowsSample() {
   const { state } = useDesign();
-  const { t } = useI18n();
   const shadow = SHADOW_BY_KEY[state.shadow];
 
   return (
-    <SampleFrame label={t.steps.sampleShadows} token={shadow.label}>
+    <SampleCanvas>
       <SampleCanvas>
         <div className="grid grid-cols-2 gap-3">
           {[0, 1].map((index) => (
@@ -62,6 +60,6 @@ export function ShadowsSample() {
           box-shadow: {shadow.value};
         </code>
       </SampleCanvas>
-    </SampleFrame>
+    </SampleCanvas>
   );
 }
