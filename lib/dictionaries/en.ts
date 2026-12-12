@@ -278,8 +278,6 @@ export const en: UiStrings = {
     sampleLayout: "Layout sample",
     sampleContrast: "Contrast",
     replay: "Replay",
-    hideList: "Hide the list",
-    showList: "Show the list",
     examplesTitle: "Result example",
     examplesHint:
       "This is what the decisions become in the file, using the values you picked.",

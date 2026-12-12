@@ -214,9 +214,6 @@ export interface UiStrings {
     replay: string;
     examplesTitle: string;
     examplesHint: string;
-    /** Hides the source list so the preview can use the full width. */
-    hideList: string;
-    showList: string;
   };
   preview: {
     ariaLabel: string;
