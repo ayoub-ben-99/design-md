@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowRight, Download, FileCode2 } from "lucide-react";
 import { gsap, prefersReducedMotion, useGSAP } from "@/lib/gsap";
 import { useDesign } from "@/context/DesignContext";
@@ -15,21 +15,18 @@ import { FONT_BY_KEY, RADIUS_BY_KEY } from "@/lib/presets";
 import { currentColors } from "@/lib/theme";
 
 /*
- * How much of the file each stage shows. The source stage is a code panel, so it
- * gets fewer lines than the document stage, which needs enough table rows to
- * read as one.
+ * How much of the file the markdown half shows. The document is ~600 lines; the
+ * half exists to prove what the file *is*, so it shows the head — title,
+ * summary, the at-a-glance table — and stops.
  */
-const SOURCE_CHARS = 620;
-const FORMATTED_CHARS = 1100;
-
-type Stage = 0 | 1 | 2;
+const PREVIEW_CHARS = 1100;
 
 /**
  * Readable ink for a filled swatch. The palette is user-authored and can be any
  * lightness, so a fixed white label would vanish on a pale accent.
  */
 function contrastOn(hex: string): string {
-  const value = hex.replace("#", "");
+  const value = (hex || "").replace("#", "");
   const full =
     value.length === 3
       ? value
@@ -37,6 +34,7 @@ function contrastOn(hex: string): string {
           .map((c) => c + c)
           .join("")
       : value;
+  if (full.length !== 6) return "#ffffff";
   const r = parseInt(full.slice(0, 2), 16) / 255;
   const g = parseInt(full.slice(2, 4), 16) / 255;
   const b = parseInt(full.slice(4, 6), 16) / 255;
@@ -46,53 +44,39 @@ function contrastOn(hex: string): string {
   return luminance > 0.45 ? "#0b0b0b" : "#ffffff";
 }
 
+type Side = 0 | 1;
+
 /**
- * Three faces of the same file, transforming inside one fixed frame.
+ * The same design, split down the middle: the file on one side, the interface it
+ * builds on the other.
  *
- * The frame — border, radius, chrome bar — never moves. Only the *elements*
- * inside it change, each one staggering out and the next one staggering in.
- * That is deliberate: fading two whole panels over each other reads as page
- * navigation, like a slideshow, and the eye has to re-find the panel every
- * time. Keeping the shell still and animating its contents says "this is one
- * thing changing state", which is what is actually true — it is one file.
+ * Both halves are always visible — that is the whole point. A staggered
+ * single-panel slideshow asks the reader to hold one state in memory while the
+ * other animates in; two halves side by side let them compare without
+ * remembering anything.
  *
- *  1. **Source.** The raw markdown, monospace, straight from the generator.
- *  2. **Markdown.** The same bytes rendered — headings, a real table.
- *  3. **Applied.** A full-width surface built from the file's own values: the
- *     chosen family, the radius scale on its controls, the palette as swatches.
- *     The *chrome* stays in this site's theme, because it is the site talking;
- *     the values inside are the reader's, because that is the information.
+ * The switch between them does not *hide* either half. It moves emphasis: one
+ * side at full strength, the other stepped back. Dragging the knob moves the
+ * emphasis with your hand, which makes the relationship between the two halves
+ * feel like something you are holding rather than something you are being shown.
+ *
+ * Motion is small on purpose. The dim/undim is a 0.4s opacity and scale settle
+ * with GSAP; nothing slides across the page, nothing changes height. Frame
+ * height is fixed so the section never pushes the footer around.
  */
 export function OutputShowcase() {
   const { state } = useDesign();
   const { t, locale } = useI18n();
   const scope = useRef<HTMLDivElement>(null);
-  const [stage, setStage] = useState<Stage>(0);
-  const [paused, setPaused] = useState(false);
-  /*
-   * Once someone picks a stage they are reading it on purpose. The cycle must
-   * not pull it away three seconds later, so a manual choice latches and the
-   * automatic advance stops for the rest of the visit.
-   */
-  const [manual, setManual] = useState(false);
-  /*
-   * Mirrored into refs because a pending beat must consult the *live* value when
-   * it fires. React state can be one commit behind a scheduled callback, and
-   * relying on cleanup to kill an in-flight `delayedCall` proved unreliable —
-   * the cycle won and yanked the stage away.
-   */
-  const autoStop = useRef(false);
-  const pausedRef = useRef(false);
-  /* The stage currently painted, so the transition knows what it is leaving. */
-  const painted = useRef<Stage>(0);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const [side, setSide] = useState<Side>(0);
 
   const full = generateDesignMd(state);
 
   /*
-   * Cut at the last blank line before the limit, not at the limit itself. A
-   * character cut lands mid-table and leaves a row with no header above it or a
-   * half-written sentence; trimming to the previous paragraph break means each
-   * excerpt ends on a complete block.
+   * Cut at the last blank line before the limit. A character cut lands mid-table
+   * and leaves a row with no header above it; trimming to the paragraph break
+   * means the excerpt always ends on a complete block.
    */
   const excerpt = (limit: number): string => {
     const head = full.slice(0, limit);
@@ -102,507 +86,230 @@ export function OutputShowcase() {
       : head.replace(/\n[^\n]*$/, "");
   };
 
-  const source = excerpt(SOURCE_CHARS);
-  const formatted = excerpt(FORMATTED_CHARS);
+  const preview = excerpt(PREVIEW_CHARS);
   const total = full.split("\n").length;
 
   const typeface = FONT_BY_KEY[state.font];
   const radius = RADIUS_BY_KEY[state.radius];
-  /*
-   * The reader's actual palette, as literal values.
-   *
-   * `--color-*` and even the `--color-ds-*` aliases only resolve where
-   * `varsStyle` is spread (the live preview and the step samples). This panel
-   * deliberately does *not* spread it — the frame is site chrome — so the
-   * swatches read the stored values directly instead of inheriting a theme the
-   * surrounding page does not have.
-   */
   const palette = currentColors(state);
 
   /* ---------------------------------------------------------------------- */
-  /* Cycle                                                                   */
+  /* Emphasis                                                                */
   /* ---------------------------------------------------------------------- */
-  useGSAP(
-    () => {
-      if (!scope.current || prefersReducedMotion() || paused || manual) return;
-      const beat = gsap.delayedCall(4.6, () => {
-        if (autoStop.current || pausedRef.current) return;
-        setStage((current) => ((current + 1) % 3) as Stage);
-      });
-      return () => {
-        beat.kill();
-      };
-    },
-    { scope, dependencies: [paused, manual, stage] },
-  );
-
-  /* ---------------------------------------------------------------------- */
-  /* The transition                                                          */
-  /* ---------------------------------------------------------------------- */
+  /*
+   * `0.34` was the first value and it was a mistake: on a near-black surface it
+   * made the secondary half unreadable, which defeats the whole point — you
+   * cannot compare against something you cannot read. `0.55` still reads as
+   * stepped back while keeping the text legible.
+   */
   useGSAP(
     () => {
       if (!scope.current) return;
-      const layers = gsap.utils.toArray<HTMLElement>(
-        "[data-stage]",
-        scope.current,
-      );
-      const from = painted.current;
+      const markdown =
+        scope.current.querySelector<HTMLElement>("[data-half='0']");
+      const applied =
+        scope.current.querySelector<HTMLElement>("[data-half='1']");
+      if (!markdown || !applied) return;
 
       /*
-       * Park every layer first. `fromTo` on the incoming layer says nothing
-       * about the other two, so without this they keep the opacity they were
-       * born with — all three painted on top of each other, text over text.
+       * Only dim where both halves are actually on screen. Below `lg` the switch
+       * shows one half at a time, so there is nothing to step back from — and
+       * lowering the opacity of the visible half would just make it muddy.
        */
-      layers.forEach((layer, index) => {
-        if (index !== stage) gsap.set(layer, { autoAlpha: 0 });
-      });
-      gsap.set(layers[stage], { autoAlpha: 1 });
+      const stacked =
+        typeof window !== "undefined" &&
+        window.matchMedia("(max-width: 1023px)").matches;
 
-      /* Reduced motion: swap instantly, no stagger, no sweep. */
-      if (prefersReducedMotion()) {
-        layers.forEach((layer, index) => {
-          gsap.set(layer, {
-            autoAlpha: index === stage ? 1 : 0,
-            clearProps: "transform",
-          });
+      const dim = (el: HTMLElement, amount: number) => {
+        const emphasised = side === amount;
+        const opacity = stacked || emphasised ? 1 : 0.55;
+        if (prefersReducedMotion()) {
+          gsap.set(el, { opacity, scale: 1 });
+          return;
+        }
+        gsap.to(el, {
+          opacity,
+          scale: emphasised ? 1 : 0.994,
+          duration: 0.4,
+          ease: "power2.out",
         });
-        painted.current = stage;
-        return;
-      }
-
-      const outgoing = layers[from];
-      const incoming = layers[stage];
-      const outEls = outgoing?.querySelectorAll<HTMLElement>("[data-el]");
-      const inEls = incoming?.querySelectorAll<HTMLElement>("[data-el]");
-
-      const tl = gsap.timeline({
-        defaults: { ease: "power2.out" },
-        onComplete: () => {
-          painted.current = stage;
-        },
-      });
-
-      /*
-       * Elements leave one by one, top to bottom, then the incoming set arrives
-       * the same way. A half-beat of overlap keeps the frame from ever looking
-       * empty, which is the failure mode of a plain cross-fade: both sides sit
-       * at 50% at the same instant and read as a flash.
-       */
-      if (from !== stage && outEls?.length) {
-        tl.to(outEls, {
-          opacity: 0,
-          y: -8,
-          duration: 0.22,
-          stagger: 0.018,
-        });
-        tl.set(outgoing, { autoAlpha: 0 });
-      }
-
-      tl.set(incoming, { autoAlpha: 1 }, from !== stage ? ">-0.02" : 0);
-
-      if (inEls?.length) {
-        tl.fromTo(
-          inEls,
-          { opacity: 0, y: 12 },
-          {
-            opacity: 1,
-            y: 0,
-            duration: 0.42,
-            stagger: 0.045,
-            clearProps: "transform",
-          },
-          "<",
-        );
-      }
-
-      /*
-       * One sweep down the frame on every change: a thin accent line that
-       * crosses the panel. It reads as the file being processed rather than as
-       * a slide being replaced.
-       */
-      const sweep = scope.current.querySelector<HTMLElement>("[data-sweep]");
-      if (sweep) {
-        tl.fromTo(
-          sweep,
-          { yPercent: -100, opacity: 0 },
-          {
-            yPercent: 100,
-            opacity: 1,
-            duration: 0.55,
-            ease: "power1.inOut",
-            onComplete: () => gsap.set(sweep, { opacity: 0 }),
-          },
-          0,
-        );
-      }
-
-      return () => {
-        tl.kill();
       };
+
+      dim(markdown, 0);
+      dim(applied, 1);
     },
-    { scope, dependencies: [stage] },
+    { scope, dependencies: [side], revertOnUpdate: true },
   );
 
-  const stages = [
-    t.home.stageSource,
-    t.home.stageDocument,
-    t.home.stageApplied,
-  ];
-  const stageIndex = stage;
+  /* ---------------------------------------------------------------------- */
+  /* The switch                                                              */
+  /* ---------------------------------------------------------------------- */
+  const knobRef = useRef<HTMLSpanElement>(null);
+  const [dragging, setDragging] = useState(false);
+
+  const setFromRatio = useCallback((ratio: number) => {
+    const next: Side = ratio < 0.5 ? 0 : 1;
+    setSide((current) => (current === next ? current : next));
+  }, []);
+
+  /*
+   * Pointer drag. The knob follows the finger and the emphasis commits at the
+   * midpoint, so the switch feels continuous rather than binary — you feel the
+   * change happen under your hand instead of waiting for a tap to resolve.
+   */
+  useEffect(() => {
+    if (!dragging) return;
+    const track = trackRef.current;
+    const knob = knobRef.current;
+    if (!track || !knob) return;
+
+    const onMove = (event: PointerEvent) => {
+      const rect = track.getBoundingClientRect();
+      if (rect.width === 0) return;
+      const knobWidth = knob.getBoundingClientRect().width;
+      const pad = 4; /* matches the track's 0.25rem padding */
+      const span = Math.max(rect.width - knobWidth - pad * 2, 1);
+      /*
+       * Measure from the *inline start*, not from `rect.left`. The knob is
+       * positioned with `insetInlineStart`, which resolves to `right` in RTL;
+       * using the physical left there made the knob travel against the pointer.
+       */
+      const rtl = getComputedStyle(track).direction === "rtl";
+      const inlineStart = rtl
+        ? rect.left + rect.width - (event.clientX - rect.left)
+        : event.clientX - rect.left;
+      const ratio = Math.min(Math.max((inlineStart - pad) / span, 0), 1);
+      knob.style.insetInlineStart = `calc(0.25rem + ${ratio * span}px)`;
+      setFromRatio(ratio);
+    };
+    const onUp = () => {
+      setDragging(false);
+      /* Settle to the nearest end so the knob never rests half-way. */
+      const settled = side === 0 ? 0 : 1;
+      const percent = settled * 100;
+      const knobWidth = knob.getBoundingClientRect().width;
+      const travel =
+        track.clientWidth - knobWidth - 8; /* 0.25rem left + right */
+      const target = `calc(0.25rem + ${(percent / 100) * travel}px)`;
+      if (prefersReducedMotion()) {
+        knob.style.insetInlineStart = target;
+      } else {
+        gsap.to(knob, {
+          insetInlineStart: target,
+          duration: 0.28,
+          ease: "power3.out",
+        });
+      }
+    };
+
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+    return () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+    };
+  }, [dragging, side, setFromRatio]);
+
+  /*
+   * The resting position has to be set imperatively because it is a percentage
+   * of a track whose width is only known after layout — and because the drag
+   * writes to it directly. Kept in sync with `side` so keyboard and tap moves
+   * land in the same place as a drag would.
+   */
+  useEffect(() => {
+    if (dragging) return;
+    const track = trackRef.current;
+    const knob = knobRef.current;
+    if (!track || !knob) return;
+    /*
+     * `insetInlineStart` is logical: in LTR it resolves to `left`, in RTL to
+     * `right`. So the same start/travel values work in both directions and the
+     * side must NOT be mirrored here — doing that flipped it twice.
+     */
+    const knobWidth = knob.getBoundingClientRect().width;
+    const travel = track.clientWidth - knobWidth - 8; /* 0.25rem each side */
+    const percent = side * 100;
+    const target = `calc(0.25rem + ${(percent / 100) * travel}px)`;
+    if (prefersReducedMotion()) {
+      knob.style.insetInlineStart = target;
+      return;
+    }
+    gsap.to(knob, {
+      insetInlineStart: target,
+      duration: 0.34,
+      ease: "power3.out",
+    });
+  }, [side, dragging]);
+
+  const sides = [t.home.stageDocument, t.home.stageApplied];
 
   return (
-    <section
-      ref={scope}
-      aria-labelledby="showcase-heading"
-      onMouseEnter={() => {
-        pausedRef.current = true;
-        setPaused(true);
-      }}
-      onMouseLeave={() => {
-        pausedRef.current = false;
-        setPaused(false);
-      }}
-      onFocusCapture={() => {
-        pausedRef.current = true;
-        setPaused(true);
-      }}
-      onBlurCapture={() => {
-        pausedRef.current = false;
-        setPaused(false);
-      }}
-    >
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+    <section ref={scope} aria-labelledby="showcase-heading">
+      {/* ------------------------------------------------------------------ */}
+      {/* Header: what this is, and the switch that moves emphasis.           */}
+      {/* ------------------------------------------------------------------ */}
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
         <p
           id="showcase-heading"
           className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted"
         >
           {t.home.showcaseTitle}
         </p>
-        <div className="flex items-center gap-1.5" aria-hidden="true">
-          {stages.map((_, index) => (
-            <span
-              key={index}
-              className="h-1 rounded-full transition-all duration-300"
-              style={{
-                width: index === stageIndex ? 18 : 6,
-                background:
-                  index === stageIndex
-                    ? "var(--color-accent)"
-                    : "var(--color-border)",
-              }}
-            />
-          ))}
-        </div>
-      </div>
 
-      {/* ------------------------------------------------------------------ */}
-      {/* The frame. This element is the anchor: it never animates, so the    */}
-      {/* eye stays locked to one object while its contents change.           */}
-      {/* ------------------------------------------------------------------ */}
-      <div
-        className="relative mt-3 w-full overflow-hidden border border-border bg-surface"
-        style={{ borderRadius: "var(--app-radius-panel)" }}
-      >
-        {/* Progress hairline — the cycle's clock, and the only moving chrome. */}
-        <span
-          aria-hidden="true"
-          className="absolute inset-x-0 top-0 z-10 h-px bg-foreground/10"
-        >
-          <span
-            className="block h-px origin-left bg-accent/70"
-            style={{
-              width:
-                stageIndex === 0
-                  ? "33.3%"
-                  : stageIndex === 1
-                    ? "66.6%"
-                    : "100%",
-              transition: "width 700ms cubic-bezier(0.16, 1, 0.3, 1)",
-            }}
-          />
-        </span>
-
-        {/* The sweep line that crosses the frame on each change. */}
-        <span
-          data-sweep
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 z-20 h-full opacity-0"
-          style={{
-            background:
-              "linear-gradient(to bottom, transparent 0%, transparent 42%, var(--color-accent) 50%, transparent 58%, transparent 100%)",
-            mixBlendMode: "screen",
-            opacity: 0,
-            maskImage:
-              "linear-gradient(to bottom, transparent, black 20%, black 80%, transparent)",
-            WebkitMaskImage:
-              "linear-gradient(to bottom, transparent, black 20%, black 80%, transparent)",
+        <div
+          ref={trackRef}
+          role="radiogroup"
+          aria-label={t.home.showcaseTitle}
+          onKeyDown={(event) => {
+            /*
+             * The hint under the panel tells people they can use the arrow keys,
+             * so the arrows have to work. RTL matters: in a right-to-left layout
+             * the *next* option is to the left, so ArrowLeft must advance and
+             * ArrowRight must go back, or the control fights the reader's eye.
+             */
+            const rtl =
+              getComputedStyle(event.currentTarget).direction === "rtl";
+            const forward = rtl ? "ArrowLeft" : "ArrowRight";
+            const back = rtl ? "ArrowRight" : "ArrowLeft";
+            if (event.key === forward) {
+              event.preventDefault();
+              setSide(1);
+            } else if (event.key === back) {
+              event.preventDefault();
+              setSide(0);
+            } else if (event.key === "Home") {
+              event.preventDefault();
+              setSide(0);
+            } else if (event.key === "End") {
+              event.preventDefault();
+              setSide(1);
+            }
           }}
-        />
-
-        {/* Chrome bar — belongs to the frame, not to any stage. */}
-        <div className="flex items-center gap-2 border-b border-border px-4 py-2.5">
-          <span className="flex items-center gap-1" aria-hidden="true">
-            <span className="h-2 w-2 rounded-full bg-foreground/25" />
-            <span className="h-2 w-2 rounded-full bg-foreground/25" />
-            <span className="h-2 w-2 rounded-full bg-foreground/25" />
-          </span>
-          <FileCode2
-            size={13}
-            strokeWidth={1.75}
-            aria-hidden="true"
-            className="ms-1 shrink-0 text-muted"
-          />
-          <span className="truncate font-mono text-[10px] text-muted" dir="ltr">
-            {designFileName(state.projectName, "md")}
-          </span>
+          onPointerDown={() => setDragging(true)}
+          className="relative flex w-[13.5rem] shrink-0 cursor-grab touch-none items-center rounded-full border border-border bg-surface p-1 active:cursor-grabbing"
+        >
+          {/* The travelling knob. Decorative to assistive tech — the two radio
+              options below carry the semantics and the keyboard path. */}
           <span
-            className="ms-auto shrink-0 font-mono text-[10px] text-muted"
-            dir="ltr"
-          >
-            {interpolate(t.md.linesCount, { count: total })}
-          </span>
-        </div>
+            ref={knobRef}
+            aria-hidden="true"
+            className="absolute top-1 bottom-1 z-10 w-[calc(50%-0.375rem)] rounded-full bg-foreground shadow-sm"
+            style={{ insetInlineStart: "0.25rem" }}
+          />
 
-        {/* The stack. All three are mounted in one cell so the frame's height
-            is the tallest of them and nothing jumps between stages. */}
-        <div className="relative grid w-full">
-          {/* ----------------------------------------------------------- */}
-          {/* 1. Source                                                    */}
-          {/* ----------------------------------------------------------- */}
-          <div
-            data-stage
-            aria-hidden={stage !== 0}
-            className="col-start-1 row-start-1 w-full"
-          >
-            <pre
-              dir="ltr"
-              aria-label={t.home.previewLabel}
-              className="max-h-[19rem] overflow-y-auto px-4 py-3.5 font-mono text-[11.5px] leading-[1.85] scrollbar-slim"
-            >
-              <code>
-                {source.split("\n").map((line, index) => (
-                  <span
-                    key={index}
-                    data-el
-                    className={
-                      line.startsWith("#")
-                        ? "block break-words font-semibold text-accent"
-                        : "block whitespace-pre-wrap break-words text-foreground/90"
-                    }
-                  >
-                    {line || "\u00A0"}
-                  </span>
-                ))}
-              </code>
-            </pre>
-          </div>
-
-          {/* ----------------------------------------------------------- */}
-          {/* 2. Markdown                                                  */}
-          {/* ----------------------------------------------------------- */}
-          <div
-            data-stage
-            aria-hidden={stage !== 1}
-            className="col-start-1 row-start-1 w-full"
-          >
-            <div
-              data-el
-              className="max-h-[19rem] overflow-y-auto px-5 py-4 scrollbar-slim"
-            >
-              <MarkdownDocument source={formatted} />
-            </div>
-          </div>
-
-          {/* ----------------------------------------------------------- */}
-          {/* 3. Applied                                                   */}
-          {/* ----------------------------------------------------------- */}
-          <div
-            data-stage
-            aria-hidden={stage !== 2}
-            className="col-start-1 row-start-1 flex w-full items-stretch"
-          >
-            <div className="grid w-full items-center gap-8 px-6 py-6 sm:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] sm:gap-10 sm:px-8">
-              {/* Left: the specimen, built from the reader's own values. */}
-              <div data-el className="flex flex-col gap-4">
-                <div>
-                  <p
-                    className="text-[24px] font-semibold leading-[1.1] tracking-[-0.025em]"
-                    style={{ fontFamily: typeface.family }}
-                  >
-                    {t.home.appliedHeading}
-                  </p>
-                  <p className="mt-1.5 max-w-[32rem] text-[12px] leading-relaxed text-muted">
-                    {t.home.appliedBody}
-                  </p>
-                </div>
-
-                {/* Field + controls: the two places a radius actually shows. */}
-                <div className="flex flex-wrap items-center gap-2">
-                  <span
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 text-[11.5px] font-semibold"
-                    style={{
-                      borderRadius:
-                        radius.px === 9999 ? "9999px" : radius.value,
-                      background: "var(--color-foreground)",
-                      color: "var(--color-background)",
-                    }}
-                  >
-                    {t.home.start}
-                    <ArrowRight
-                      size={11}
-                      strokeWidth={2.5}
-                      aria-hidden="true"
-                    />
-                  </span>
-                  <span
-                    className="inline-flex items-center px-3.5 py-2 text-[11.5px] font-medium"
-                    style={{
-                      borderRadius:
-                        radius.px === 9999 ? "9999px" : radius.value,
-                      border: "1px solid var(--color-border)",
-                      background: "var(--color-surface-secondary)",
-                      color: "var(--color-surface-secondary-foreground)",
-                    }}
-                  >
-                    {t.home.appliedSecondary}
-                  </span>
-                  <span
-                    className="inline-flex h-8 items-center px-3 text-[11px] text-muted"
-                    style={{
-                      borderRadius:
-                        radius.px === 9999 ? "9999px" : radius.value,
-                      border: "1px dashed var(--color-border)",
-                      background: "var(--color-background)",
-                    }}
-                    dir="ltr"
-                  >
-                    {designFileName(state.projectName, "md")}
-                  </span>
-                </div>
-
-                {/* A row of the components the file specifies, side by side. */}
-                <div className="flex flex-wrap items-center gap-2">
-                  <span
-                    className="inline-flex items-center gap-1 px-2 py-1 text-[10px] font-semibold"
-                    style={{
-                      borderRadius:
-                        radius.px === 9999 ? "9999px" : radius.value,
-                      background: palette.primary,
-                      color: contrastOn(palette.primary),
-                    }}
-                  >
-                    {t.home.appliedChip}
-                  </span>
-                  <span
-                    className="inline-flex items-center gap-1 px-2 py-1 text-[10px] font-semibold"
-                    style={{
-                      borderRadius:
-                        radius.px === 9999 ? "9999px" : radius.value,
-                      background: palette.accent,
-                      color: contrastOn(palette.accent),
-                    }}
-                  >
-                    {t.home.appliedChip}
-                  </span>
-                  <span
-                    className="inline-flex items-center gap-1 px-2 py-1 text-[10px] font-semibold"
-                    style={{
-                      borderRadius:
-                        radius.px === 9999 ? "9999px" : radius.value,
-                      background: palette.success,
-                      color: contrastOn(palette.success),
-                    }}
-                  >
-                    {t.home.appliedChip}
-                  </span>
-                  <span
-                    className="text-[10px] text-muted"
-                    style={{ fontFamily: typeface.family }}
-                  >
-                    {t.home.appliedSample}
-                  </span>
-                </div>
-              </div>
-
-              {/* Right: the table of values that produced all of it. */}
-              <div
-                data-el
-                className="flex flex-col gap-3 border-t border-border pt-4 sm:border-s sm:border-t-0 sm:ps-8 sm:pt-0"
-              >
-                <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
-                  {t.home.appliedTokens}
-                </span>
-
-                <div className="grid grid-cols-6 gap-1.5">
-                  {(
-                    [
-                      "primary",
-                      "secondary",
-                      "accent",
-                      "success",
-                      "warning",
-                      "error",
-                    ] as const
-                  ).map((role) => (
-                    <span
-                      key={role}
-                      title={role}
-                      className="h-7 w-full"
-                      style={{
-                        borderRadius:
-                          radius.px === 9999
-                            ? "9999px"
-                            : `calc(${radius.value} * 0.6)`,
-                        background: palette[role],
-                      }}
-                    />
-                  ))}
-                </div>
-
-                <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 font-mono text-[10.5px]">
-                  <dt className="text-muted/70">font</dt>
-                  <dd className="truncate text-foreground/85" dir="ltr">
-                    {typeface.label}
-                  </dd>
-                  <dt className="text-muted/70">radius</dt>
-                  <dd className="text-foreground/85" dir="ltr">
-                    {radius.value}
-                  </dd>
-                  <dt className="text-muted/70">scale</dt>
-                  <dd className="truncate text-foreground/85" dir="ltr">
-                    {state.typeScale}
-                  </dd>
-                  <dt className="text-muted/70">mode</dt>
-                  <dd className="truncate text-foreground/85" dir="ltr">
-                    {state.colorMode}
-                  </dd>
-                </dl>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* ------------------------------------------------------------------ */}
-      {/* Stage switcher + the way out.                                       */}
-      {/* ------------------------------------------------------------------ */}
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-          {stages.map((label, index) => (
+          {sides.map((label, index) => (
             <button
               key={label}
               type="button"
-              onClick={() => {
-                autoStop.current = true;
-                setManual(true);
-                setStage(index as Stage);
-              }}
-              aria-pressed={stage === index}
-              className="text-[11px] transition-colors"
+              role="radio"
+              aria-checked={side === index}
+              tabIndex={side === index ? 0 : -1}
+              onClick={() => setSide(index as Side)}
+              className="relative z-20 flex-1 rounded-full py-1.5 text-center text-[11px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               style={{
                 color:
-                  stage === index
-                    ? "var(--color-foreground)"
+                  side === index
+                    ? "var(--color-background)"
                     : "var(--color-muted)",
               }}
             >
@@ -610,6 +317,156 @@ export function OutputShowcase() {
             </button>
           ))}
         </div>
+      </div>
+
+      {/* ------------------------------------------------------------------ */}
+      {/* The panel. Fixed height, two halves, one seam.                      */}
+      {/* ------------------------------------------------------------------ */}
+      <div
+        className="relative mt-3 w-full overflow-hidden border border-border bg-surface"
+        style={{ borderRadius: "var(--app-radius-panel)" }}
+      >
+        <div className="grid h-[22rem] sm:h-[24rem] lg:h-[26rem] lg:grid-cols-2">
+          {/* --------------------------------------------------------- */}
+          {/* Half one: the file                                        */}
+          {/* --------------------------------------------------------- */}
+          <div
+            data-half="0"
+            className="hidden min-h-0 flex-col overflow-hidden border-b border-border data-[on=true]:flex lg:flex lg:border-b-0 lg:border-e"
+            data-on={side === 0}
+          >
+            <div className="flex shrink-0 items-center gap-2 border-b border-border px-4 py-2.5">
+              <FileCode2
+                size={13}
+                strokeWidth={1.75}
+                aria-hidden="true"
+                className="shrink-0 text-muted"
+              />
+              <span
+                className="truncate font-mono text-[10px] text-muted"
+                dir="ltr"
+              >
+                {designFileName(state.projectName, "md")}
+              </span>
+              <span className="ms-auto shrink-0 font-mono text-[10px] text-muted">
+                {interpolate(t.md.linesCount, { count: total })}
+              </span>
+            </div>
+            <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3 scrollbar-slim">
+              <MarkdownDocument source={preview} />
+            </div>
+          </div>
+
+          {/* --------------------------------------------------------- */}
+          {/* Half two: the interface it builds                          */}
+          {/* --------------------------------------------------------- */}
+          <div
+            data-half="1"
+            className="hidden min-h-0 flex-col overflow-hidden data-[on=true]:flex lg:flex"
+            data-on={side === 1}
+          >
+            <div className="flex shrink-0 items-center gap-2 border-b border-border px-4 py-2.5">
+              <span
+                className="h-2 w-2 shrink-0 rounded-full"
+                style={{ background: palette.primary }}
+                aria-hidden="true"
+              />
+              <span className="truncate text-[10px] font-medium text-muted">
+                {t.home.appliedBadge}
+              </span>
+              <span
+                className="ms-auto shrink-0 font-mono text-[10px] text-muted"
+                dir="ltr"
+              >
+                {state.colorMode}
+              </span>
+            </div>
+
+            <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4 scrollbar-slim">
+              <p
+                className="text-[19px] font-semibold leading-tight tracking-[-0.02em]"
+                style={{ fontFamily: typeface.family }}
+              >
+                {t.home.appliedHeading}
+              </p>
+              <p className="mt-1.5 text-[11.5px] leading-relaxed text-muted">
+                {t.home.appliedBody}
+              </p>
+
+              <div className="mt-3.5 flex flex-wrap items-center gap-2">
+                <span
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-semibold"
+                  style={{
+                    borderRadius: radius.px === 9999 ? "9999px" : radius.value,
+                    background: "var(--color-foreground)",
+                    color: "var(--color-background)",
+                  }}
+                >
+                  {t.home.start}
+                  <ArrowRight size={10} strokeWidth={2.5} aria-hidden="true" />
+                </span>
+                <span
+                  className="inline-flex items-center px-3 py-1.5 text-[11px] font-medium"
+                  style={{
+                    borderRadius: radius.px === 9999 ? "9999px" : radius.value,
+                    border: "1px solid var(--color-border)",
+                    background: "var(--color-surface-secondary)",
+                    color: "var(--color-surface-secondary-foreground)",
+                  }}
+                >
+                  {t.home.appliedSecondary}
+                </span>
+              </div>
+
+              <div className="mt-3.5 flex flex-wrap items-center gap-1.5">
+                {(
+                  ["primary", "accent", "success", "warning", "error"] as const
+                ).map((role) => (
+                  <span
+                    key={role}
+                    title={role}
+                    className="grid h-6 w-6 place-items-center font-mono text-[9px] font-semibold uppercase"
+                    style={{
+                      borderRadius:
+                        radius.px === 9999
+                          ? "9999px"
+                          : `calc(${radius.value} * 0.6)`,
+                      background: palette[role],
+                      color: contrastOn(palette[role]),
+                    }}
+                  >
+                    {role[0]}
+                  </span>
+                ))}
+              </div>
+
+              <dl className="mt-3.5 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 border-t border-border pt-3 font-mono text-[10px]">
+                <dt className="text-muted">font</dt>
+                <dd className="truncate text-foreground/80" dir="ltr">
+                  {typeface.label}
+                </dd>
+                <dt className="text-muted">radius</dt>
+                <dd className="text-foreground/80" dir="ltr">
+                  {radius.value}
+                </dd>
+                <dt className="text-muted">scale</dt>
+                <dd className="truncate text-foreground/80" dir="ltr">
+                  {state.typeScale}
+                </dd>
+                <dt className="text-muted">mode</dt>
+                <dd className="truncate text-foreground/80" dir="ltr">
+                  {state.colorMode}
+                </dd>
+              </dl>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+        <p className="text-[11px] leading-relaxed text-muted">
+          {t.home.showcaseHint}
+        </p>
         <AppLinkButton
           href={href(locale, RESULTS_PATH)}
           variant="secondary"

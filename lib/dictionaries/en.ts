@@ -25,17 +25,15 @@ export const en: UiStrings = {
     previewLabel: "File preview",
     openResult: "Open the design.md result",
     showcaseTitle: "Source, file, interface",
-    stageSource: "Source",
     stageDocument: "Markdown",
     stageApplied: "Applied",
+    showcaseHint:
+      "Drag the switch, or press an arrow key, to shift the emphasis.",
     appliedBadge: "Ocean",
     appliedHeading: "Build the system",
     appliedBody:
       "Every choice lands in one file that a coding agent follows literally.",
     appliedSecondary: "Preview",
-    appliedTokens: "Tokens",
-    appliedChip: "Chip",
-    appliedSample: "The quick brown fox",
     resultHeading: "One clear file",
     resultBody:
       "Every decision you make lands in design.md as a table, a code block or a rule. No vague advice, no open options.",
