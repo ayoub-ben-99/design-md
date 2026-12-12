@@ -73,7 +73,24 @@ export function generateDesignMd(state: DesignState): string {
     state.paletteId === "custom"
       ? "Custom"
       : (PALETTES.find((palette) => palette.id === state.paletteId)?.name ?? "Custom");
-  const directionLabel = DIRECTIONS.find((item) => item.key === state.direction)?.label ?? "RTL";
+  const directionLabel =
+    DIRECTIONS.find((item) => item.key === state.direction)?.label ?? "RTL";
+  /*
+   * The site default is resolved per language, so the file describes it as a
+   * rule rather than pretending it is one fixed direction.
+   */
+  const directionRule =
+    state.direction === "auto"
+      ? 'Follow the reader: `dir="rtl"` for Arabic, `dir="ltr"` for every other language.'
+      : `Set \`dir="${state.direction}"\` on \`<html>\` for every page.`;
+  const directionValue =
+    state.direction === "auto" ? "`auto` — mirrors per language" : `\`${state.direction}\``;
+  const tintLabel =
+    state.surfaceTint === "neutral"
+      ? "Neutral — canvas and surfaces are pure"
+      : state.surfaceTint === "tinted"
+        ? `Tinted — canvas and surfaces carry a visible ${colors.primary.toUpperCase()} cast`
+        : `Subtle — canvas and surfaces carry a light ${colors.primary.toUpperCase()} cast`;
   const modeLabel = COLOR_MODES.find((item) => item.key === state.colorMode)?.label ?? "Light";
   const projectName = state.projectName.trim() || "Untitled project";
   const contrastPairs = buildContrastPairs(colors);
@@ -96,7 +113,8 @@ export function generateDesignMd(state: DesignState): string {
   push("| --- | --- |");
   push(`| Color mode | ${modeLabel} (\`${state.colorMode}\`) |`);
   push(`| Palette | ${paletteLabel} |`);
-  push(`| Direction | ${directionLabel} (\`${state.direction}\`) |`);
+  push(`| Direction | ${directionLabel} — ${directionValue} |`);
+  push(`| Surface tint | ${tintLabel} |`);
   push(`| Heading font | ${headingFont.nameEn} |`);
   push(`| Body font | ${bodyFont.nameEn} |`);
   push(`| Type scale | ${scale.label} (${scale.ratio}) |`);
@@ -424,7 +442,8 @@ export function generateDesignMd(state: DesignState): string {
   push();
   push("| Item | Value |");
   push("| --- | --- |");
-  push(`| Page direction | ${directionLabel} (\`dir="${state.direction}"\`) |`);
+  push(`| Page direction | ${directionLabel} — ${directionValue} |`);
+  push(`| Direction rule | ${directionRule} |`);
   push(`| Container width | \`${state.container}px\` |`);
   push(`| Grid columns | ${state.columns} |`);
   push(`| Grid gutter | ${GUTTER_PX}px |`);
@@ -450,9 +469,9 @@ export function generateDesignMd(state: DesignState): string {
   push("```");
   push();
   push(
-    state.direction === "rtl"
-      ? "> Use the logical properties `margin-inline`, `padding-inline`, `inset-inline` and `text-align: start` instead of `left`/`right`."
-      : "> Direction is LTR; still prefer logical properties so a future translation stays safe.",
+    state.direction === "ltr"
+      ? "> Direction is LTR; still prefer logical properties so a future translation stays safe."
+      : "> Use the logical properties `margin-inline`, `padding-inline`, `inset-inline` and `text-align: start` instead of `left`/`right`.",
   );
   push();
 
@@ -494,7 +513,11 @@ export function generateDesignMd(state: DesignState): string {
   push("3. Do not use any font that is not listed in the typography section.");
   push("4. Take spacing from the spacing scale and radii from the radius scale.");
   push("5. There is exactly one shadow: the value in the shadows section.");
-  push("6. Build the UI in English by default and set the page direction to the layout value above.");
+  push(
+    state.direction === "auto"
+      ? "6. Build the UI in English by default, then mirror the whole layout when the page language is Arabic."
+      : "6. Build the UI in English by default and set the page direction to the layout value above.",
+  );
   push("7. Use logical properties (`ms`, `me`, `ps`, `pe`, `start`, `end`), never `left`/`right`.");
   push('8. Every icon-only button needs an `aria-label`, and every image needs `alt`.');
   push("9. Keep a 4.5:1 contrast for body text and 3:1 for large text.");

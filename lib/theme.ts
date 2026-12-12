@@ -8,6 +8,7 @@ import {
   MUTED_MIX_WEIGHT,
   STATE_STYLES,
   SURFACE_LEVELS,
+  SURFACE_TINT_MIX,
   buildTypeSystem,
   fontStack,
   formatPx,
@@ -62,6 +63,53 @@ export function currentColors(state: DesignState): ColorValues {
   return state.colors[state.colorMode];
 }
 
+/**
+ * A tinted level *between* the surface and the canvas — chips, nested panels
+ * and the active segment all need a step that is neither. Exported so the
+ * theme can use one consistent value.
+ */
+export function surfaceSecondaryColor(colors: ColorValues): string {
+  return mixHex(colors.surface, colors.background, 0.55);
+}
+
+/**
+ * The colors the preview should actually paint. Background and surface are
+ * pulled a few percent toward the primary so the canvas carries a hint of the
+ * brand color — "if the primary is red, the page is a little red" — while the
+ * text stays untouched. `neutral` means the stored values are used verbatim.
+ *
+ * The tint is deliberately small: the neutral roles (text, muted, borders)
+ * are still derived from the *stored* background, so contrast math and the
+ * exported design.md agree with what is on screen within a few points.
+ */
+export function tintedColors(state: DesignState): ColorValues {
+  const colors = currentColors(state);
+  const mix = SURFACE_TINT_MIX[state.colorMode][state.surfaceTint];
+  if (mix.background === 0 && mix.surface === 0) return colors;
+
+  const background = mixHex(colors.background, colors.primary, mix.background);
+  const surface = mixHex(colors.surface, colors.primary, mix.surface);
+
+  return {
+    ...colors,
+    background,
+    surface,
+  };
+}
+
+/**
+ * Resolves the "site default" direction into a concrete one. A site default
+ * mirrors whatever language the reader is in; every other choice is explicit
+ * and identical for everyone.
+ */
+export function resolveDirection(
+  direction: DesignState["direction"],
+  locale: "ar" | "en",
+): "rtl" | "ltr" {
+  if (direction === "auto") return locale === "ar" ? "rtl" : "ltr";
+  return direction;
+}
+
 export function buildRoleTokens(
   color: string,
   colors: ColorValues,
@@ -113,7 +161,8 @@ export function buildContrastPairs(colors: ColorValues): ContrastPair[] {
 }
 
 export function buildThemeVars(state: DesignState): CssVars {
-  const colors = currentColors(state);
+  const colors = tintedColors(state);
+  const stored = currentColors(state);
   const primary = buildRoleTokens(colors.primary, colors);
   const secondary = buildRoleTokens(colors.secondary, colors);
   const accent = buildRoleTokens(colors.accent, colors);
@@ -154,8 +203,9 @@ export function buildThemeVars(state: DesignState): CssVars {
     "--color-surface-overlay": surfaces.overlay,
     "--color-surface-elevated": surfaces.elevated,
     "--color-surface-sunken": surfaces.sunken,
-    "--color-text": colors.text,
-    "--color-muted": mutedTextColor(colors),
+    "--color-text": stored.text,
+    /* Muted is derived from the stored background so it keeps its AA ratio. */
+    "--color-muted": mutedTextColor(stored),
     "--color-success": success.base,
     "--color-success-soft": success.soft,
     "--color-on-success": success.foreground,
@@ -165,8 +215,8 @@ export function buildThemeVars(state: DesignState): CssVars {
     "--color-error": error.base,
     "--color-error-soft": error.soft,
     "--color-on-error": error.foreground,
-    "--color-border": mixHex(colors.background, colors.text, 0.16),
-    "--color-border-strong": mixHex(colors.background, colors.text, 0.32),
+    "--color-border": mixHex(colors.background, stored.text, 0.16),
+    "--color-border-strong": mixHex(colors.background, stored.text, 0.32),
     "--color-focus-ring": mixHex(accent.base, colors.background, 0.2),
     "--color-scrim": hexToRgba("#000000", state.colorMode === "dark" ? 0.6 : 0.5),
 

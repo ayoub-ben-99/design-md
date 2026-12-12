@@ -2,6 +2,7 @@
 
 import { useDesign } from "@/context/DesignContext";
 import { useI18n } from "@/context/I18nContext";
+import { resolveDirection } from "@/lib/theme";
 import { SampleCanvas } from "@/components/steps/samples/SampleFrame";
 
 /**
@@ -10,7 +11,8 @@ import { SampleCanvas } from "@/components/steps/samples/SampleFrame";
  */
 export function LayoutSample() {
   const { state } = useDesign();
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
+  const direction = resolveDirection(state.direction, locale);
 
   return (
     <SampleCanvas>
@@ -20,7 +22,7 @@ export function LayoutSample() {
             className="shrink-0 text-[10px] font-semibold"
             style={{ color: "var(--color-muted)" }}
           >
-            {state.direction.toUpperCase()}
+            {direction.toUpperCase()}
           </span>
           <div
             className="relative h-3 flex-1 overflow-hidden"

@@ -3,12 +3,14 @@
 import { Type } from "lucide-react";
 import { useDesign } from "@/context/DesignContext";
 import { useI18n } from "@/context/I18nContext";
-import { FONTS, TYPE_SCALES, buildTypeSystem, formatPx } from "@/lib/presets";
+import { FONTS_ARABIC, FONTS_LATIN_ONLY, TYPE_SCALES, buildTypeSystem, formatPx } from "@/lib/presets";
 import { SectionShell } from "@/components/ui/SectionShell";
 import { ControlRow } from "@/components/ui/ControlRow";
 import { OptionList } from "@/components/ui/OptionList";
 import { RadioCardGroup } from "@/components/ui/RadioCardGroup";
+import { ArabicSupportAlert } from "@/components/ui/ArabicSupportAlert";
 import type { FontKey } from "@/types/design";
+import type { FontOption } from "@/lib/presets";
 
 const scaleOptions = TYPE_SCALES.map((scale) => ({
   value: scale.key,
@@ -18,9 +20,10 @@ const scaleOptions = TYPE_SCALES.map((scale) => ({
 }));
 
 /**
- * Font step. The families are listed as compact rows: each row shows the real
- * specimen in that face, so the sample itself explains the choice and no
- * decorative card is needed.
+ * Font step. Families are split into the two groups that actually matter when
+ * a product may ship in Arabic: the ones with Arabic glyphs, and the ones
+ * without. Choosing from the second group in the Arabic interface raises a
+ * HeroUI alert, because the fallback is silent otherwise.
  */
 export function FontsSection({
   iconSize,
@@ -30,28 +33,34 @@ export function FontsSection({
   stroke: number;
 }) {
   const { state, dispatch } = useDesign();
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const copy = t.sections.fonts;
   const type = buildTypeSystem(state.typeScale);
 
-  const fontRows = () =>
-    FONTS.map((font) => ({
-      value: font.key,
-      label: font.label,
-      meta: font.supportsArabic ? copy.supportsArabic : copy.latinOnly,
-      leading: (
-        <span
-          className="flex h-8 w-11 items-center justify-center rounded-[5px] border border-border bg-surface-secondary text-foreground"
-          style={{
-            fontFamily: `var(${font.cssVar}), ${font.webFallbacks.join(", ")}`,
-            fontSize: 17,
-            lineHeight: 1,
-          }}
-        >
-          أبجد
-        </span>
-      ),
-    }));
+  const row = (font: FontOption) => ({
+    value: font.key,
+    label: font.label,
+    meta: font.supportsArabic ? copy.supportsArabic : copy.latinOnly,
+    leading: (
+      <span
+        className="flex h-8 w-11 items-center justify-center rounded-[5px] border border-border bg-surface-secondary text-foreground"
+        style={{
+          fontFamily: `var(${font.cssVar}), ${font.webFallbacks.join(", ")}`,
+          fontSize: 17,
+          lineHeight: 1,
+        }}
+      >
+        {font.supportsArabic ? "أبجد" : "Aa"}
+      </span>
+    ),
+  });
+
+  const headline = [...FONTS_ARABIC, ...FONTS_LATIN_ONLY].find(
+    (font) => font.key === state.headlineFont,
+  );
+  const body = [...FONTS_ARABIC, ...FONTS_LATIN_ONLY].find(
+    (font) => font.key === state.bodyFont,
+  );
 
   return (
     <SectionShell
@@ -61,25 +70,65 @@ export function FontsSection({
       icon={<Type size={iconSize} strokeWidth={stroke} aria-hidden="true" />}
     >
       <ControlRow label={copy.headlineLabel} hint={copy.headlineHint}>
-        <OptionList<FontKey>
-          legend={copy.headlineLegend}
-          name="headlineFont"
-          options={fontRows()}
-          value={state.headlineFont}
-          onChange={(value) => dispatch({ type: "setHeadlineFont", value })}
-          columns={2}
+        <ArabicSupportAlert
+          supportsArabic={headline?.supportsArabic ?? true}
+          locale={locale}
         />
+        <div className="space-y-2">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-muted">
+            {copy.arabicGroup}
+          </p>
+          <OptionList<FontKey>
+            legend={copy.headlineLegend}
+            name="headlineFont"
+            options={FONTS_ARABIC.map(row)}
+            value={state.headlineFont}
+            onChange={(value) => dispatch({ type: "setHeadlineFont", value })}
+            columns={2}
+          />
+          <p className="pt-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-muted">
+            {copy.latinGroup}
+          </p>
+          <OptionList<FontKey>
+            legend={copy.headlineLegend}
+            name="headlineFont"
+            options={FONTS_LATIN_ONLY.map(row)}
+            value={state.headlineFont}
+            onChange={(value) => dispatch({ type: "setHeadlineFont", value })}
+            columns={2}
+          />
+        </div>
       </ControlRow>
 
       <ControlRow label={copy.bodyLabel} hint={copy.bodyHint}>
-        <OptionList<FontKey>
-          legend={copy.bodyLegend}
-          name="bodyFont"
-          options={fontRows()}
-          value={state.bodyFont}
-          onChange={(value) => dispatch({ type: "setBodyFont", value })}
-          columns={2}
+        <ArabicSupportAlert
+          supportsArabic={body?.supportsArabic ?? true}
+          locale={locale}
         />
+        <div className="space-y-2">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-muted">
+            {copy.arabicGroup}
+          </p>
+          <OptionList<FontKey>
+            legend={copy.bodyLegend}
+            name="bodyFont"
+            options={FONTS_ARABIC.map(row)}
+            value={state.bodyFont}
+            onChange={(value) => dispatch({ type: "setBodyFont", value })}
+            columns={2}
+          />
+          <p className="pt-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-muted">
+            {copy.latinGroup}
+          </p>
+          <OptionList<FontKey>
+            legend={copy.bodyLegend}
+            name="bodyFont"
+            options={FONTS_LATIN_ONLY.map(row)}
+            value={state.bodyFont}
+            onChange={(value) => dispatch({ type: "setBodyFont", value })}
+            columns={2}
+          />
+        </div>
       </ControlRow>
 
       <ControlRow

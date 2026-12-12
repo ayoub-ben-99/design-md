@@ -17,7 +17,7 @@ import {
   sanitizeFileBase,
 } from "@/lib/presets";
 import { hexToOklch, contrastRatio } from "@/lib/contrast";
-import { currentColors } from "@/lib/theme";
+import { tintedColors } from "@/lib/theme";
 import type { DesignState } from "@/types/design";
 
 const camel = (value: string) =>
@@ -25,7 +25,7 @@ const camel = (value: string) =>
 
 /** Ready-to-paste CSS variables block for the app's global stylesheet. */
 export function buildCssVariablesBlock(state: DesignState): string {
-  const colors = currentColors(state);
+  const colors = tintedColors(state);
   const type = buildTypeSystem(state.typeScale);
   const spacing = SPACING_BY_KEY[state.spacing];
   const shadow = SHADOW_BY_KEY[state.shadow];
@@ -114,7 +114,7 @@ function scaledRadius(state: DesignState, factor: number): string {
 
 /** Ready-to-paste Tailwind config (v3-compatible while the site runs Tailwind v4). */
 export function buildTailwindConfigBlock(state: DesignState): string {
-  const colors = currentColors(state);
+  const colors = tintedColors(state);
   const type = buildTypeSystem(state.typeScale);
   const spacing = SPACING_BY_KEY[state.spacing];
   const shadow = SHADOW_BY_KEY[state.shadow];
@@ -204,7 +204,7 @@ export function buildTailwindConfigBlock(state: DesignState): string {
 
 /** oklch palette block, handy when the target project uses a Tailwind v4 @theme. */
 export function buildOklchTokens(state: DesignState): string {
-  const colors = currentColors(state);
+  const colors = tintedColors(state);
   const lines = COLOR_ROLES.map(
     (role) => `  --color-${camel(role)}: ${hexToOklch(colors[role])}; /* ${colors[role]} */`,
   );
