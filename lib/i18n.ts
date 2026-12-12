@@ -62,12 +62,10 @@ export interface UiStrings {
   sectionMeta: Record<SectionId, SectionMeta>;
   sections: {
     fonts: {
-      headlineLabel: string;
-      headlineHint: string;
-      headlineLegend: string;
-      bodyLabel: string;
-      bodyHint: string;
-      bodyLegend: string;
+      familyLabel: string;
+      familyHint: string;
+      familyLegend: string;
+      familyNote: string;
       scaleLabel: string;
       scaleHint: string;
       scaleLegend: string;
@@ -75,7 +73,11 @@ export interface UiStrings {
       supportsArabic: string;
       latinOnly: string;
       arabicGroup: string;
+      chineseGroup: string;
       latinGroup: string;
+      arabicNote: string;
+      chineseNote: string;
+      latinNote: string;
       arabicWarningTitle: string;
       arabicWarning: string;
       warningBadge: string;
@@ -115,12 +117,10 @@ export interface UiStrings {
       tintLabel: string;
       tintHint: string;
       tintLegend: string;
-      tintNeutral: string;
-      tintSubtle: string;
-      tintTinted: string;
-      tintNeutralHint: string;
-      tintSubtleHint: string;
-      tintTintedHint: string;
+      tintBlend: string;
+      tintSolid: string;
+      tintBlendHint: string;
+      tintSolidHint: string;
       primaryColor: string;
       backgroundTintPreview: string;
       roleTab: string;
@@ -182,7 +182,15 @@ export interface UiStrings {
       siteDefault: string;
       siteDefaultHint: string;
       directionRule: string;
+      directionSample: string;
+      directionSampleHint: string;
     };
+  };
+  markdown: {
+    formatted: string;
+    source: string;
+    showFormatted: string;
+    showSource: string;
   };
   steps: {
     progressLabel: string;
@@ -206,13 +214,14 @@ export interface UiStrings {
     replay: string;
     examplesTitle: string;
     examplesHint: string;
+    /** Hides the source list so the preview can use the full width. */
+    hideList: string;
+    showList: string;
   };
   preview: {
     ariaLabel: string;
     title: string;
     subtitle: string;
-    viewDesktop: string;
-    viewMobile: string;
     collapse: string;
     expand: string;
     buttonsAria: string;
@@ -240,6 +249,7 @@ export interface UiStrings {
     dialogClose: string;
     cancel: string;
     confirm: string;
+    /** Sample caption naming the single family in use: `{family}`. */
     fontsLine: string;
     liveLabel: string;
     footerLight: string;

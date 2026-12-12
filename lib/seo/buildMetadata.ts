@@ -42,6 +42,10 @@ export function buildMetadata({
     metadataBase: new URL(SITE.baseUrl),
     title,
     description,
+    /* The icons come from the file conventions (app/icon.svg,
+       app/apple-icon.svg); Next emits the <link> tags itself, so declaring them
+       here as well would only duplicate them. */
+    applicationName: SITE.name,
     keywords: keywords ?? [...SITE.keywords],
     alternates: { canonical, languages },
     openGraph: {

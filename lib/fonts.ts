@@ -19,6 +19,11 @@
  *  Every imported face defines its family name as the literal CSS family, so
  *  `lib/presets` references names like "Cairo" directly, with no generated
  *  CSS variable and no interposed class.
+ *
+ *  The families are grouped by the scripts they can set, because that is the
+ *  question the builder asks: an English-only face cannot carry an Arabic
+ *  design, and pairing two unrelated faces would give the site two voices
+ *  instead of one. Whatever is chosen here is used for headings *and* body.
  */
 
 /* ---- Latin only --------------------------------------------------------- */
@@ -218,3 +223,10 @@ import "@fontsource/readex-pro/latin-ext-400.css";
 import "@fontsource/readex-pro/latin-ext-500.css";
 import "@fontsource/readex-pro/latin-ext-600.css";
 import "@fontsource/readex-pro/latin-ext-700.css";
+
+/* ---- Chinese: Noto Sans SC ---------------------------------------------- */
+
+import "@fontsource/noto-sans-sc/chinese-simplified-400.css";
+import "@fontsource/noto-sans-sc/chinese-simplified-500.css";
+import "@fontsource/noto-sans-sc/chinese-simplified-600.css";
+import "@fontsource/noto-sans-sc/chinese-simplified-700.css";

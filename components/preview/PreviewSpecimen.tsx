@@ -7,7 +7,10 @@ import { useI18n } from "@/context/I18nContext";
 import { usePreviewCopy } from "@/hooks/usePreviewCopy";
 import { resolveDirection } from "@/lib/theme";
 import { FONT_BY_KEY } from "@/lib/presets";
-import { buttonSizeHeights, buttonStyleLookup } from "@/components/preview/previewStyles";
+import {
+  buttonSizeHeights,
+  buttonStyleLookup,
+} from "@/components/preview/previewStyles";
 import { PreviewBadge } from "@/components/preview/PreviewBadge";
 import { PreviewActionButton } from "@/components/preview/PreviewActionButton";
 import { PreviewCard } from "@/components/preview/PreviewCard";
@@ -28,8 +31,7 @@ export function PreviewSpecimen({ onPrimaryAction }: PreviewSpecimenProps) {
   const { locale } = useI18n();
   const c = usePreviewCopy();
   const [dialogOpen, setDialogOpen] = useState(false);
-  const headingFont = FONT_BY_KEY[state.headlineFont];
-  const bodyFont = FONT_BY_KEY[state.bodyFont];
+  const typeface = FONT_BY_KEY[state.font];
   const iconProps = { size: state.iconSize, strokeWidth: state.iconStroke };
 
   useEffect(() => {
@@ -83,8 +85,7 @@ export function PreviewSpecimen({ onPrimaryAction }: PreviewSpecimenProps) {
             }}
           >
             {interpolate(c.fontsLine, {
-              heading: headingFont.nameEn,
-              body: bodyFont.nameEn,
+              family: typeface.nameEn,
             })}
           </p>
         </div>

@@ -17,6 +17,11 @@ import { useDesignActions } from "@/hooks/useDesignActions";
 import { AppButton } from "@/components/ui/AppButton";
 import { Badge } from "@/components/ui/Badge";
 import { ProjectNameCard } from "@/components/flow/ProjectNameCard";
+import { MarkdownDocument } from "@/components/flow/MarkdownDocument";
+import {
+  MarkdownViewToggle,
+  type MarkdownView,
+} from "@/components/flow/MarkdownViewToggle";
 import { StepProgress } from "@/components/flow/StepProgress";
 import { STEP_COUNT, STEPS, href, stepHref } from "@/lib/steps/registry";
 import { interpolate } from "@/lib/locale";
@@ -30,21 +35,31 @@ export function ResultsContent() {
   const { t, locale } = useI18n();
   const actions = useDesignActions();
   const { markdown } = actions;
-  const [open] = useState(true);
+  /*
+   * The formatted document is what opens on this page: a person came here to
+   * read the design they just specified, not to squint at frontmatter. The raw
+   * markdown is one icon away, for the reader who wants to copy a fence or see
+   * the exact frontmatter the file will carry.
+   */
+  const [view, setView] = useState<MarkdownView>("formatted");
+  const formatted = view === "formatted";
   const scope = useRef<HTMLDivElement>(null);
   const lineCount = markdown.split("\n").length;
 
   useGSAP(
     () => {
       if (!scope.current || prefersReducedMotion()) return;
-      const tween = gsap.from(scope.current.querySelectorAll("[data-result-reveal]"), {
-        y: 14,
-        opacity: 0,
-        duration: 0.45,
-        stagger: 0.07,
-        ease: "power2.out",
-        clearProps: "transform,opacity",
-      });
+      const tween = gsap.from(
+        scope.current.querySelectorAll("[data-result-reveal]"),
+        {
+          y: 14,
+          opacity: 0,
+          duration: 0.45,
+          stagger: 0.07,
+          ease: "power2.out",
+          clearProps: "transform,opacity",
+        },
+      );
       return () => {
         tween.kill();
       };
@@ -52,7 +67,20 @@ export function ResultsContent() {
     { scope },
   );
 
-  const { copied, busy, downloadMd, copyMd, downloadJson, importJsonFile, importedFileRef, reset, resetConfirming, requestReset, clearResetConfirm, feedback } = actions;
+  const {
+    copied,
+    busy,
+    downloadMd,
+    copyMd,
+    downloadJson,
+    importJsonFile,
+    importedFileRef,
+    reset,
+    resetConfirming,
+    requestReset,
+    clearResetConfirm,
+    feedback,
+  } = actions;
 
   return (
     <div ref={scope} className="pb-4">
@@ -63,7 +91,12 @@ export function ResultsContent() {
           href={href(locale)}
           className="inline-flex items-center gap-1 text-[11px] font-semibold text-muted hover:text-foreground"
         >
-          <ArrowLeft size={13} strokeWidth={1.75} aria-hidden="true" className="rtl:-scale-x-100" />
+          <ArrowLeft
+            size={13}
+            strokeWidth={1.75}
+            aria-hidden="true"
+            className="rtl:-scale-x-100"
+          />
           {t.steps.backHome}
         </Link>
         <h1 className="mt-2 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
@@ -82,29 +115,49 @@ export function ResultsContent() {
         style={{ borderRadius: "var(--app-radius-panel)" }}
       >
         <div className="flex flex-wrap items-center gap-2 border-b border-border px-3 py-2">
-          <h2 id="result-file-heading" className="text-xs font-bold text-foreground">
+          <h2
+            id="result-file-heading"
+            className="text-xs font-bold text-foreground"
+          >
             {t.home.exampleTitle}
           </h2>
           <span className="font-mono text-[10px] text-muted" dir="ltr">
             {interpolate(t.md.linesCount, { count: lineCount })}
           </span>
-          <span className="ms-auto font-mono text-[10px] text-muted" dir="ltr">
-            {actions.mdFileName}
+          <span className="ms-auto flex items-center gap-2">
+            <span className="font-mono text-[10px] text-muted" dir="ltr">
+              {actions.mdFileName}
+            </span>
+            <MarkdownViewToggle
+              view={view}
+              onChange={setView}
+              controls="result-markdown-body"
+            />
           </span>
         </div>
 
-        {open ? (
-          <pre
-            dir="ltr"
-            aria-label={t.home.previewLabel}
-            className="max-h-[24rem] overflow-auto p-3 font-mono text-[11px] leading-relaxed text-foreground scrollbar-slim"
-          >
-            {markdown}
-          </pre>
-        ) : null}
+        <div id="result-markdown-body">
+          {formatted ? (
+            <MarkdownDocument
+              source={markdown}
+              className="max-h-[26rem] overflow-y-auto p-4 scrollbar-slim"
+            />
+          ) : (
+            <pre
+              dir="ltr"
+              aria-label={t.home.previewLabel}
+              className="max-h-[26rem] overflow-auto p-3 font-mono text-[11px] leading-relaxed text-foreground scrollbar-slim"
+            >
+              {markdown}
+            </pre>
+          )}
+        </div>
       </section>
 
-      <div data-result-reveal className="mt-4 flex flex-wrap items-center gap-2">
+      <div
+        data-result-reveal
+        className="mt-4 flex flex-wrap items-center gap-2"
+      >
         <AppButton
           variant="primary"
           icon={

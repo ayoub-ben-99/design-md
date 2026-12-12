@@ -2,7 +2,7 @@
 
 import { useDesign } from "@/context/DesignContext";
 import { useI18n } from "@/context/I18nContext";
-import { resolveDirection } from "@/lib/theme";
+import { usePreviewDirection } from "@/hooks/usePreviewCopy";
 import { SampleCanvas } from "@/components/steps/samples/SampleFrame";
 
 /**
@@ -11,8 +11,8 @@ import { SampleCanvas } from "@/components/steps/samples/SampleFrame";
  */
 export function LayoutSample() {
   const { state } = useDesign();
-  const { t, locale } = useI18n();
-  const direction = resolveDirection(state.direction, locale);
+  const { t } = useI18n();
+  const direction = usePreviewDirection();
 
   return (
     <SampleCanvas>
@@ -63,7 +63,10 @@ export function LayoutSample() {
               key={index}
               className="block h-10"
               style={{
-                backgroundColor: index === 0 ? "var(--color-primary)" : "var(--color-primary-soft)",
+                backgroundColor:
+                  index === 0
+                    ? "var(--color-primary)"
+                    : "var(--color-primary-soft)",
                 border: "1px solid var(--color-border)",
                 borderRadius: "var(--radius-sm)",
               }}

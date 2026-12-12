@@ -8,7 +8,6 @@ import {
   COLOR_ROLE_LABELS,
   PALETTES,
   SURFACE_TINTS,
-  SURFACE_TINT_MIX,
 } from "@/lib/presets";
 import { buildContrastPairs, currentColors, tintedColors } from "@/lib/theme";
 import { interpolate } from "@/lib/locale";
@@ -55,30 +54,40 @@ export function ColorsSection({
           palette[state.colorMode].background,
           palette[state.colorMode].surface,
         ].map((color, i) => (
-          <span key={i} className="block flex-1" style={{ backgroundColor: color }} />
+          <span
+            key={i}
+            className="block flex-1"
+            style={{ backgroundColor: color }}
+          />
         ))}
       </span>
     ),
   });
 
-  /* The tint preview paints the real mix, so the choice is judged on the
-     colour and not on a label. */
+  /*
+   * The preview paints the real surfaces for that mode, so the choice is
+   * judged on colour rather than on a label: "blend" shows the tinted canvas
+   * with the primary beside it, "solid" shows the neutral siblings.
+   */
   const tintPreview = (tint: SurfaceTint) => {
-    const mix = SURFACE_TINT_MIX[state.colorMode][tint];
+    const blended = tint === "blend";
     return (
       <span
         className="flex h-8 items-center justify-center gap-1 rounded-[6px] border border-black/10 p-1"
-        style={{ backgroundColor: painted.background }}
+        style={{
+          backgroundColor: blended ? painted.background : colors.background,
+        }}
       >
         <span
           className="block h-4 flex-1 rounded-[3px] border border-black/5"
-          style={{ backgroundColor: painted.surface }}
+          style={{
+            backgroundColor: blended ? painted.surface : colors.surface,
+          }}
         />
         <span
           className="block h-3 w-3 shrink-0 rounded-full"
           style={{ backgroundColor: colors.primary }}
         />
-        <span className="sr-only">{mix.background}</span>
       </span>
     );
   };
@@ -145,23 +154,14 @@ export function ColorsSection({
           name="surfaceTint"
           options={SURFACE_TINTS.map((tint) => ({
             value: tint.key,
-            label:
-              tint.key === "neutral"
-                ? copy.tintNeutral
-                : tint.key === "subtle"
-                  ? copy.tintSubtle
-                  : copy.tintTinted,
+            label: tint.key === "blend" ? copy.tintBlend : copy.tintSolid,
             description:
-              tint.key === "neutral"
-                ? copy.tintNeutralHint
-                : tint.key === "subtle"
-                  ? copy.tintSubtleHint
-                  : copy.tintTintedHint,
+              tint.key === "blend" ? copy.tintBlendHint : copy.tintSolidHint,
             preview: tintPreview(tint.key),
           }))}
           value={state.surfaceTint}
           onChange={(value) => dispatch({ type: "setSurfaceTint", value })}
-          columns={3}
+          columns={2}
         />
       </ControlRow>
 
@@ -221,7 +221,9 @@ export function ColorsSection({
 
       <div>
         <div className="mb-2 flex items-center justify-between gap-2">
-          <p className="text-xs font-semibold text-foreground">{copy.contrastLabel}</p>
+          <p className="text-xs font-semibold text-foreground">
+            {copy.contrastLabel}
+          </p>
           <span
             className={cn(
               "text-[11px] font-semibold",
@@ -238,12 +240,18 @@ export function ColorsSection({
           style={{ borderRadius: "var(--app-radius-control)" }}
         >
           {contrastPairs.map((pair) => (
-            <li key={pair.id} className="flex items-center justify-between gap-2 px-2.5 py-1.5">
+            <li
+              key={pair.id}
+              className="flex items-center justify-between gap-2 px-2.5 py-1.5"
+            >
               <div className="flex min-w-0 items-center gap-2">
                 <span
                   aria-hidden="true"
                   className="flex h-6 w-7 shrink-0 items-center justify-center rounded-full border border-black/10 text-[9px] font-bold"
-                  style={{ backgroundColor: pair.background, color: pair.foreground }}
+                  style={{
+                    backgroundColor: pair.background,
+                    color: pair.foreground,
+                  }}
                 >
                   Aa
                 </span>
@@ -256,7 +264,9 @@ export function ColorsSection({
                   {pair.report.rounded.toFixed(2)}
                 </span>
                 <span
-                  className={pair.report.passesAA ? "text-success" : "text-danger"}
+                  className={
+                    pair.report.passesAA ? "text-success" : "text-danger"
+                  }
                   title={
                     pair.report.passesAA
                       ? interpolate(copy.passTitle, { required: pair.required })

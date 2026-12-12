@@ -1,6 +1,11 @@
 import type { CSSProperties, Dispatch } from "react";
 import type { Locale } from "@/lib/locale";
 
+/**
+ * One typeface for the whole site. A design has a single typographic voice:
+ * the family is used for headings *and* body copy, and the list is grouped by
+ * the scripts it can set rather than by "heading" versus "body" roles.
+ */
 export type FontKey =
   | "inter"
   | "poppins"
@@ -19,7 +24,8 @@ export type FontKey =
   | "ibmPlexSansArabic"
   | "alexandria"
   | "notoKufiArabic"
-  | "readexPro";
+  | "readexPro"
+  | "notoSansSC";
 
 export type TypeScaleKey = "small" | "medium" | "large";
 
@@ -79,11 +85,14 @@ export type Direction = "rtl" | "ltr";
 export type DirectionMode = Direction | "auto";
 
 /**
- * How far the canvas and surfaces are pulled toward the primary color.
- * `neutral` keeps them pure black/white; the others stay *subtle* so text
- * contrast survives.
+ * Two surface modes, and only two:
+ *
+ * - `blend`  — the canvas and the cards carry the primary color: a red brand
+ *              ships a slightly red page.
+ * - `solid`  — the canvas and the cards are neutral greys (`#fff`, `#000`,
+ *              `#333`, `#444`…). The primary appears only in actions.
  */
-export type SurfaceTint = "neutral" | "subtle" | "tinted";
+export type SurfaceTint = "blend" | "solid";
 
 export type ContainerWidth = 1024 | 1280 | 1440;
 
@@ -93,8 +102,8 @@ export interface DesignState {
   /** Builder UI language. The generated design.md is always English. */
   locale: Locale;
   projectName: string;
-  headlineFont: FontKey;
-  bodyFont: FontKey;
+  /** One family, used for headings *and* body copy. */
+  font: FontKey;
   typeScale: TypeScaleKey;
   colorMode: ColorMode;
   paletteId: PaletteSelection;
@@ -117,8 +126,7 @@ export interface DesignState {
 export type DesignAction =
   | { type: "setLocale"; value: Locale }
   | { type: "setProjectName"; value: string }
-  | { type: "setHeadlineFont"; value: FontKey }
-  | { type: "setBodyFont"; value: FontKey }
+  | { type: "setFont"; value: FontKey }
   | { type: "setTypeScale"; value: TypeScaleKey }
   | { type: "setColorMode"; value: ColorMode }
   | { type: "applyPalette"; value: PaletteId }

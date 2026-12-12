@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Eye, EyeOff, MonitorPlay, Monitor, Smartphone } from "lucide-react";
+import { Eye, EyeOff, Languages, MonitorPlay } from "lucide-react";
 import type { SectionId } from "@/lib/presets";
 import { useI18n } from "@/context/I18nContext";
+import { usePreviewLanguage } from "@/context/PreviewLanguageContext";
 import { ColorModeToggle } from "@/components/preview/ColorModeToggle";
 import { PreviewStage } from "@/components/preview/PreviewStage";
-import type { PreviewViewport } from "@/components/preview/ViewportToggle";
 import { cn } from "@/lib/cn";
 
 interface StickySampleProps {
@@ -17,11 +17,6 @@ interface StickySampleProps {
 
 type SampleMode = "sample" | "live";
 
-const VIEWPORTS = [
-  { key: "desktop" as const, icon: Monitor },
-  { key: "mobile" as const, icon: Smartphone },
-];
-
 const iconButton =
   "inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-[7px] border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 
@@ -30,15 +25,15 @@ const iconButton =
  * scrolling the choices never scrolls the example away: the example stays put
  * and only the options move.
  *
- * Its whole toolbar is icon-only and sits on one line at the top of the panel:
- * the live-preview switch, the monitor/phone width pair, and the eye that
- * shows or hides the body. Choosing a width also switches to the live preview,
- * because a width only means something for the real specimen.
+ * The toolbar is icon-only and fits one line at the top of the panel: the live
+ * switch, the example-language switch, the colour-mode switch and the eye that
+ * collapses the body. The result is shown at its natural width — there is one
+ * way the design is meant to be seen, so there is no width to choose.
  */
 export function StickySample({ stepId, children }: StickySampleProps) {
   const { t } = useI18n();
+  const { lang, setLang } = usePreviewLanguage();
   const [mode, setMode] = useState<SampleMode>("sample");
-  const [viewport, setViewport] = useState<PreviewViewport>("desktop");
   /*
    * `null` is the un-decided state: the sample is open on large screens, where
    * it has its own column, and collapsed on phones, where it would otherwise
@@ -76,10 +71,12 @@ export function StickySample({ stepId, children }: StickySampleProps) {
 
           <ColorModeToggle />
 
-          {/* Live preview switch — an icon, sitting next to the width pair. */}
+          {/* Live preview switch. */}
           <button
             type="button"
-            onClick={() => setMode((value) => (value === "live" ? "sample" : "live"))}
+            onClick={() =>
+              setMode((value) => (value === "live" ? "sample" : "live"))
+            }
             aria-pressed={live}
             aria-label={t.preview.title}
             title={t.preview.title}
@@ -93,38 +90,25 @@ export function StickySample({ stepId, children }: StickySampleProps) {
             <MonitorPlay size={14} strokeWidth={1.9} aria-hidden="true" />
           </button>
 
-          {/* Width pair — only meaningful for the live preview, so picking one
-              opens it instead of quietly changing nothing. */}
-          <div
-            role="group"
-            aria-label={t.preview.viewDesktop}
-            className="flex shrink-0 items-center gap-0.5 rounded-[7px] border border-border bg-surface p-0.5"
+          {/* Example language — the copy inside the sample, nothing else. */}
+          <button
+            type="button"
+            onClick={() => setLang(lang === "ar" ? "en" : "ar")}
+            aria-label={t.sections.layout.directionSample}
+            title={t.sections.layout.directionSample}
+            className={cn(
+              iconButton,
+              "gap-1 px-1.5",
+              lang === "ar"
+                ? "border-border bg-surface text-muted hover:text-foreground"
+                : "border-foreground/30 bg-surface-secondary text-foreground",
+            )}
           >
-            {VIEWPORTS.map(({ key, icon: Icon }) => {
-              const active = live && viewport === key;
-              return (
-                <button
-                  key={key}
-                  type="button"
-                  aria-pressed={active}
-                  aria-label={key === "desktop" ? t.preview.viewDesktop : t.preview.viewMobile}
-                  title={key === "desktop" ? t.preview.viewDesktop : t.preview.viewMobile}
-                  onClick={() => {
-                    setViewport(key);
-                    setMode("live");
-                    setOpen(true);
-                  }}
-                  className={cn(
-                    "inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[5px] transition-colors",
-                    "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
-                    active ? "bg-accent text-background" : "text-muted hover:text-foreground",
-                  )}
-                >
-                  <Icon size={13} strokeWidth={1.75} aria-hidden="true" />
-                </button>
-              );
-            })}
-          </div>
+            <Languages size={14} strokeWidth={1.9} aria-hidden="true" />
+            <span className="font-mono text-[9px] font-bold uppercase">
+              {lang}
+            </span>
+          </button>
 
           <button
             type="button"
@@ -148,17 +132,31 @@ export function StickySample({ stepId, children }: StickySampleProps) {
           </button>
         </div>
 
+        {/*
+         * Collapsing by max-height (rather than unmounting) keeps the sample
+         * state — a running animation, a playing hover — intact through the
+         * fold, and gives the transition something to interpolate.
+         */}
         <div
           id="sticky-sample-body"
-          className={cn("p-3", !expanded && "hidden")}
-        >
-          {live ? (
-            <div className="overflow-hidden rounded-[calc(var(--app-radius-control)-2px)] border border-border bg-background">
-              <PreviewStage viewport={viewport} surfaceRef={surfaceRef} />
-            </div>
-          ) : (
-            children
+          className={cn(
+            "overflow-hidden transition-[max-height,opacity] duration-300 ease-out",
+            expanded ? "max-h-[80rem] opacity-100" : "max-h-0 opacity-0",
           )}
+          aria-hidden={!expanded}
+          /* Collapsed content is still in the DOM, so it must also leave the
+             tab order — otherwise Tab walks into a panel nobody can see. */
+          inert={!expanded}
+        >
+          <div className="p-3">
+            {live ? (
+              <div className="overflow-hidden rounded-[calc(var(--app-radius-control)-2px)] border border-border bg-background">
+                <PreviewStage surfaceRef={surfaceRef} />
+              </div>
+            ) : (
+              children
+            )}
+          </div>
         </div>
       </div>
     </div>

@@ -29,7 +29,7 @@
   color-scheme: dark;
 
   /* ---- Surfaces: near-black canvas with faint warmth ---------------------- */
-  --background: oklch(0.140 0 0); /* #090909 */
+  --background: oklch(0.14 0 0); /* #090909 */
   --foreground: oklch(1 0 0); /* #ffffff */
 
   --surface: oklch(0.191 0 0); /* #141414 */
@@ -183,8 +183,13 @@
 }
 
 @theme inline {
-  /* Framer type: Inter Variable for body, a geometric grotesque for display. */
-  --font-sans: var(--font-inter), "Inter Variable", system-ui, sans-serif;
+  /*
+   * One family for the whole site. The builder chrome uses the same face the
+   * design uses — `--font-ds` is set from the chosen typeface at runtime, so
+   * picking Cairo sets the entire product in Cairo, not just the sample.
+   * Inter is the fallback for the first paint before a choice is restored.
+   */
+  --font-sans: var(--font-ds, "Cairo"), "Cairo", "Inter", system-ui, sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
 
   /* HeroUI semantic colors exposed to Tailwind utilities. */
@@ -255,7 +260,8 @@
     color: var(--foreground);
     font-family: var(--font-sans);
     /* The spec calls these the brand voice: keep the full set, not a subset. */
-    font-feature-settings: "cv01", "cv05", "cv09", "cv11", "ss03", "ss07", "dlig";
+    font-feature-settings:
+      "cv01", "cv05", "cv09", "cv11", "ss03", "ss07", "dlig";
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }

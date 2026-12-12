@@ -91,7 +91,7 @@ export function OutputPreview() {
       <div className="flex items-center justify-between gap-2 border-t border-border px-3 py-2 text-[10px] text-muted">
         <span>{t.home.exampleHint}</span>
         <code className="shrink-0 font-mono" dir="ltr">
-          --font-heading: {literalFontStack(state.headlineFont).split(",")[0]}
+          --font-heading: {literalFontStack(state.font).split(",")[0]}
         </code>
       </div>
     </div>

@@ -7,7 +7,7 @@ export const en: UiStrings = {
       "A bilingual design-system builder: pick fonts, colors, shadows, spacing and motion, watch the live preview, then download an English design.md ready for AI agents.",
     aboutTitle: "About Design MD Builder",
     aboutBody:
-      "A builder that produces a complete English design.md: colors, heading and body type, type scale, spacing, radii, borders, shadows, buttons, components, motion, icons and layout. It runs fully in the browser, saves state locally, and exports ready CSS variables and a tailwind.config block.",
+      "A builder that produces a complete English design.md: colors, one typeface for headings and body, type scale, spacing, radii, borders, shadows, buttons, components, motion, icons and layout. It runs fully in the browser, saves state locally, and exports ready CSS variables and a tailwind.config block.",
     featureList: [
       "Fonts and type-scale selection",
       "Six palettes with live WCAG AA checks",
@@ -47,7 +47,11 @@ export const en: UiStrings = {
     titleAccent: "design.md",
     subtitle:
       "Pick fonts, colors, shadows, spacing and motion, watch the live preview, then download an English Markdown file that describes your whole system and works as a reference for AI agents.",
-    checks: ["Nine decision sections", "WCAG AA checks", "CSS + Tailwind ready"],
+    checks: [
+      "Nine decision sections",
+      "WCAG AA checks",
+      "CSS + Tailwind ready",
+    ],
   },
   project: {
     label: "Project name",
@@ -62,9 +66,9 @@ export const en: UiStrings = {
   sectionMeta: {
     fonts: {
       title: "Fonts",
-      description: "Heading font, body font and type scale",
-      summary: "Pick the heading and body fonts, then the type scale.",
-      sample: "A real specimen in your fonts and scale",
+      description: "One typeface for the whole site, plus the type scale",
+      summary: "Pick the one typeface the site speaks in, then the type scale.",
+      sample: "A real specimen in your typeface and scale",
     },
     colors: {
       title: "Colors",
@@ -117,12 +121,12 @@ export const en: UiStrings = {
   },
   sections: {
     fonts: {
-      headlineLabel: "Heading font",
-      headlineHint: "Used for headings and large figures.",
-      headlineLegend: "Choose the heading font",
-      bodyLabel: "Body font",
-      bodyHint: "The clearest for long reading; Arabic support preferred.",
-      bodyLegend: "Choose the body font",
+      familyLabel: "Typeface",
+      familyHint:
+        "One family for the whole site — headings and body copy alike. Pick the group for the languages it must speak.",
+      familyLegend: "Choose the typeface",
+      familyNote:
+        "Grouped by script: a face either carries a script or it does not.",
       scaleLabel: "Type scale",
       scaleHint: "Base is 16px and each step = ratio × the previous step.",
       scaleLegend: "Choose the type scale",
@@ -130,6 +134,12 @@ export const en: UiStrings = {
       supportsArabic: "Supports Arabic",
       latinOnly: "Latin only",
       arabicGroup: "Arabic and Latin",
+      chineseGroup: "Chinese (Simplified)",
+      arabicNote:
+        "Sets Arabic and Latin in one family — the safest choice for an Arabic interface.",
+      chineseNote: "Simplified Chinese with Latin alongside it.",
+      latinNote:
+        "English and European languages only; Arabic text will fall back to a system font.",
       latinGroup: "Latin only",
       arabicWarningTitle: "This font does not include Arabic",
       arabicWarning:
@@ -170,14 +180,13 @@ export const en: UiStrings = {
       paletteFilterNeutral: "Neutrals",
       tintLabel: "Surface tint",
       tintHint:
-        "Pulls the canvas and cards a few percent toward the primary. The accent stays the same.",
-      tintLegend: "Choose how strongly the canvas follows the primary color",
-      tintNeutral: "Neutral",
-      tintSubtle: "Subtle tint",
-      tintTinted: "Tinted",
-      tintNeutralHint: "Pure black and white",
-      tintSubtleHint: "A hint of the primary",
-      tintTintedHint: "Clearly the primary hue",
+        "Either the primary is mixed into the canvas and cards, or those surfaces stay neutral grey and the color lives only in actions.",
+      tintLegend: "Choose how the canvas treats the primary color",
+      tintBlend: "Blend with primary",
+      tintSolid: "Neutral only",
+      tintBlendHint: "Canvas and cards carry the primary hue",
+      tintSolidHint: "Pure white, black and greys",
+
       primaryColor: "Primary",
       backgroundTintPreview: "Canvas",
       roleTab: "Roles",
@@ -239,7 +248,15 @@ export const en: UiStrings = {
       siteDefault: "Site default",
       siteDefaultHint: "RTL for Arabic, LTR otherwise",
       directionRule: "One layout, mirrored by language",
+      directionSample: "Change the preview language",
+      directionSampleHint: "The example only: the site keeps its own language.",
     },
+  },
+  markdown: {
+    formatted: "Formatted",
+    source: "Source",
+    showFormatted: "Show the formatted document",
+    showSource: "Show the markdown source",
   },
   steps: {
     progressLabel: "Step progress",
@@ -261,15 +278,16 @@ export const en: UiStrings = {
     sampleLayout: "Layout sample",
     sampleContrast: "Contrast",
     replay: "Replay",
+    hideList: "Hide the list",
+    showList: "Show the list",
     examplesTitle: "Result example",
-    examplesHint: "This is what the decisions become in the file, using the values you picked.",
+    examplesHint:
+      "This is what the decisions become in the file, using the values you picked.",
   },
   preview: {
     ariaLabel: "Live preview",
     title: "Live preview",
     subtitle: "Updates instantly with every choice",
-    viewDesktop: "Desktop preview",
-    viewMobile: "Mobile preview",
     collapse: "Collapse the preview",
     expand: "Expand the preview",
     buttonsAria: "Button samples",
@@ -300,11 +318,12 @@ export const en: UiStrings = {
     dialogClose: "Close the dialog",
     cancel: "Cancel",
     confirm: "Confirm",
-    fontsLine: "{heading} headings · {body} body",
+    fontsLine: "One typeface · {family}",
     liveLabel: "Live preview",
     footerLight: "Light mode",
     footerDark: "Dark mode",
-    footer: "{mode} · {container}px container · {columns} columns · {direction}",
+    footer:
+      "{mode} · {container}px container · {columns} columns · {direction}",
     wcag: "WCAG AA",
   },
   downloadBar: {

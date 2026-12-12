@@ -60,19 +60,21 @@ export function generateDesignMd(state: DesignState): string {
   const colors = currentColors(state);
   const type = buildTypeSystem(state.typeScale);
   const scale = TYPE_SCALE_BY_KEY[state.typeScale];
-  const headingFont = FONT_BY_KEY[state.headlineFont];
-  const bodyFont = FONT_BY_KEY[state.bodyFont];
+  const typeface = FONT_BY_KEY[state.font];
   const shadow = SHADOW_BY_KEY[state.shadow];
   const radius = RADIUS_BY_KEY[state.radius];
   const border = BORDER_BY_KEY[state.borderWidth];
   const spacing = SPACING_BY_KEY[state.spacing];
   const motion = MOTION_BY_KEY[state.motion];
   const buttonSize = BUTTON_SIZE_BY_KEY[state.buttonSize];
-  const buttonStyle = BUTTON_STYLES.find((style) => style.key === state.buttonStyle);
+  const buttonStyle = BUTTON_STYLES.find(
+    (style) => style.key === state.buttonStyle,
+  );
   const paletteLabel =
     state.paletteId === "custom"
       ? "Custom"
-      : (PALETTES.find((palette) => palette.id === state.paletteId)?.name ?? "Custom");
+      : (PALETTES.find((palette) => palette.id === state.paletteId)?.name ??
+        "Custom");
   const directionLabel =
     DIRECTIONS.find((item) => item.key === state.direction)?.label ?? "RTL";
   /*
@@ -84,14 +86,15 @@ export function generateDesignMd(state: DesignState): string {
       ? 'Follow the reader: `dir="rtl"` for Arabic, `dir="ltr"` for every other language.'
       : `Set \`dir="${state.direction}"\` on \`<html>\` for every page.`;
   const directionValue =
-    state.direction === "auto" ? "`auto` — mirrors per language" : `\`${state.direction}\``;
+    state.direction === "auto"
+      ? "`auto` — mirrors per language"
+      : `\`${state.direction}\``;
   const tintLabel =
-    state.surfaceTint === "neutral"
-      ? "Neutral — canvas and surfaces are pure"
-      : state.surfaceTint === "tinted"
-        ? `Tinted — canvas and surfaces carry a visible ${colors.primary.toUpperCase()} cast`
-        : `Subtle — canvas and surfaces carry a light ${colors.primary.toUpperCase()} cast`;
-  const modeLabel = COLOR_MODES.find((item) => item.key === state.colorMode)?.label ?? "Light";
+    state.surfaceTint === "solid"
+      ? "Neutral only — canvas and cards are greys; the primary is reserved for actions"
+      : `Blend — the primary is mixed into the canvas and cards (${colors.primary.toUpperCase()})`;
+  const modeLabel =
+    COLOR_MODES.find((item) => item.key === state.colorMode)?.label ?? "Light";
   const projectName = state.projectName.trim() || "Untitled project";
   const contrastPairs = buildContrastPairs(colors);
   const mainContrast = contrastPairs[0];
@@ -115,10 +118,11 @@ export function generateDesignMd(state: DesignState): string {
   push(`| Palette | ${paletteLabel} |`);
   push(`| Direction | ${directionLabel} — ${directionValue} |`);
   push(`| Surface tint | ${tintLabel} |`);
-  push(`| Heading font | ${headingFont.nameEn} |`);
-  push(`| Body font | ${bodyFont.nameEn} |`);
+  push(`| Typeface | ${typeface.nameEn} (headings and body) |`);
   push(`| Type scale | ${scale.label} (${scale.ratio}) |`);
-  push(`| Container | ${state.container}px with a ${state.columns}-column grid |`);
+  push(
+    `| Container | ${state.container}px with a ${state.columns}-column grid |`,
+  );
   push(`| Motion | ${motion.label} (${motion.duration}ms) |`);
   push(
     `| Primary contrast | ${mainContrast.report.rounded}:1 ${circle(mainContrast.report.passesAA)} (WCAG AA) |`,
@@ -153,10 +157,14 @@ export function generateDesignMd(state: DesignState): string {
   push(`| \`primary-active\` | \`${primaryTokens.active.toUpperCase()}\` |`);
   push(`| \`primary-soft\` | \`${primaryTokens.soft.toUpperCase()}\` |`);
   push(`| \`secondary-hover\` | \`${secondaryTokens.hover.toUpperCase()}\` |`);
-  push(`| \`secondary-active\` | \`${secondaryTokens.active.toUpperCase()}\` |`);
+  push(
+    `| \`secondary-active\` | \`${secondaryTokens.active.toUpperCase()}\` |`,
+  );
   push(`| \`accent-hover\` | \`${accentTokens.hover.toUpperCase()}\` |`);
   for (const surface of surfaceRows(state)) {
-    push(`| \`${surface.token}\` | \`${surface.value.toUpperCase()}\` — ${surface.usage} |`);
+    push(
+      `| \`${surface.token}\` | \`${surface.value.toUpperCase()}\` — ${surface.usage} |`,
+    );
   }
   push();
   push("### Text contrast (WCAG 2.1)");
@@ -195,13 +203,11 @@ export function generateDesignMd(state: DesignState): string {
   push();
   push("| Usage | Family | Value |");
   push("| --- | --- | --- |");
-  push(`| Headings | ${headingFont.nameEn} | \`var(--font-heading)\` |`);
-  push(`| Body | ${bodyFont.nameEn} | \`var(--font-body)\` |`);
+  push(`| Headings | ${typeface.nameEn} | \`var(--font-heading)\` |`);
+  push(`| Body | ${typeface.nameEn} | \`var(--font-body)\` |`);
   push();
   push(
-    state.headlineFont === state.bodyFont
-      ? "The heading font and the body font are the same in this system."
-      : "The heading font and the body font are separate in this system.",
+    `One family is used everywhere — headings and body copy alike — so the site keeps a single typographic voice. It covers: ${typeface.scripts.join(", ")}.`,
   );
   push();
   push("### Loading the fonts");
@@ -240,7 +246,9 @@ export function generateDesignMd(state: DesignState): string {
   push("| Token | Size | Usage |");
   push("| --- | --- | --- |");
   for (const size of type.sizes) {
-    push(`| \`--text-${size.token}\` | ${formatPx(size.px)} | ${SIZE_USAGE[size.token] ?? ""} |`);
+    push(
+      `| \`--text-${size.token}\` | ${formatPx(size.px)} | ${SIZE_USAGE[size.token] ?? ""} |`,
+    );
   }
   push();
   push("### Weights");
@@ -248,7 +256,9 @@ export function generateDesignMd(state: DesignState): string {
   push("| Token | Value | Usage |");
   push("| --- | --- | --- |");
   for (const weight of type.weights) {
-    push(`| \`--font-weight-${weight.name}\` | ${weight.value} | ${weight.usage} |`);
+    push(
+      `| \`--font-weight-${weight.name}\` | ${weight.value} | ${weight.usage} |`,
+    );
   }
   push();
   push("### Line height and letter spacing");
@@ -256,13 +266,19 @@ export function generateDesignMd(state: DesignState): string {
   push("| Token | Value | Usage |");
   push("| --- | --- | --- |");
   for (const lineHeight of type.lineHeights) {
-    push(`| \`--leading-${lineHeight.name}\` | ${lineHeight.value} | ${lineHeight.usage} |`);
+    push(
+      `| \`--leading-${lineHeight.name}\` | ${lineHeight.value} | ${lineHeight.usage} |`,
+    );
   }
   for (const tracking of type.letterSpacing) {
-    push(`| \`--tracking-${tracking.name}\` | ${tracking.value} | ${tracking.usage} |`);
+    push(
+      `| \`--tracking-${tracking.name}\` | ${tracking.value} | ${tracking.usage} |`,
+    );
   }
   push();
-  push("> Use the 400, 500, 600 and 700 weights only. Do not add 300 or 800 without editing this file.");
+  push(
+    "> Use the 400, 500, 600 and 700 weights only. Do not add 300 or 800 without editing this file.",
+  );
   push();
 
   /* ------------------------------- Spacing ------------------------------- */
@@ -275,15 +291,21 @@ export function generateDesignMd(state: DesignState): string {
   push("| Token | Tailwind | Value |");
   push("| --- | --- | --- |");
   for (const step of spacing.scale) {
-    push(`| \`--space-${step.token}\` | \`p-${step.token}\` / \`gap-${step.token}\` | ${formatPx(step.px)} |`);
+    push(
+      `| \`--space-${step.token}\` | \`p-${step.token}\` / \`gap-${step.token}\` | ${formatPx(step.px)} |`,
+    );
   }
   push();
   push("Rules:");
   push();
-  push("- Card padding: `var(--space-6)` and an internal gap of `var(--space-3)`.");
+  push(
+    "- Card padding: `var(--space-6)` and an internal gap of `var(--space-3)`.",
+  );
   push("- Page section: vertical padding `var(--space-16)` on large screens.");
   push("- Form field gap: `var(--space-4)`.");
-  push("- Max width: `var(--container-width)` with horizontal padding of `var(--space-6)`.");
+  push(
+    "- Max width: `var(--container-width)` with horizontal padding of `var(--space-6)`.",
+  );
   push();
 
   /* -------------------------- Radius and borders ------------------------- */
@@ -291,11 +313,15 @@ export function generateDesignMd(state: DesignState): string {
   push();
   push("| Token | Value | Usage |");
   push("| --- | --- | --- |");
-  push(`| \`--radius-xs\` | ${scaledRadius(state, 0.5)} | Small fields and badges |`);
+  push(
+    `| \`--radius-xs\` | ${scaledRadius(state, 0.5)} | Small fields and badges |`,
+  );
   push(`| \`--radius-sm\` | ${scaledRadius(state, 0.75)} | Inner controls |`);
   push(`| \`--radius-base\` | ${radius.value} | Buttons and inputs |`);
   push(`| \`--radius-lg\` | ${scaledRadius(state, 1.5)} | Inner panels |`);
-  push(`| \`--radius-card\` | ${scaledRadius(state, 2.5)} | Cards and dialogs |`);
+  push(
+    `| \`--radius-card\` | ${scaledRadius(state, 2.5)} | Cards and dialogs |`,
+  );
   push("| `--radius-pill` | 9999px | Buttons, badges and avatars |");
   push();
   push(`Default radius: **${radius.label}** (\`${radius.value}\`).`);
@@ -305,7 +331,9 @@ export function generateDesignMd(state: DesignState): string {
   push(`| ${border.label} (default) | \`--border-width\` | ${border.value} |`);
   for (const option of BORDERS) {
     if (option.key === border.key) continue;
-    push(`| ${option.label} | \`--border-width-${option.key}\` | ${option.value} |`);
+    push(
+      `| ${option.label} | \`--border-width-${option.key}\` | ${option.value} |`,
+    );
   }
   push();
   push(
@@ -320,7 +348,9 @@ export function generateDesignMd(state: DesignState): string {
   push();
   push("| Level | CSS | Usage |");
   push("| --- | --- | --- |");
-  push(`| ${shadow.label} (default) | \`${shadow.value}\` | \`--shadow-card\` |`);
+  push(
+    `| ${shadow.label} (default) | \`${shadow.value}\` | \`--shadow-card\` |`,
+  );
   for (const option of SHADOWS) {
     if (option.key === shadow.key) continue;
     push(`| ${option.label} | \`${option.value}\` | Unused alternative |`);
@@ -352,12 +382,18 @@ export function generateDesignMd(state: DesignState): string {
   push("| Style | Description |");
   push("| --- | --- |");
   for (const style of BUTTON_STYLES) {
-    push(`| \`${style.key}\` | ${style.description}${style.key === state.buttonStyle ? " — **default**" : ""} |`);
+    push(
+      `| \`${style.key}\` | ${style.description}${style.key === state.buttonStyle ? " — **default**" : ""} |`,
+    );
   }
   push();
   push("| Size | Height | Inline padding | Font | Icon |");
   push("| --- | --- | --- | --- | --- |");
-  for (const size of [BUTTON_SIZE_BY_KEY.sm, BUTTON_SIZE_BY_KEY.md, BUTTON_SIZE_BY_KEY.lg]) {
+  for (const size of [
+    BUTTON_SIZE_BY_KEY.sm,
+    BUTTON_SIZE_BY_KEY.md,
+    BUTTON_SIZE_BY_KEY.lg,
+  ]) {
     push(
       `| \`${size.key}\` | ${size.height}px | ${size.paddingInline}px | ${size.fontSize}px | ${size.iconSize}px${
         size.key === state.buttonSize ? " — **default**" : ""
@@ -382,7 +418,9 @@ export function generateDesignMd(state: DesignState): string {
   push("- One primary (solid) action per context.");
   push("- Keep the touch target at least 44px on touch devices.");
   push("- Never communicate state with color alone: add text or an icon.");
-  push("- Every interactive element has a visible `focus-visible` ring of 2px.");
+  push(
+    "- Every interactive element has a visible `focus-visible` ring of 2px.",
+  );
   push();
 
   /* -------------------------------- Motion ------------------------------- */
@@ -440,7 +478,9 @@ export function generateDesignMd(state: DesignState): string {
   push("```tsx");
   push('import { Type } from "lucide-react";');
   push();
-  push(`<Type size={${state.iconSize}} strokeWidth={${state.iconStroke}} aria-hidden="true" />`);
+  push(
+    `<Type size={${state.iconSize}} strokeWidth={${state.iconStroke}} aria-hidden="true" />`,
+  );
   push("```");
   push();
   push("- An icon-only button needs a text `aria-label`.");
@@ -494,7 +534,7 @@ export function generateDesignMd(state: DesignState): string {
   push("```");
   push();
   push(
-    "> **Font wiring:** the stacks above use the literal family names. If the target project loads fonts with `next/font/google`, import the same families and prefix the variables with the `next/font` variables, for example `--font-heading: var(--font-cairo), \"Cairo\", sans-serif;`.",
+    '> **Font wiring:** the stacks above use the literal family names. If the target project loads fonts with `next/font/google`, import the same families and prefix the variables with the `next/font` variables, for example `--font-heading: var(--font-cairo), "Cairo", sans-serif;`.',
   );
   push();
 
@@ -520,28 +560,44 @@ export function generateDesignMd(state: DesignState): string {
   );
   push();
   push("1. Use these values only and never invent new ones.");
-  push("2. Do not add colors outside the role table. Derive tints with `color-mix` only.");
+  push(
+    "2. Do not add colors outside the role table. Derive tints with `color-mix` only.",
+  );
   push("3. Do not use any font that is not listed in the typography section.");
-  push("4. Take spacing from the spacing scale and radii from the radius scale.");
+  push(
+    "4. Take spacing from the spacing scale and radii from the radius scale.",
+  );
   push("5. There is exactly one shadow: the value in the shadows section.");
   push(
     state.direction === "auto"
       ? "6. Build the UI in English by default, then mirror the whole layout when the page language is Arabic."
       : "6. Build the UI in English by default and set the page direction to the layout value above.",
   );
-  push("7. Use logical properties (`ms`, `me`, `ps`, `pe`, `start`, `end`), never `left`/`right`.");
-  push('8. Every icon-only button needs an `aria-label`, and every image needs `alt`.');
+  push(
+    "7. Use logical properties (`ms`, `me`, `ps`, `pe`, `start`, `end`), never `left`/`right`.",
+  );
+  push(
+    "8. Every icon-only button needs an `aria-label`, and every image needs `alt`.",
+  );
   push("9. Keep a 4.5:1 contrast for body text and 3:1 for large text.");
   push("10. Do not add libraries or fonts without updating this file first.");
-  push("11. Animate `transform` and `opacity` only, and stop motion for `prefers-reduced-motion`.");
-  push("12. Do not rename variables or roles: the generator and exporter depend on them.");
+  push(
+    "11. Animate `transform` and `opacity` only, and stop motion for `prefers-reduced-motion`.",
+  );
+  push(
+    "12. Do not rename variables or roles: the generator and exporter depend on them.",
+  );
   push();
-  push("If you need a value that does not exist, add it to this file first and then use it.");
+  push(
+    "If you need a value that does not exist, add it to this file first and then use it.",
+  );
   push();
 
   push("---");
   push();
-  push("Generated by Design MD Builder. Every value is derived from the choices in the options panel.");
+  push(
+    "Generated by Design MD Builder. Every value is derived from the choices in the options panel.",
+  );
   push();
 
   return lines.join("\n");
@@ -554,14 +610,13 @@ function scaledRadius(state: DesignState, factor: number): string {
   return `${Math.max(0, Math.round(px * factor * 100) / 100)}px`;
 }
 
-/** @fontsource package name for a family, e.g. "IBM Plex Sans Arabic" → "ibm-plex-sans-arabic". */
-function fontsourceSlug(key: DesignState["headlineFont"]): string {
+/** @fontsource package name for a family, e.g. "Noto Sans SC" → "noto-sans-sc". */
+function fontsourceSlug(key: DesignState["font"]): string {
   return FONT_BY_KEY[key].family.toLowerCase().replace(/\s+/g, "-");
 }
 
 function loadableFonts(state: DesignState) {
-  const keys = new Set<DesignState["headlineFont"]>([state.headlineFont, state.bodyFont]);
-  return FONTS.filter((font) => keys.has(font.key));
+  return FONTS.filter((font) => font.key === state.font);
 }
 
 export function projectFileName(state: DesignState): string {

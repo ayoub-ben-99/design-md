@@ -151,11 +151,16 @@ export function ColorRoleField({ label, value, onChange }: ColorRoleFieldProps) 
           >
             {copy.presetsLabel}
           </Label>
+          {/* Controlled: without `value` + `onChange` the swatches render but
+              a click never reaches the role — the area and hue slider work,
+              so the missing wiring reads as "some colors just don't apply". */}
           <ColorSwatchPicker
             aria-label={copy.presetsLabel}
             className="justify-start gap-1"
             size="xs"
             variant="square"
+            value={color}
+            onChange={(next) => commit(next)}
           >
             {swatches.map((preset) => (
               <ColorSwatchPicker.Item key={preset} color={preset}>
