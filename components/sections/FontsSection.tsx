@@ -6,43 +6,9 @@ import { useI18n } from "@/context/I18nContext";
 import { FONTS, TYPE_SCALES, buildTypeSystem, formatPx } from "@/lib/presets";
 import { SectionShell } from "@/components/ui/SectionShell";
 import { ControlRow } from "@/components/ui/ControlRow";
+import { OptionList } from "@/components/ui/OptionList";
 import { RadioCardGroup } from "@/components/ui/RadioCardGroup";
 import type { FontKey } from "@/types/design";
-
-function fontCardOptions(
-  state: { headlineFont: FontKey; bodyFont: FontKey },
-  mode: "headline" | "body",
-  labels: { adopted: string; supportsArabic: string; latinOnly: string },
-) {
-  return FONTS.map((font) => {
-    const active = mode === "headline" ? state.headlineFont : state.bodyFont;
-    return {
-      value: font.key,
-      label: font.label,
-      meta: font.supportsArabic ? "AR" : "EN",
-      preview: (
-        <span
-          aria-hidden="true"
-          className="flex h-11 items-center justify-center border border-app-border bg-white text-app-text"
-          style={{
-            borderRadius: "6px",
-            fontFamily: `var(${font.cssVar}), ${font.webFallbacks.join(", ")}`,
-            fontSize: 20,
-            lineHeight: 1,
-          }}
-        >
-          أبجد Aa
-        </span>
-      ),
-      description:
-        active === font.key
-          ? labels.adopted
-          : font.supportsArabic
-            ? labels.supportsArabic
-            : labels.latinOnly,
-    };
-  });
-}
 
 const scaleOptions = TYPE_SCALES.map((scale) => ({
   value: scale.key,
@@ -51,12 +17,15 @@ const scaleOptions = TYPE_SCALES.map((scale) => ({
   description: scale.note,
 }));
 
+/**
+ * Font step. The families are listed as compact rows: each row shows the real
+ * specimen in that face, so the sample itself explains the choice and no
+ * decorative card is needed.
+ */
 export function FontsSection({
-  index,
   iconSize,
   stroke,
 }: {
-  index: number;
   iconSize: number;
   stroke: number;
 }) {
@@ -64,25 +33,38 @@ export function FontsSection({
   const { t } = useI18n();
   const copy = t.sections.fonts;
   const type = buildTypeSystem(state.typeScale);
-  const labels = {
-    adopted: copy.adopted,
-    supportsArabic: copy.supportsArabic,
-    latinOnly: copy.latinOnly,
-  };
+
+  const fontRows = () =>
+    FONTS.map((font) => ({
+      value: font.key,
+      label: font.label,
+      meta: font.supportsArabic ? copy.supportsArabic : copy.latinOnly,
+      leading: (
+        <span
+          className="flex h-8 w-11 items-center justify-center rounded-[5px] border border-app-border bg-app-muted-bg text-app-text"
+          style={{
+            fontFamily: `var(${font.cssVar}), ${font.webFallbacks.join(", ")}`,
+            fontSize: 17,
+            lineHeight: 1,
+          }}
+        >
+          أبجد
+        </span>
+      ),
+    }));
 
   return (
     <SectionShell
       id="fonts"
-      index={index}
       title={t.sectionMeta.fonts.title}
       description={t.sectionMeta.fonts.description}
       icon={<Type size={iconSize} strokeWidth={stroke} aria-hidden="true" />}
     >
       <ControlRow label={copy.headlineLabel} hint={copy.headlineHint}>
-        <RadioCardGroup<FontKey>
+        <OptionList<FontKey>
           legend={copy.headlineLegend}
           name="headlineFont"
-          options={fontCardOptions(state, "headline", labels)}
+          options={fontRows()}
           value={state.headlineFont}
           onChange={(value) => dispatch({ type: "setHeadlineFont", value })}
           columns={2}
@@ -90,10 +72,10 @@ export function FontsSection({
       </ControlRow>
 
       <ControlRow label={copy.bodyLabel} hint={copy.bodyHint}>
-        <RadioCardGroup<FontKey>
+        <OptionList<FontKey>
           legend={copy.bodyLegend}
           name="bodyFont"
-          options={fontCardOptions(state, "body", labels)}
+          options={fontRows()}
           value={state.bodyFont}
           onChange={(value) => dispatch({ type: "setBodyFont", value })}
           columns={2}

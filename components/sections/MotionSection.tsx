@@ -17,11 +17,9 @@ const DEMO_OFFSETS: Record<MotionKey, string> = {
 };
 
 export function MotionSection({
-  index,
   iconSize,
   stroke,
 }: {
-  index: number;
   iconSize: number;
   stroke: number;
 }) {
@@ -33,7 +31,6 @@ export function MotionSection({
   return (
     <SectionShell
       id="motion"
-      index={index}
       title={t.sectionMeta.motion.title}
       description={t.sectionMeta.motion.description}
       icon={<Zap size={iconSize} strokeWidth={stroke} aria-hidden="true" />}

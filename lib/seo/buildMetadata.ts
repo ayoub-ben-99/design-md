@@ -15,16 +15,10 @@ function absoluteUrl(path: string): string {
   return new URL(path, SITE.baseUrl).toString();
 }
 
-const LANGUAGE_ALTERNATES = {
-  ar: "?lang=ar",
-  en: "?lang=en",
-  "x-default": "?lang=ar",
-} as const;
-
 /**
- * Single place that builds every page's metadata. The page itself is
- * bilingual through the interface language switch, so hreflang alternates
- * point at the same URL with an explicit `lang` query marker.
+ * Single place that builds every page's metadata. Each route exists once per
+ * locale under `/[locale]/…`, so canonical and hreflang point at real URLs, and
+ * the alternate locale is a sibling path rather than a query marker.
  */
 export function buildMetadata({
   title,
@@ -34,13 +28,15 @@ export function buildMetadata({
   noIndex = false,
   keywords,
 }: PageMetaInput): Metadata {
-  const canonical = absoluteUrl(path);
+  const localized = (target: Locale) =>
+    absoluteUrl(`/${target}${path === "/" ? "" : path}`);
+  const canonical = localized(locale);
   const ogImage = absoluteUrl("/opengraph-image");
   const languages: Record<string, string> = {};
   for (const key of LOCALES) {
-    languages[key] = `${canonical}${LANGUAGE_ALTERNATES[key]}`;
+    languages[key] = localized(key);
   }
-  languages["x-default"] = `${canonical}${LANGUAGE_ALTERNATES["x-default"]}`;
+  languages["x-default"] = localized("ar");
 
   return {
     metadataBase: new URL(SITE.baseUrl),

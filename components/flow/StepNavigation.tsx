@@ -8,7 +8,9 @@ import {
   RESULTS_PATH,
   STEP_BY_ID,
   STEP_COUNT,
+  href,
   stepAt,
+  stepHref,
 } from "@/lib/steps/registry";
 import type { SectionId } from "@/lib/presets";
 
@@ -21,7 +23,7 @@ interface StepNavigationProps {
  * distinct primary button, matching the "design.md" call to action on home.
  */
 export function StepNavigation({ stepId }: StepNavigationProps) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const step = STEP_BY_ID[stepId];
   const previous = stepAt(step.index - 1);
   const next = stepAt(step.index + 1);
@@ -34,7 +36,7 @@ export function StepNavigation({ stepId }: StepNavigationProps) {
     >
       {previous ? (
         <AppLinkButton
-          href={previous.path}
+          href={stepHref(previous, locale)}
           variant="secondary"
           icon={
             <ArrowLeft
@@ -55,7 +57,7 @@ export function StepNavigation({ stepId }: StepNavigationProps) {
 
       {isLast ? (
         <AppLinkButton
-          href={RESULTS_PATH}
+          href={href(locale, RESULTS_PATH)}
           variant="primary"
           className="ms-auto"
           icon={<Check size={16} strokeWidth={2} aria-hidden="true" />}
@@ -64,7 +66,7 @@ export function StepNavigation({ stepId }: StepNavigationProps) {
         </AppLinkButton>
       ) : (
         <AppLinkButton
-          href={next ? next.path : LAST_STEP.path}
+          href={stepHref(next ?? LAST_STEP, locale)}
           variant="primary"
           className="ms-auto"
           iconAfter={

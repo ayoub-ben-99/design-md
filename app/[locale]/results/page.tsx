@@ -1,11 +1,17 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { ResultsContent } from "@/components/flow/ResultsContent";
 import { buildMetadata } from "@/lib/seo/buildMetadata";
-import { getLocale } from "@/lib/seo/locale";
 import { getDictionary } from "@/lib/i18n";
+import { isLocale } from "@/lib/locale";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const locale = await getLocale();
+interface PageProps {
+  params: Promise<{ locale: string }>;
+}
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { locale } = await params;
+  if (!isLocale(locale)) return {};
   const t = await getDictionary(locale);
   return buildMetadata({
     title: `${t.home.resultHeading} — ${t.meta.title}`,
@@ -15,6 +21,8 @@ export async function generateMetadata(): Promise<Metadata> {
   });
 }
 
-export default function ResultsPage() {
+export default async function ResultsPage({ params }: PageProps) {
+  const { locale } = await params;
+  if (!isLocale(locale)) notFound();
   return <ResultsContent />;
 }

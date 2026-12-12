@@ -1,22 +1,30 @@
 "use client";
 
 import { useCallback } from "react";
-import { useDesign } from "@/context/DesignContext";
-import { dirForLocale, type Locale } from "@/lib/locale";
+import { usePathname, useRouter } from "next/navigation";
+import { LOCALE_COOKIE, localizePath, type Locale } from "@/lib/locale";
 
 /**
- * Changes the interface language, writes it straight to <html> for instant
- * visual feedback, and lets the context persist it (cookie + localStorage).
+ * Switches the interface language by navigating to the same page in the other
+ * locale (`/ar/step/fonts` → `/en/step/fonts`). Because the language is part of
+ * the URL, the server renders the full translation immediately instead of
+ * waiting for a client-side dictionary swap.
  */
 export function useLocaleSwitch(): (locale: Locale) => void {
-  const { dispatch } = useDesign();
+  const router = useRouter();
+  const pathname = usePathname();
 
   return useCallback(
     (locale: Locale) => {
-      dispatch({ type: "setLocale", value: locale });
-      document.documentElement.lang = locale;
-      document.documentElement.dir = dirForLocale(locale);
+      try {
+        document.cookie = `${LOCALE_COOKIE}=${locale};path=/;max-age=${
+          60 * 60 * 24 * 365
+        };samesite=lax`;
+      } catch {
+        /* Cookies can be blocked; the navigation itself still switches language. */
+      }
+      router.push(localizePath(pathname || "/", locale));
     },
-    [dispatch],
+    [router, pathname],
   );
 }

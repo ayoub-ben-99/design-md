@@ -27,11 +27,9 @@ const SAMPLE_ICONS = [
 ] as const;
 
 export function IconsSection({
-  index,
   iconSize,
   stroke,
 }: {
-  index: number;
   iconSize: number;
   stroke: number;
 }) {
@@ -42,7 +40,6 @@ export function IconsSection({
   return (
     <SectionShell
       id="icons"
-      index={index}
       title={t.sectionMeta.icons.title}
       description={t.sectionMeta.icons.description}
       icon={<Shapes size={iconSize} strokeWidth={stroke} aria-hidden="true" />}

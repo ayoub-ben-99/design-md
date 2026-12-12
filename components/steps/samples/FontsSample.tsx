@@ -1,11 +1,10 @@
 "use client";
 
 import { useDesign } from "@/context/DesignContext";
-import { useI18n } from "@/context/I18nContext";
 import { usePreviewCopy } from "@/hooks/usePreviewCopy";
-import { FONT_BY_KEY, TYPE_SCALE_BY_KEY, buildTypeSystem } from "@/lib/presets";
+import { FONT_BY_KEY, buildTypeSystem } from "@/lib/presets";
 import { interpolate } from "@/lib/locale";
-import { SampleCanvas, SampleFrame } from "@/components/steps/samples/SampleFrame";
+import { SampleCanvas } from "@/components/steps/samples/SampleFrame";
 
 /**
  * Result sample for the typography step: the real heading and body specimens
@@ -13,20 +12,15 @@ import { SampleCanvas, SampleFrame } from "@/components/steps/samples/SampleFram
  */
 export function FontsSample() {
   const { state } = useDesign();
-  const { t } = useI18n();
   const c = usePreviewCopy();
   const heading = FONT_BY_KEY[state.headlineFont];
   const body = FONT_BY_KEY[state.bodyFont];
-  const scale = TYPE_SCALE_BY_KEY[state.typeScale];
   const type = buildTypeSystem(state.typeScale);
   const sizePx = (token: string) =>
     `${type.sizes.find((size) => size.token === token)?.px ?? 0}px`;
 
   return (
-    <SampleFrame
-      label={t.steps.sampleFonts}
-      token={`${scale.ratio} · ${scale.label}`}
-    >
+    <SampleCanvas>
       <SampleCanvas>
         <div className="min-w-0">
           <p
@@ -90,6 +84,6 @@ export function FontsSample() {
           </dl>
         </div>
       </SampleCanvas>
-    </SampleFrame>
+    </SampleCanvas>
   );
 }

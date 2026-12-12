@@ -3,7 +3,7 @@
 import { useDesign } from "@/context/DesignContext";
 import { useI18n } from "@/context/I18nContext";
 import { SPACING_BY_KEY } from "@/lib/presets";
-import { SampleCanvas, SampleFrame } from "@/components/steps/samples/SampleFrame";
+import { SampleCanvas } from "@/components/steps/samples/SampleFrame";
 
 /**
  * Result sample for the spacing step: the real scale as measured bars plus a
@@ -16,7 +16,7 @@ export function SpacingSample() {
   const max = Math.max(...spacing.scale.map((step) => step.px));
 
   return (
-    <SampleFrame label={t.steps.sampleSpacing} token={`${spacing.multiplier}×`}>
+    <SampleCanvas>
       <SampleCanvas>
         <ul className="flex items-end gap-1.5">
           {spacing.scale.map((step) => (
@@ -57,6 +57,6 @@ export function SpacingSample() {
           </code>
         </div>
       </SampleCanvas>
-    </SampleFrame>
+    </SampleCanvas>
   );
 }

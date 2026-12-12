@@ -1,25 +1,20 @@
 "use client";
 
 import { useDesign } from "@/context/DesignContext";
-import { useI18n } from "@/context/I18nContext";
 import { usePreviewCopy } from "@/hooks/usePreviewCopy";
 import { BORDER_BY_KEY, RADIUS_BY_KEY } from "@/lib/presets";
 import { buttonStyleLookup } from "@/components/preview/previewStyles";
-import { SampleCanvas, SampleFrame } from "@/components/steps/samples/SampleFrame";
+import { SampleCanvas, SampleToken } from "@/components/steps/samples/SampleFrame";
 
 /** Result sample for the radii step: button, card and input at the real radii. */
 export function RadiiSample() {
   const { state } = useDesign();
-  const { t } = useI18n();
   const c = usePreviewCopy();
   const radius = RADIUS_BY_KEY[state.radius];
   const border = BORDER_BY_KEY[state.borderWidth];
 
   return (
-    <SampleFrame
-      label={t.steps.sampleRadii}
-      token={`${radius.value} · ${border.value}`}
-    >
+    <SampleCanvas>
       <SampleCanvas>
         <div className="flex flex-wrap items-center gap-2">
           <button
@@ -72,7 +67,8 @@ export function RadiiSample() {
             {c.emailPlaceholder}
           </div>
         </div>
+        <SampleToken value={`border-radius: ${radius.value} · border-width: ${border.value}`} />
       </SampleCanvas>
-    </SampleFrame>
+    </SampleCanvas>
   );
 }

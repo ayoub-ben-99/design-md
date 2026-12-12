@@ -23,11 +23,9 @@ function styleClasses(style: ButtonStyleKey): string {
 }
 
 export function ButtonsSection({
-  index,
   iconSize,
   stroke,
 }: {
-  index: number;
   iconSize: number;
   stroke: number;
 }) {
@@ -38,7 +36,6 @@ export function ButtonsSection({
   return (
     <SectionShell
       id="buttons"
-      index={index}
       title={t.sectionMeta.buttons.title}
       description={t.sectionMeta.buttons.description}
       icon={

@@ -1,4 +1,5 @@
 import { SECTIONS, type SectionId } from "@/lib/presets";
+import type { Locale } from "@/lib/locale";
 import type { StepDescriptor } from "@/lib/steps/types";
 import { FontsSample } from "@/components/steps/samples/FontsSample";
 import { ColorsSample } from "@/components/steps/samples/ColorsSample";
@@ -33,6 +34,16 @@ export const STEPS: readonly StepDescriptor[] = SECTIONS.map((section, position)
 });
 
 export const STEP_COUNT = STEPS.length;
+
+/** Locale-aware route for a step, e.g. `/en/step/fonts`. */
+export function stepHref(step: StepDescriptor, locale: Locale): string {
+  return `/${locale}${step.path}`;
+}
+
+/** Locale-aware route for a locale-free path, e.g. `/en/results`. */
+export function href(locale: Locale, path = "/"): string {
+  return `/${locale}${path === "/" ? "" : path}`;
+}
 export const FIRST_STEP = STEPS[0];
 export const LAST_STEP = STEPS[STEPS.length - 1];
 export const RESULTS_PATH = "/results";
