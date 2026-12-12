@@ -42,6 +42,8 @@ export interface UiStrings {
     appliedHeading: string;
     appliedBody: string;
     appliedSecondary: string;
+    /** Label over the specimen card in the applied layer. */
+    appliedSample: string;
     resultHeading: string;
     resultBody: string;
     fileHeading: string;

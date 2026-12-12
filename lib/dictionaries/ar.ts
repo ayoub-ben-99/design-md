@@ -27,11 +27,12 @@ export const ar: UiStrings = {
     showcaseTitle: "المصدر، الملف، الواجهة",
     stageDocument: "Markdown",
     stageApplied: "مطبَّق",
-    showcaseHint: "اسحب المفتاح أو استخدم الأسهم لتحويل التركيز بين النصفين.",
+    showcaseHint: "اسحب للكشف بين الملف والواجهة.",
     appliedBadge: "Ocean",
     appliedHeading: "ابنِ النظام",
     appliedBody: "كل قرار يصل إلى ملف واحد يتبعه وكيل البرمجة حرفيا.",
     appliedSecondary: "معاينة",
+    appliedSample: "عيّنة",
     resultHeading: "ملف واحد واضح",
     resultBody:
       "كل قرار تكتبه في الخطوات يظهر في design.md كجدول أو كتلة كود أو قاعدة. لا عموميات ولا خيارات مفتوحة.",
