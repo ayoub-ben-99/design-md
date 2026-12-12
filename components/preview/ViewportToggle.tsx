@@ -24,7 +24,10 @@ interface ViewportToggleProps {
 /** Desktop / mobile width switch for the live preview. */
 export function ViewportToggle({ value, onChange, labels }: ViewportToggleProps) {
   return (
-    <div className="hidden items-center gap-1 rounded-[var(--app-radius-control)] border border-border bg-surface p-0.5 sm:flex">
+    <div
+      role="group"
+      className="flex items-center gap-0.5 rounded-[7px] border border-border bg-surface p-0.5"
+    >
       {OPTIONS.map(({ key, icon: Icon }) => (
         <button
           key={key}

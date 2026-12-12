@@ -3,7 +3,9 @@
 import { useRef } from "react";
 import { ArrowLeft, ArrowRight, Sparkles } from "lucide-react";
 import { useDesign } from "@/context/DesignContext";
+import { useI18n } from "@/context/I18nContext";
 import { usePreviewCopy } from "@/hooks/usePreviewCopy";
+import { resolveDirection } from "@/lib/theme";
 import { gsap, prefersReducedMotion, useGSAP } from "@/lib/gsap";
 import { MOTION_BY_KEY } from "@/lib/presets";
 import { cardSurface } from "@/components/preview/previewStyles";
@@ -16,11 +18,13 @@ interface PreviewCardProps {
 /** Card sample. A shadow change pulses the card with a short lift. */
 export function PreviewCard({ onOpenDialog }: PreviewCardProps) {
   const { state } = useDesign();
+  const { locale } = useI18n();
   const c = usePreviewCopy();
   const motion = MOTION_BY_KEY[state.motion];
   const iconProps = { size: state.iconSize, strokeWidth: state.iconStroke };
   // The arrow points along the design's reading direction.
-  const Arrow = state.direction === "rtl" ? ArrowLeft : ArrowRight;
+  const Arrow =
+    resolveDirection(state.direction, locale) === "rtl" ? ArrowLeft : ArrowRight;
   const scope = useRef<HTMLElement>(null);
 
   useGSAP(

@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef } from "react";
+import { usePathname } from "next/navigation";
 import { gsap, prefersReducedMotion, useGSAP } from "@/lib/gsap";
 import { useI18n } from "@/context/I18nContext";
 import { useDesign } from "@/context/DesignContext";
@@ -30,7 +31,17 @@ export function StepPage({ stepId }: StepPageProps) {
   const step = STEP_BY_ID[stepId];
   const meta = t.sectionMeta[stepId];
   const scope = useRef<HTMLDivElement>(null);
+  const pathname = usePathname();
   useFlowKeyboard(stepId);
+
+  /*
+   * Steps always advance to the next route in the same order, so the browser
+   * cannot tell us whether the reader went forward or back. The step index
+   * can: a rise from below reads as moving on, a settle from above as
+   * returning, and the eye gets the direction before the headline is read.
+   */
+  const previousIndex = useRef<number | null>(null);
+  const fromBelow = previousIndex.current === null || step.index >= previousIndex.current;
 
   /*
    * A step change is a context switch, not a page load, so the transition is
@@ -40,19 +51,41 @@ export function StepPage({ stepId }: StepPageProps) {
    */
   useGSAP(
     () => {
-      if (!scope.current || prefersReducedMotion() || state.motion === "none") return;
-      const tween = gsap.from(scope.current, {
-        y: 8,
-        opacity: 0.35,
-        duration: 0.22,
-        ease: "power2.out",
-        clearProps: "transform,opacity",
-      });
-      return () => {
-        tween.kill();
-      };
+      const root = scope.current;
+      if (!root || prefersReducedMotion() || state.motion === "none") return;
+      const blocks = root.querySelectorAll<HTMLElement>("[data-step-reveal]");
+
+      const ctx = gsap.context(() => {
+        /* The blocks rise in reading order. The offset is small and staggered
+           tightly so nine files of chrome never feel like a slideshow. */
+        gsap.fromTo(
+          blocks,
+          { y: fromBelow ? 14 : -10, opacity: 0.3 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.34,
+            stagger: 0.045,
+            ease: "power3.out",
+            clearProps: "transform,opacity",
+          },
+        );
+        /* The headline arrives a touch later than its number, which is what
+           makes the top of the page feel assembled rather than stamped. */
+        const title = root.querySelector<HTMLElement>("[data-step-title]");
+        if (title) {
+          gsap.fromTo(
+            title,
+            { y: fromBelow ? 10 : -6, opacity: 0 },
+            { y: 0, opacity: 1, duration: 0.4, delay: 0.05, ease: "power3.out", clearProps: "transform,opacity" },
+          );
+        }
+      }, root);
+
+      previousIndex.current = step.index;
+      return () => ctx.revert();
     },
-    { scope, dependencies: [stepId], revertOnUpdate: true },
+    { scope, dependencies: [pathname, step.index], revertOnUpdate: true },
   );
 
   return (
@@ -66,7 +99,7 @@ export function StepPage({ stepId }: StepPageProps) {
           {String(step.index).padStart(2, "0")} / {String(STEP_COUNT).padStart(2, "0")}
         </span>
         {/* display-md: 32px / 500 / -1px tracking */}
-        <h1 className="mt-2 text-[clamp(1.9rem,3.4vw,2rem)] font-medium leading-[1.08] tracking-[-0.045em] text-foreground">
+        <h1 data-step-title className="mt-2 text-[clamp(1.9rem,3.4vw,2rem)] font-medium leading-[1.08] tracking-[-0.045em] text-foreground">
           {meta.title}
         </h1>
         <p className="mt-2.5 max-w-prose text-[14px] leading-[1.35] tracking-[-0.01em] text-muted">

@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
-import { fontVariables } from "@/lib/fonts";
+/* Registers every offered family with @fontsource. Imported for the side
+ * effect: it defines the @font-face rules, nothing to pass down. */
+import "@/lib/fonts";
 import "./globals.css";
 
 /**
@@ -8,7 +10,7 @@ import "./globals.css";
  * owned by `app/[locale]/layout.tsx`, which knows the language.
  */
 export default function RootLayout({ children }: { children: ReactNode }) {
-  return <body className={`${fontVariables} min-h-dvh antialiased`}>{children}</body>;
+  return <body className="min-h-dvh antialiased">{children}</body>;
 }
 
 export const metadata = {

@@ -4,12 +4,22 @@ import type { Locale } from "@/lib/locale";
 export type FontKey =
   | "inter"
   | "poppins"
+  | "dmSans"
+  | "manrope"
+  | "spaceGrotesk"
+  | "outfit"
+  | "playfairDisplay"
+  | "lora"
+  | "fraunces"
+  | "jetBrainsMono"
+  | "firaCode"
   | "cairo"
   | "tajawal"
+  | "almarai"
   | "ibmPlexSansArabic"
-  | "spaceGrotesk"
-  | "playfairDisplay"
-  | "jetBrainsMono";
+  | "alexandria"
+  | "notoKufiArabic"
+  | "readexPro";
 
 export type TypeScaleKey = "small" | "medium" | "large";
 
@@ -36,7 +46,13 @@ export type PaletteId =
   | "forest"
   | "violet"
   | "brutal"
-  | "rose";
+  | "rose"
+  | "red"
+  | "amber"
+  | "cyan"
+  | "magenta"
+  | "lime"
+  | "mono";
 
 export type PaletteSelection = PaletteId | "custom";
 
@@ -59,6 +75,15 @@ export type IconStroke = 1 | 1.5 | 2;
 export type IconSize = 16 | 20 | 24;
 
 export type Direction = "rtl" | "ltr";
+/** "auto" follows each reader's own language: RTL for Arabic, LTR otherwise. */
+export type DirectionMode = Direction | "auto";
+
+/**
+ * How far the canvas and surfaces are pulled toward the primary color.
+ * `neutral` keeps them pure black/white; the others stay *subtle* so text
+ * contrast survives.
+ */
+export type SurfaceTint = "neutral" | "subtle" | "tinted";
 
 export type ContainerWidth = 1024 | 1280 | 1440;
 
@@ -83,7 +108,8 @@ export interface DesignState {
   motion: MotionKey;
   iconStroke: IconStroke;
   iconSize: IconSize;
-  direction: Direction;
+  direction: DirectionMode;
+  surfaceTint: SurfaceTint;
   container: ContainerWidth;
   columns: GridColumns;
 }
@@ -106,7 +132,8 @@ export type DesignAction =
   | { type: "setMotion"; value: MotionKey }
   | { type: "setIconStroke"; value: IconStroke }
   | { type: "setIconSize"; value: IconSize }
-  | { type: "setDirection"; value: Direction }
+  | { type: "setDirection"; value: DirectionMode }
+  | { type: "setSurfaceTint"; value: SurfaceTint }
   | { type: "setContainer"; value: ContainerWidth }
   | { type: "setColumns"; value: GridColumns }
   | { type: "hydrate"; state: DesignState }
