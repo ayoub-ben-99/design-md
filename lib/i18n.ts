@@ -162,6 +162,7 @@ export interface UiStrings {
     next: string;
     toResults: string;
     backHome: string;
+    keyboardHint: string;
     review: string;
     sampleFonts: string;
     sampleColors: string;

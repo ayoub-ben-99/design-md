@@ -32,7 +32,7 @@ export function StepNavigation({ stepId }: StepNavigationProps) {
   return (
     <nav
       aria-label={t.steps.progressLabel}
-      className="flex flex-wrap items-center gap-2 border-t border-border pt-3"
+      className="flex flex-wrap items-center gap-2"
     >
       {previous ? (
         <AppLinkButton

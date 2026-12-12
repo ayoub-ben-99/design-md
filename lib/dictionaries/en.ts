@@ -217,6 +217,7 @@ export const en: UiStrings = {
     next: "Next",
     toResults: "To the result",
     backHome: "Home",
+    keyboardHint: "move between steps",
     review: "Review",
     sampleFonts: "Font sample",
     sampleColors: "Color sample",

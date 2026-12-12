@@ -265,9 +265,9 @@ export function generateDesignMd(state: DesignState): string {
   push(`| \`--radius-xs\` | ${scaledRadius(state, 0.5)} | Small fields and badges |`);
   push(`| \`--radius-sm\` | ${scaledRadius(state, 0.75)} | Inner controls |`);
   push(`| \`--radius-base\` | ${radius.value} | Buttons and inputs |`);
-  push(`| \`--radius-lg\` | ${scaledRadius(state, 1.5)} | Cards |`);
-  push(`| \`--radius-xl\` | ${scaledRadius(state, 2)} | Dialogs |`);
-  push("| `--radius-pill` | 9999px | Badges and avatars |");
+  push(`| \`--radius-lg\` | ${scaledRadius(state, 1.5)} | Inner panels |`);
+  push(`| \`--radius-card\` | ${scaledRadius(state, 2.5)} | Cards and dialogs |`);
+  push("| `--radius-pill` | 9999px | Buttons, badges and avatars |");
   push();
   push(`Default radius: **${radius.label}** (\`${radius.value}\`).`);
   push();

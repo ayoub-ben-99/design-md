@@ -11,6 +11,8 @@ import { SectionPicker } from "@/components/flow/SectionPicker";
 import { StickySample } from "@/components/flow/StickySample";
 import { MdExcerptPanel } from "@/components/flow/MdExcerptPanel";
 import { STEP_BY_ID, STEP_COUNT } from "@/lib/steps/registry";
+import { useFlowKeyboard } from "@/hooks/useFlowKeyboard";
+import { FlowKeyboardHint } from "@/components/flow/FlowKeyboardHint";
 
 interface StepPageProps {
   stepId: SectionId;
@@ -28,15 +30,21 @@ export function StepPage({ stepId }: StepPageProps) {
   const step = STEP_BY_ID[stepId];
   const meta = t.sectionMeta[stepId];
   const scope = useRef<HTMLDivElement>(null);
+  useFlowKeyboard(stepId);
 
+  /*
+   * A step change is a context switch, not a page load, so the transition is
+   * deliberately short: one quick lift of the whole column. Animating four
+   * separate blocks over 450ms with a stagger made every Next click feel like
+   * waiting, which is the opposite of what this is meant to communicate.
+   */
   useGSAP(
     () => {
       if (!scope.current || prefersReducedMotion() || state.motion === "none") return;
-      const tween = gsap.from(scope.current.querySelectorAll("[data-step-reveal]"), {
-        y: 12,
-        opacity: 0,
-        duration: 0.45,
-        stagger: 0.06,
+      const tween = gsap.from(scope.current, {
+        y: 8,
+        opacity: 0.35,
+        duration: 0.22,
         ease: "power2.out",
         clearProps: "transform,opacity",
       });
@@ -48,7 +56,7 @@ export function StepPage({ stepId }: StepPageProps) {
   );
 
   return (
-    <div ref={scope} className="pb-6">
+    <div ref={scope} className="pb-8">
       <div className="mt-6">
         <StepProgress current={step.index} />
       </div>
@@ -88,8 +96,11 @@ export function StepPage({ stepId }: StepPageProps) {
         </div>
       </details>
 
-      <div className="mt-6">
+      {/* Sticky footer: "Next" is the one control used on every page, so it
+          stays within reach instead of sitting below a long options column. */}
+      <div className="sticky bottom-0 z-20 -mx-4 mt-6 border-t border-border bg-background/85 px-4 py-3 backdrop-blur-md sm:-mx-6 sm:px-6">
         <StepNavigation stepId={stepId} />
+        <FlowKeyboardHint />
       </div>
     </div>
   );

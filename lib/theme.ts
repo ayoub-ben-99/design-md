@@ -183,11 +183,18 @@ export function buildThemeVars(state: DesignState): CssVars {
     "--tracking-normal": "0em",
     "--tracking-wide": "0.02em",
 
+    /*
+     * Only the *base* radius can become a true pill. When it does, the derived
+     * steps must stay finite: a card at 9999px turns into an oval, which is
+     * exactly the bug this guards against. So the family caps at a large but
+     * finite value and the pill is opt-in through --radius-pill alone.
+     */
     "--radius-xs": scaleRadius(state.radius, 0.5),
     "--radius-sm": scaleRadius(state.radius, 0.75),
     "--radius-base": radius.value,
     "--radius-lg": scaleRadius(state.radius, 1.5),
     "--radius-xl": scaleRadius(state.radius, 2),
+    "--radius-card": radius.key === "full" ? "30px" : scaleRadius(state.radius, 2.5),
     "--radius-pill": "9999px",
 
     "--border-width": border.value,

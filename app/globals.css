@@ -84,6 +84,14 @@
   --radius: 0.9375rem; /* 15px */
   --field-radius: 0.625rem; /* 10px */
 
+  /*
+   * Menus and popovers. HeroUI derives these as min(32px, radius*2/3), which on
+   * a short list renders as a near-circle. Framer's menus are squircles: a
+   * rounded rectangle with a settled corner, never a capsule.
+   */
+  --radius-popover: 12px;
+  --radius-item: 8px;
+
   /* ---- Scrollbars ------------------------------------------------------- */
   --scrollbar-thumb: oklch(1 0 0 / 0.14);
   --scrollbar-track: transparent;
@@ -100,6 +108,24 @@
  * accent stays reserved for links and focus, per the Framer rules.
  */
 @layer components {
+  /*
+   * HeroUI sizes popovers as min(32px, …). A two-item list then reads as a
+   * circle. Framer's menus are squircles — a rounded rectangle with a settled
+   * corner — so the radius is fixed here instead of derived from the scale.
+   */
+  .select__popover,
+  .popover,
+  .combo-box__popover,
+  .dropdown__popover,
+  .autocomplete__popover {
+    border-radius: var(--radius-popover);
+  }
+
+  .list-box__item,
+  .menu__item {
+    border-radius: var(--radius-item);
+  }
+
   .button--primary {
     --button-bg: var(--foreground);
     --button-bg-hover: oklch(1 0 0 / 0.92);
@@ -193,7 +219,7 @@
   --color-ds-border-strong: var(--color-border-strong-ds);
 
   --radius-ds-base: var(--radius-base);
-  --radius-ds-lg: var(--radius-lg);
+  --radius-ds-lg: var(--radius-card);
   --radius-ds-sm: var(--radius-sm);
   --shadow-ds-card: var(--shadow-card);
   --shadow-ds-dialog: var(--shadow-dialog);

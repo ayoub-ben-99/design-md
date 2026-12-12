@@ -6,15 +6,18 @@ import { OutputPreview } from "@/components/home/OutputPreview";
 import { SectionLabel } from "@/components/home/SectionLabel";
 import { useI18n } from "@/context/I18nContext";
 
-/** Home page body: hero, the nine steps, and the real output preview. */
+/**
+ * Home body. Two blocks only: the statement, then proof — the steps you will
+ * take on one side, the real file they produce on the other.
+ */
 export function HomeContent() {
   const { t } = useI18n();
 
   return (
-    <div className="pb-6">
+    <div className="pb-10">
       <HomeHero />
 
-      <div className="mt-10 grid gap-8 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:items-start">
+      <div className="mt-14 grid gap-8 lg:mt-16 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:items-start lg:gap-10">
         <section aria-labelledby="steps-heading">
           <SectionLabel id="steps-heading" text={t.home.stepsTitle} hint={t.home.stepsHint} />
           <div className="mt-3">
@@ -31,29 +34,8 @@ export function HomeContent() {
           <div className="mt-3">
             <OutputPreview />
           </div>
-          <dl className="mt-4 grid gap-3 sm:grid-cols-2">
-            {[
-              { title: t.home.resultHeading, body: t.home.resultBody },
-              { title: t.home.fileHeading, body: t.home.fileBody },
-            ].map((item) => (
-              <div
-                key={item.title}
-                className="border border-border bg-surface p-3"
-                style={{ borderRadius: "var(--app-radius-panel)" }}
-              >
-                <dt className="text-[11px] font-bold text-foreground">{item.title}</dt>
-                <dd className="mt-1 text-[11px] leading-relaxed text-muted">{item.body}</dd>
-              </div>
-            ))}
-          </dl>
         </section>
       </div>
-
-      <p className="mt-8 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted">
-        <span>{t.home.badgeMinutes}</span>
-        <span aria-hidden="true">·</span>
-        <span>{t.home.badgeOffline}</span>
-      </p>
     </div>
   );
 }

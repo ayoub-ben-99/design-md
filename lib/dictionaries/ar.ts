@@ -217,6 +217,7 @@ export const ar: UiStrings = {
     next: "التالي",
     toResults: "إلى النتيجة",
     backHome: "الرئيسية",
+    keyboardHint: "للتنقل بين الخطوات",
     review: "مراجعة",
     sampleFonts: "عيّنة الخطوط",
     sampleColors: "عيّنة الألوان",
