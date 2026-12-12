@@ -184,12 +184,12 @@
 
 @theme inline {
   /*
-   * One family for the whole site. The builder chrome uses the same face the
-   * design uses — `--font-ds` is set from the chosen typeface at runtime, so
-   * picking Cairo sets the entire product in Cairo, not just the sample.
-   * Inter is the fallback for the first paint before a choice is restored.
+   * The product's own typeface. Deliberately *not* the design's: the builder is
+   * a measuring instrument, so its chrome must not move when the thing being
+   * measured changes. Every design choice lives in the preview's CSS variables
+   * and nowhere else.
    */
-  --font-sans: var(--font-ds, "Cairo"), "Cairo", "Inter", system-ui, sans-serif;
+  --font-sans: "Cairo", "Inter", system-ui, sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
 
   /* HeroUI semantic colors exposed to Tailwind utilities. */

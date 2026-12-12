@@ -22,8 +22,14 @@ import {
   TYPE_SCALES,
   buildColors,
 } from "@/lib/presets";
+import { activeMode } from "@/lib/theme";
 import { isLocale } from "@/lib/locale";
-import type { ColorValues, DesignAction, DesignState } from "@/types/design";
+import type {
+  ColorModeChoice,
+  ColorValues,
+  DesignAction,
+  DesignState,
+} from "@/types/design";
 
 interface KeyedOption<T extends string | number> {
   key: T;
@@ -34,6 +40,10 @@ function hasValue<T extends string | number>(
   value: unknown,
 ): value is T {
   return options.some((option) => option.key === value);
+}
+
+function isColorModeChoice(value: unknown): value is ColorModeChoice {
+  return value === "light" || value === "dark" || value === "both";
 }
 
 function hasScalar<T extends string | number>(
@@ -102,9 +112,16 @@ export function sanitizeState(value: unknown): DesignState | null {
     typeScale: hasValue(TYPE_SCALES, candidate.typeScale)
       ? candidate.typeScale
       : DEFAULT_STATE.typeScale,
-    colorMode: hasValue(COLOR_MODES, candidate.colorMode)
+    colorMode: isColorModeChoice(candidate.colorMode)
       ? candidate.colorMode
       : DEFAULT_STATE.colorMode,
+    /* Older saves have no `resolvedMode`; derive it so a "both" design still
+       opens on the half it last promised. */
+    resolvedMode: hasValue(COLOR_MODES, candidate.resolvedMode)
+      ? candidate.resolvedMode
+      : hasValue(COLOR_MODES, candidate.colorMode)
+        ? candidate.colorMode
+        : "light",
     paletteId,
     colors: { light, dark },
     shadow: hasValue(SHADOWS, candidate.shadow)
@@ -165,7 +182,18 @@ export function designReducer(
     case "setTypeScale":
       return { ...state, typeScale: action.value };
     case "setColorMode":
-      return { ...state, colorMode: action.value };
+      return {
+        ...state,
+        colorMode: action.value,
+        /* Picking a single mode makes it the one on screen; picking "both"
+           keeps whatever half is already showing. */
+        resolvedMode: action.value === "both" ? state.resolvedMode : action.value,
+      };
+    case "setResolvedMode":
+      /* Only a "both" design has two halves to switch between. */
+      return state.colorMode === "both"
+        ? { ...state, resolvedMode: action.value }
+        : state;
 
     case "applyPalette": {
       const palette = PALETTE_BY_ID[action.value];
@@ -179,7 +207,8 @@ export function designReducer(
 
     case "setColor": {
       if (!isHexColor(action.value)) return state;
-      const mode = state.colorMode;
+      /* Edit whichever half is on screen — under "both" that is resolvedMode. */
+      const mode = activeMode(state);
       return {
         ...state,
         paletteId: "custom",

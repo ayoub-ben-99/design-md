@@ -12,7 +12,7 @@ import {
 } from "react";
 import { DEFAULT_STATE, THEME_STORAGE_KEY } from "@/lib/presets";
 import { designReducer, sanitizeState } from "@/lib/designState";
-import { buildThemeVars } from "@/lib/theme";
+import { activeMode, buildThemeVars } from "@/lib/theme";
 
 import type {
   CSSVariableStyle,
@@ -110,22 +110,15 @@ export function DesignProvider({
   }, []);
 
   const vars = useMemo(() => buildThemeVars(state), [state]);
-
   /*
-   * The whole site speaks in the chosen family, so the document root carries it
-   * too. This is deliberately the *only* place the chrome takes a token from
-   * the design: colour and radius stay product chrome, or the builder would
-   * disappear into the thing it is measuring.
+   * `colorScheme` tells the browser which half to paint for native widgets
+   * (scrollbars, form controls). Under "both" it must follow the half on
+   * screen, not the word "both".
    */
-  useEffect(() => {
-    const family = vars["--font-body"];
-    if (typeof family === "string" && family.length > 0) {
-      document.documentElement.style.setProperty("--font-ds", family);
-    }
-  }, [vars]);
+  const scheme = activeMode(state);
   const varsStyle = useMemo(
-    () => ({ ...vars, colorScheme: state.colorMode }) as CSSVariableStyle,
-    [vars, state.colorMode],
+    () => ({ ...vars, colorScheme: scheme }) as CSSVariableStyle,
+    [vars, scheme],
   );
 
   const value = useMemo<DesignContextValue>(

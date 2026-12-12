@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
+import "@/lib/fonts";
+import "../globals.css";
 import { notFound } from "next/navigation";
 import { buildMetadata } from "@/lib/seo/buildMetadata";
 import { getDictionary } from "@/lib/i18n";

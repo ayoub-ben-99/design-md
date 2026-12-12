@@ -4,19 +4,30 @@ import { Check, Palette, X } from "lucide-react";
 import { useDesign } from "@/context/DesignContext";
 import { useI18n } from "@/context/I18nContext";
 import {
+  COLOR_MODE_CHOICES,
   COLOR_ROLES,
   COLOR_ROLE_LABELS,
   PALETTES,
   SURFACE_TINTS,
 } from "@/lib/presets";
-import { buildContrastPairs, currentColors, tintedColors } from "@/lib/theme";
+import {
+  activeMode,
+  buildContrastPairs,
+  currentColors,
+  tintedColors,
+} from "@/lib/theme";
 import { interpolate } from "@/lib/locale";
 import { cn } from "@/lib/cn";
 import { SectionShell } from "@/components/ui/SectionShell";
 import { ControlRow } from "@/components/ui/ControlRow";
 import { ColorRoleField } from "@/components/ui/ColorRoleField";
 import { RadioCardGroup } from "@/components/ui/RadioCardGroup";
-import type { ColorMode, PaletteId, SurfaceTint } from "@/types/design";
+import type {
+  ColorMode,
+  ColorModeChoice,
+  PaletteId,
+  SurfaceTint,
+} from "@/types/design";
 
 /**
  * Palettes, split into the two kinds a design system actually ships: brand
@@ -36,10 +47,18 @@ export function ColorsSection({
   const { state, dispatch } = useDesign();
   const { t } = useI18n();
   const copy = t.sections.colors;
+  /*
+   * Everything on this panel describes the half that is actually on screen.
+   * Under "both" that is `resolvedMode`, so the swatches, the palette strips and
+   * the contrast table always match the preview instead of a mode the reader
+   * cannot see.
+   */
   const colors = currentColors(state);
   const painted = tintedColors(state);
   const contrastPairs = buildContrastPairs(colors);
   const failing = contrastPairs.filter((pair) => !pair.report.passesAA).length;
+
+  const mode = activeMode(state);
 
   const paletteCard = (palette: (typeof PALETTES)[number]) => ({
     value: palette.id as PaletteId | "custom",
@@ -48,11 +67,11 @@ export function ColorsSection({
     preview: (
       <span className="flex h-8 overflow-hidden rounded-[5px] border border-black/10">
         {[
-          palette[state.colorMode].primary,
-          palette[state.colorMode].secondary,
-          palette[state.colorMode].accent,
-          palette[state.colorMode].background,
-          palette[state.colorMode].surface,
+          palette[mode as keyof Pick<typeof palette, "light" | "dark">].primary,
+          palette[mode as keyof Pick<typeof palette, "light" | "dark">].secondary,
+          palette[mode as keyof Pick<typeof palette, "light" | "dark">].accent,
+          palette[mode as keyof Pick<typeof palette, "light" | "dark">].background,
+          palette[mode as keyof Pick<typeof palette, "light" | "dark">].surface,
         ].map((color, i) => (
           <span
             key={i}
@@ -113,21 +132,37 @@ export function ColorsSection({
                 value: "custom" as const,
                 label: copy.custom,
                 meta: "hex",
+                /*
+                 * The custom card is the only one that comes alive: it paints
+                 * the role colors currently on screen, so a hand-picked set is
+                 * visible in the palette row instead of hiding behind a generic
+                 * rainbow that says nothing about the design.
+                 */
                 preview: (
-                  <span
-                    className="flex h-8 items-center justify-center rounded-[5px] border border-black/10 font-mono text-[9px] text-white"
-                    style={{
-                      background:
-                        "linear-gradient(90deg, #2563eb, #14b8a6, #f59e0b, #ef4444)",
-                    }}
-                  >
-                    HEX
+                  <span className="flex h-8 overflow-hidden rounded-[5px] border border-black/10">
+                    {[
+                      colors.primary,
+                      colors.secondary,
+                      colors.accent,
+                      colors.background,
+                      colors.surface,
+                      colors.text,
+                    ].map((color, i) => (
+                      <span
+                        key={i}
+                        className="block flex-1"
+                        style={{ backgroundColor: color }}
+                      />
+                    ))}
                   </span>
                 ),
               },
             ]}
             value={state.paletteId}
             onChange={(value) => {
+              /* "Custom" is not a palette: it is the admission that the current
+                 colors were hand-picked. Choosing it changes nothing, because
+                 the role fields below are already the editor. */
               if (value !== "custom") dispatch({ type: "applyPalette", value });
             }}
             columns={3}
@@ -166,32 +201,68 @@ export function ColorsSection({
       </ControlRow>
 
       <ControlRow label={copy.modeLabel} hint={copy.modeHint}>
-        <RadioCardGroup<ColorMode>
+        <RadioCardGroup<ColorModeChoice>
           legend={copy.modeLegend}
           name="colorMode"
-          options={(["light", "dark"] as const).map((mode) => ({
-            value: mode,
-            label: mode === "light" ? copy.light : copy.dark,
-            description: mode === "light" ? copy.lightHint : copy.darkHint,
-            preview: (
-              <span
-                className="flex h-8 items-center gap-1 rounded-[5px] border border-black/10 p-1.5"
-                style={{ backgroundColor: state.colors[mode].background }}
-              >
+          options={COLOR_MODE_CHOICES.map((choice) => {
+            const isBoth = choice === "both";
+            /* "Both" is drawn as the two halves side by side, so the promise
+               the option makes is visible rather than described. */
+            return {
+              value: choice,
+              label: isBoth
+                ? copy.both
+                : choice === "light"
+                  ? copy.light
+                  : copy.dark,
+              description: isBoth
+                ? copy.bothHint
+                : choice === "light"
+                  ? copy.lightHint
+                  : copy.darkHint,
+              preview: (
                 <span
-                  className="block h-3 w-3 rounded-full"
-                  style={{ backgroundColor: state.colors[mode].primary }}
-                />
-                <span
-                  className="block h-4 flex-1 rounded-[3px]"
-                  style={{ backgroundColor: state.colors[mode].surface }}
-                />
-              </span>
-            ),
-          }))}
+                  className="flex h-8 items-center gap-1 rounded-[5px] border border-black/10 p-1.5"
+                  style={{
+                    backgroundColor: isBoth
+                      ? state.colors.light.background
+                      : state.colors[choice as ColorMode].background,
+                  }}
+                >
+                  {isBoth ? (
+                    <>
+                      <span
+                        className="block h-4 flex-1 rounded-[3px]"
+                        style={{ backgroundColor: state.colors.light.surface }}
+                      />
+                      <span
+                        className="block h-4 flex-1 rounded-[3px] border border-black/10"
+                        style={{ backgroundColor: state.colors.dark.background }}
+                      />
+                    </>
+                  ) : (
+                    <>
+                      <span
+                        className="block h-3 w-3 rounded-full"
+                        style={{
+                          backgroundColor: state.colors[choice as ColorMode].primary,
+                        }}
+                      />
+                      <span
+                        className="block h-4 flex-1 rounded-[3px]"
+                        style={{
+                          backgroundColor: state.colors[choice as ColorMode].surface,
+                        }}
+                      />
+                    </>
+                  )}
+                </span>
+              ),
+            };
+          })}
           value={state.colorMode}
           onChange={(value) => dispatch({ type: "setColorMode", value })}
-          columns={2}
+          columns={3}
         />
       </ControlRow>
 
@@ -200,7 +271,7 @@ export function ColorsSection({
           <span>{copy.rolesLabel}</span>
           <span className="text-[10px] font-normal text-muted">
             {interpolate(copy.rolesMode, {
-              mode: state.colorMode === "light" ? copy.light : copy.dark,
+              mode: mode === "light" ? copy.light : copy.dark,
             })}
           </span>
         </p>

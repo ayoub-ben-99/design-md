@@ -3,7 +3,7 @@
 import { useDesign } from "@/context/DesignContext";
 import { useI18n } from "@/context/I18nContext";
 import { COLOR_ROLES, PALETTES } from "@/lib/presets";
-import { currentColors } from "@/lib/theme";
+import { activeMode, currentColors } from "@/lib/theme";
 import { SampleCanvas, SampleToken } from "@/components/steps/samples/SampleFrame";
 
 /**
@@ -60,7 +60,7 @@ export function ColorsSample() {
           />
           <span style={{ color: "var(--color-text)" }}>{t.steps.sampleContrast}</span>
           <span dir="ltr" className="ms-auto font-mono" style={{ color: "var(--color-muted)" }}>
-            {state.colorMode === "dark" ? "dark" : "light"}
+            {activeMode(state)}
           </span>
         </div>
         <SampleToken value={palette} />

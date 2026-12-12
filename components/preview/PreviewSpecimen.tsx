@@ -5,7 +5,7 @@ import { Check, Download, Sparkles } from "lucide-react";
 import { useDesign } from "@/context/DesignContext";
 import { useI18n } from "@/context/I18nContext";
 import { usePreviewCopy } from "@/hooks/usePreviewCopy";
-import { resolveDirection } from "@/lib/theme";
+import { activeMode, resolveDirection } from "@/lib/theme";
 import { FONT_BY_KEY } from "@/lib/presets";
 import {
   buttonSizeHeights,
@@ -44,7 +44,7 @@ export function PreviewSpecimen({ onPrimaryAction }: PreviewSpecimenProps) {
   }, [dialogOpen]);
 
   const footerMode = interpolate(c.footer, {
-    mode: state.colorMode === "dark" ? c.footerDark : c.footerLight,
+    mode: activeMode(state) === "dark" ? c.footerDark : c.footerLight,
     container: state.container,
     columns: state.columns,
     direction: resolveDirection(state.direction, locale).toUpperCase(),

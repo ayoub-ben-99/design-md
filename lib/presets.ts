@@ -20,6 +20,7 @@ import type {
   TypeScaleKey,
   BorderKey,
   ContainerWidth,
+  ColorModeChoice,
 } from "@/types/design";
 
 /* -------------------------------------------------------------------------- */
@@ -879,6 +880,13 @@ export const COLOR_MODES: readonly { key: ColorMode; label: string }[] = [
   { key: "dark", label: "Dark" },
 ] as const;
 
+/** What the designer can choose: the two modes, plus "ship both". */
+export const COLOR_MODE_CHOICES: readonly ColorModeChoice[] = [
+  "light",
+  "dark",
+  "both",
+] as const;
+
 /* -------------------------------------------------------------------------- */
 /*  Surfaces, states                                                           */
 /* -------------------------------------------------------------------------- */
@@ -1449,6 +1457,7 @@ export const DEFAULT_STATE: DesignState = {
   font: "cairo",
   typeScale: "medium",
   colorMode: "light",
+  resolvedMode: "light",
   paletteId: DEFAULT_PALETTE_ID,
   colors: buildColors(DEFAULT_PALETTE_ID),
   shadow: "medium",

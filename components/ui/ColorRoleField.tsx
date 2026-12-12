@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useMemo, useState } from "react";
+import { useId, useMemo, useState, type FormEvent } from "react";
 import {
   ColorArea,
   ColorField,
@@ -76,6 +76,26 @@ export function ColorRoleField({ label, value, onChange }: ColorRoleFieldProps) 
   const commit = (next: typeof color) => {
     setColor(next);
     onChange(next.toString("hex"));
+  };
+
+  /**
+   * HeroUI's ColorField only reports a value when the field is *committed*
+   * (Enter or blur). Typing `#ff0000` and clicking away therefore looked like
+   * the picker ignored you: six valid keystrokes, one unchanged role. Pasting
+   * or typing the full hex should apply it immediately, so the field is read
+   * on every input and commits the moment it parses.
+   */
+  const applyTypedHex = (event: FormEvent<HTMLDivElement>) => {
+    const target = event.target as HTMLInputElement | null;
+    if (!target || target.type !== "text") return;
+    const typed = target.value.trim();
+    if (!/^#?[0-9a-f]{6}$/i.test(typed)) return;
+    try {
+      const next = parseColor(typed.startsWith("#") ? typed : `#${typed}`);
+      if (next.toString("hex") !== color.toString("hex")) commit(next);
+    } catch {
+      /* Incomplete or invalid text: leave the role alone until it parses. */
+    }
   };
 
   return (
@@ -177,6 +197,7 @@ export function ColorRoleField({ label, value, onChange }: ColorRoleFieldProps) 
           onChange={(next) => {
             if (next) commit(next);
           }}
+          onInput={applyTypedHex}
         >
           <Label className="text-[10px] font-semibold uppercase tracking-[0.06em] text-muted">
             {copy.hexFieldLabel}
