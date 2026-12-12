@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { gsap, prefersReducedMotion, useGSAP } from "@/lib/gsap";
 import { useI18n } from "@/context/I18nContext";
@@ -11,7 +11,6 @@ import { StepNavigation } from "@/components/flow/StepNavigation";
 import { SectionPicker } from "@/components/flow/SectionPicker";
 import { StickySample } from "@/components/flow/StickySample";
 import { MdExcerptPanel } from "@/components/flow/MdExcerptPanel";
-import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { STEP_BY_ID, STEP_COUNT } from "@/lib/steps/registry";
 import { cn } from "@/lib/cn";
 import { useFlowKeyboard } from "@/hooks/useFlowKeyboard";
@@ -23,20 +22,34 @@ interface StepPageProps {
 
 /**
  * One step page. Two rules hold the layout together: choices scroll while the
- * sample stays pinned, and on phones the sample collapses to a toggle above the
- * options. Typography follows Framer's display scale — a tight headline over a
- * quiet 13px body.
+ * sample stays pinned, and the eye in the sample's own toolbar can hide it so
+ * the options get the full width. Typography follows Framer's display scale — a
+ * tight headline over a quiet 13px body.
  */
 export function StepPage({ stepId }: StepPageProps) {
   const { t } = useI18n();
   /*
-   * The options column can be folded away, which hands its whole width to the
-   * result: the one thing a designer wants when judging a sample is more of it,
-   * and the list is a menu, not the work. The flag is per page rather than
-   * global — a reader who folded the list on the colors step still gets the
-   * list first on the next one.
+   * The result panel can be hidden by the eye in its own toolbar, and hiding it
+   * hands its whole column to the options. That is the direction the space
+   * should move: the list is what the reader is working in, and someone part-way
+   * down nine steps of choices wants the choices wider, not the sample bigger.
+   * The flag is per page, so nothing persists across steps.
+   *
+   * It starts hidden on phones, where the result would otherwise sit above the
+   * options and push them below the fold. The breakpoint has to be read in JS
+   * rather than left to CSS, because `aria-expanded` must describe what is
+   * actually on screen.
    */
-  const [listOpen, setListOpen] = useState(true);
+  const [sampleOpen, setSampleOpen] = useState<boolean | null>(null);
+  const [isWide, setIsWide] = useState(true);
+  useEffect(() => {
+    const query = window.matchMedia("(min-width: 1024px)");
+    const sync = () => setIsWide(query.matches);
+    sync();
+    query.addEventListener("change", sync);
+    return () => query.removeEventListener("change", sync);
+  }, []);
+  const previewOpen = sampleOpen ?? isWide;
   const { state } = useDesign();
   const step = STEP_BY_ID[stepId];
   const meta = t.sectionMeta[stepId];
@@ -133,76 +146,61 @@ export function StepPage({ stepId }: StepPageProps) {
       </header>
 
       <div className="mt-7">
-        <div className="mb-2 flex justify-end">
-          <button
-            type="button"
-            onClick={() => setListOpen((value) => !value)}
-            aria-expanded={listOpen}
-            aria-controls="step-options"
-            className="inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[7px] border border-border bg-surface px-2 text-muted transition-colors hover:border-foreground/25 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-          >
-            {listOpen ? (
-              <PanelLeftClose
-                size={13}
-                strokeWidth={1.9}
-                aria-hidden="true"
-                className="rtl:-scale-x-100"
-              />
-            ) : (
-              <PanelLeftOpen
-                size={13}
-                strokeWidth={1.9}
-                aria-hidden="true"
-                className="rtl:-scale-x-100"
-              />
-            )}
-            <span className="text-[11px] font-semibold">
-              {listOpen ? t.steps.hideList : t.steps.showList}
-            </span>
-          </button>
-        </div>
-
         {/*
-         * Three states, not two: list beside sample, sample alone at full
-         * width, and (on phones) the sample stacked over the list.
+         * Two states on desktop: options beside the result, or options alone at
+         * full width when the result is hidden. The column widths animate on a
+         * grid-template-columns transition, which the browser interpolates for
+         * us — no JS tween to drift out of sync with the layout.
          *
-         * On desktop the list does not unmount — it slides shut on a width
-         * transition, so the handle stays where the eye left it and no content
-         * below jumps. On phones a collapsing 1.2fr column would squeeze the
-         * text instead, so the list is simply hidden and the sample takes the
-         * screen.
+         * The hidden result keeps a narrow rail instead of disappearing: its
+         * eye has to stay reachable, and a column that shrinks to zero would
+         * take the only way back with it. That holds on phones too — a panel
+         * hidden outright hides the only control that could reopen it.
          */}
         <div
           className={cn(
-            "grid items-start gap-4 lg:gap-5",
+            /*
+             * One column on phones, two from `lg`. The single column has to be
+             * declared: with no template, `display:grid` falls back to an
+             * implicit `auto` track, which shrink-wraps to the hidden panel's
+             * 28px rail and squeezes the whole page into it.
+             */
+            "grid grid-cols-1 items-start gap-4 lg:gap-5",
             "lg:transition-[grid-template-columns] lg:duration-400 lg:ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none",
-            listOpen
+            previewOpen
               ? "lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]"
-              : "lg:grid-cols-[0fr_minmax(0,1fr)]",
+              : "lg:grid-cols-[minmax(0,1fr)_auto]",
           )}
         >
-          <div
-            id="step-options"
-            data-step-reveal
-            aria-hidden={!listOpen}
-            inert={!listOpen}
-            className={cn(
-              "min-w-0",
-              /* Phones: hidden outright, with no horizontal squeeze. */
-              !listOpen && "hidden lg:block",
-              /* Desktop: width-driven, with the inner panel kept at its
-                 natural size so it does not reflow while the column shrinks. */
-              "lg:overflow-hidden",
-              !listOpen && "lg:opacity-0",
-              "transition-opacity duration-200",
-            )}
-          >
-            <div className="min-w-[18rem]">
-              <SectionPicker stepId={stepId} />
-            </div>
+          <div id="step-options" data-step-reveal className="min-w-0">
+            <SectionPicker stepId={stepId} />
           </div>
 
-          <StickySample stepId={stepId}>{step.example()}</StickySample>
+          {/*
+           * The hidden result collapses to a rail rather than to nothing — see
+           * the grid comment above. Deliberately *not* `inert`: the rail's eye
+           * is the way back, and disabling the column would strand the reader
+           * with a result they cannot reopen.
+           */}
+          {/*
+           * Closed on a phone there is no second column to shrink, so the rail
+           * parks itself at the inline end as a small handle instead of sitting
+           * alone on a full-width line.
+           */}
+          <div
+            className={cn(
+              "min-w-0",
+              !previewOpen && "w-fit justify-self-end lg:w-auto lg:justify-self-auto",
+            )}
+          >
+            <StickySample
+              stepId={stepId}
+              open={previewOpen}
+              onToggle={() => setSampleOpen(!previewOpen)}
+            >
+              {step.example()}
+            </StickySample>
+          </div>
         </div>
       </div>
 

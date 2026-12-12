@@ -272,8 +272,6 @@ export const ar: UiStrings = {
     sampleLayout: "عيّنة التخطيط",
     sampleContrast: "التباين",
     replay: "أعد التشغيل",
-    hideList: "إخفاء القائمة",
-    showList: "إظهار القائمة",
     examplesTitle: "مثال على النتيجة",
     examplesHint:
       "هذا ما تصبح عليه القرارات في الملف، بنفس القيم التي اخترتها.",

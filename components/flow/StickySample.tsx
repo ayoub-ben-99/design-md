@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { Eye, EyeOff, Languages, MonitorPlay } from "lucide-react";
 import type { SectionId } from "@/lib/presets";
 import { useI18n } from "@/context/I18nContext";
@@ -13,6 +13,13 @@ interface StickySampleProps {
   stepId: SectionId;
   /** Rendered by the step (a per-step result sample). */
   children: React.ReactNode;
+  /**
+   * Whether the result is showing. Owned by the step page, because collapsing
+   * the result does not just hide a box: it hands the whole column back to the
+   * options, which is a layout decision the grid has to make.
+   */
+  open: boolean;
+  onToggle: () => void;
 }
 
 type SampleMode = "sample" | "live";
@@ -27,35 +34,24 @@ const iconButton =
  *
  * The toolbar is icon-only and fits one line at the top of the panel: the live
  * switch, the example-language switch, the colour-mode switch and the eye that
- * collapses the body. The result is shown at its natural width — there is one
- * way the design is meant to be seen, so there is no width to choose.
+ * hides the result. The eye is the **only** way to hide it — hiding the result
+ * gives its width to the options, which is the thing a reader wants when they
+ * are working through a long list of choices. The result is shown at its
+ * natural width: there is one way the design is meant to be seen, so there is
+ * no width to choose.
  */
-export function StickySample({ stepId, children }: StickySampleProps) {
+export function StickySample({
+  stepId,
+  children,
+  open,
+  onToggle,
+}: StickySampleProps) {
   const { t } = useI18n();
   const { lang, setLang } = usePreviewLanguage();
   const [mode, setMode] = useState<SampleMode>("sample");
-  /*
-   * `null` is the un-decided state: the sample is open on large screens, where
-   * it has its own column, and collapsed on phones, where it would otherwise
-   * push the options below the fold. One tap decides it explicitly.
-   *
-   * The breakpoint has to be read in JS rather than left to CSS, because
-   * `aria-expanded` must describe what is actually on screen — a toggle that
-   * says "expanded" over a hidden body is a lie to screen readers and to the
-   * tests that guard this.
-   */
-  const [open, setOpen] = useState<boolean | null>(null);
-  const [isWide, setIsWide] = useState(true);
-  useEffect(() => {
-    const query = window.matchMedia("(min-width: 1024px)");
-    const sync = () => setIsWide(query.matches);
-    sync();
-    query.addEventListener("change", sync);
-    return () => query.removeEventListener("change", sync);
-  }, []);
-  const expanded = open ?? isWide;
   const surfaceRef = useRef<HTMLDivElement>(null);
 
+  const expanded = open;
   const live = mode === "live";
 
   return (
@@ -64,14 +60,38 @@ export function StickySample({ stepId, children }: StickySampleProps) {
       className="min-w-0 lg:sticky lg:top-3 lg:max-h-[calc(100dvh-6rem)] lg:self-start lg:overflow-y-auto lg:pb-1 scrollbar-slim"
     >
       <div className="overflow-hidden rounded-[var(--app-radius-panel)] border border-border bg-surface">
-        <div className="flex items-center gap-1 border-b border-border px-2 py-1.5">
-          <h2 className="min-w-0 flex-1 truncate ps-1 text-[12px] font-bold text-foreground">
-            {live ? t.preview.liveLabel : t.sectionMeta[stepId].sample}
-          </h2>
+        <div
+          className={cn(
+            "flex gap-1",
+            /*
+             * Open: a normal one-line toolbar across the panel. Closed: a
+             * vertical strip, because the column is now only as wide as its
+             * content and a horizontal row would reserve the width of the
+             * controls it no longer shows.
+             */
+            expanded
+              ? "items-center border-b border-border px-2 py-1.5"
+              : "flex-col items-center px-1 py-1.5",
+          )}
+        >
+          {expanded ? (
+            <h2 className="min-w-0 flex-1 truncate ps-1 text-[12px] font-bold text-foreground">
+              {live ? t.preview.liveLabel : t.sectionMeta[stepId].sample}
+            </h2>
+          ) : null}
 
-          <ColorModeToggle />
+          {/*
+           * Closed, the panel is a rail whose only control is the eye. The
+           * other buttons would have nothing to act on — a colour switch with
+           * no surface in view, a language switch with no copy — and hiding
+           * them keeps the rail narrow enough to sit beside the list instead of
+           * eating it.
+           */}
+          {expanded ? (
+            <>
+              <ColorModeToggle />
 
-          {/* Live preview switch. */}
+              {/* Live preview switch. */}
           <button
             type="button"
             onClick={() =>
@@ -90,36 +110,39 @@ export function StickySample({ stepId, children }: StickySampleProps) {
             <MonitorPlay size={14} strokeWidth={1.9} aria-hidden="true" />
           </button>
 
-          {/* Example language — the copy inside the sample, nothing else. */}
-          <button
-            type="button"
-            onClick={() => setLang(lang === "ar" ? "en" : "ar")}
-            aria-label={t.sections.layout.directionSample}
-            title={t.sections.layout.directionSample}
-            className={cn(
-              iconButton,
-              "gap-1 px-1.5",
-              lang === "ar"
-                ? "border-border bg-surface text-muted hover:text-foreground"
-                : "border-foreground/30 bg-surface-secondary text-foreground",
-            )}
-          >
-            <Languages size={14} strokeWidth={1.9} aria-hidden="true" />
-            <span className="font-mono text-[9px] font-bold uppercase">
-              {lang}
-            </span>
-          </button>
+              {/* Example language — the copy inside the sample, nothing else. */}
+              <button
+                type="button"
+                onClick={() => setLang(lang === "ar" ? "en" : "ar")}
+                aria-label={t.sections.layout.directionSample}
+                title={t.sections.layout.directionSample}
+                className={cn(
+                  iconButton,
+                  "gap-1 px-1.5",
+                  lang === "ar"
+                    ? "border-border bg-surface text-muted hover:text-foreground"
+                    : "border-foreground/30 bg-surface-secondary text-foreground",
+                )}
+              >
+                <Languages size={14} strokeWidth={1.9} aria-hidden="true" />
+                <span className="font-mono text-[9px] font-bold uppercase">
+                  {lang}
+                </span>
+              </button>
+            </>
+          ) : null}
 
           <button
             type="button"
-            onClick={() => setOpen(!expanded)}
+            onClick={onToggle}
             aria-expanded={expanded}
             aria-controls="sticky-sample-body"
             aria-label={expanded ? t.preview.collapse : t.preview.expand}
             title={expanded ? t.preview.collapse : t.preview.expand}
             className={cn(
               iconButton,
-              open === true
+              /* Lit while hidden: the button is the way back. */
+              !expanded
                 ? "border-foreground/30 bg-surface-secondary text-foreground"
                 : "border-border bg-surface text-muted hover:text-foreground",
             )}
@@ -133,22 +156,28 @@ export function StickySample({ stepId, children }: StickySampleProps) {
         </div>
 
         {/*
-         * Collapsing by max-height (rather than unmounting) keeps the sample
-         * state — a running animation, a playing hover — intact through the
-         * fold, and gives the transition something to interpolate.
+         * Collapsing animation without the collapsed panel claiming width.
+         *
+         * A row-track transition (0fr → 1fr) gives an exact, symmetric curve,
+         * but the content inside still lays out at its natural size — and since
+         * the column is sized `auto`, that content decides the rail's width no
+         * matter how tall the track is. So while closing, the body is taken out
+         * of flow (`absolute`) and given a viewport-relative width to animate
+         * against; the rail keeps only its toolbar. Both directions are
+         * `opacity` + `translate` on a fixed interval, which is why the open
+         * and close feel like the same movement.
          */}
         <div
-          id="sticky-sample-body"
           className={cn(
             "overflow-hidden transition-[max-height,opacity] duration-300 ease-out",
-            expanded ? "max-h-[80rem] opacity-100" : "max-h-0 opacity-0",
+            expanded
+              ? "relative max-h-[80rem] opacity-100"
+              : "pointer-events-none absolute inset-x-0 top-full max-h-0 w-[min(24rem,80vw)] opacity-0",
           )}
           aria-hidden={!expanded}
-          /* Collapsed content is still in the DOM, so it must also leave the
-             tab order — otherwise Tab walks into a panel nobody can see. */
           inert={!expanded}
         >
-          <div className="p-3">
+          <div id="sticky-sample-body" className="p-3">
             {live ? (
               <div className="overflow-hidden rounded-[calc(var(--app-radius-control)-2px)] border border-border bg-background">
                 <PreviewStage surfaceRef={surfaceRef} />
