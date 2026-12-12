@@ -24,7 +24,7 @@ interface ViewportToggleProps {
 /** Desktop / mobile width switch for the live preview. */
 export function ViewportToggle({ value, onChange, labels }: ViewportToggleProps) {
   return (
-    <div className="hidden items-center gap-1 rounded-[var(--app-radius-control)] border border-app-border bg-app-surface p-0.5 sm:flex">
+    <div className="hidden items-center gap-1 rounded-[var(--app-radius-control)] border border-border bg-surface p-0.5 sm:flex">
       {OPTIONS.map(({ key, icon: Icon }) => (
         <button
           key={key}
@@ -34,10 +34,10 @@ export function ViewportToggle({ value, onChange, labels }: ViewportToggleProps)
           onClick={() => onChange(key)}
           className={cn(
             "inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[7px] transition-colors",
-            "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-app-primary",
+            "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
             value === key
-              ? "bg-app-primary text-app-on-primary"
-              : "text-app-muted hover:text-app-text",
+              ? "bg-accent text-background"
+              : "text-muted hover:text-foreground",
           )}
         >
           <Icon size={14} strokeWidth={1.75} aria-hidden="true" />

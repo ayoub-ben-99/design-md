@@ -34,9 +34,9 @@ export function ShadowsSection({
           value: shadow.key,
           label: shadow.label,
           preview: (
-            <span className="flex h-12 items-center justify-center bg-app-muted-bg">
+            <span className="flex h-12 items-center justify-center bg-surface-secondary">
               <span
-                className="block h-7 w-14 border border-app-border bg-white"
+                className="block h-7 w-14 border border-border bg-white"
                 style={{
                   borderRadius: radius === "9999px" ? "12px" : radius,
                   boxShadow: shadow.value === "none" ? "none" : shadow.value,
@@ -52,8 +52,8 @@ export function ShadowsSection({
         previewClassName="rounded-md"
       />
 
-      <div className="border border-app-border bg-app-muted-bg/60 px-3 py-2 font-mono text-[11px] leading-relaxed text-app-text" style={{ borderRadius: "var(--app-radius-control)" }} dir="ltr">
-        <span className="text-app-muted">{copy.token}</span>{" "}
+      <div className="border border-border bg-surface-secondary/60 px-3 py-2 font-mono text-[11px] leading-relaxed text-foreground" style={{ borderRadius: "var(--app-radius-control)" }} dir="ltr">
+        <span className="text-muted">{copy.token}</span>{" "}
         {SHADOWS.find((shadow) => shadow.key === state.shadow)?.value}
       </div>
     </SectionShell>

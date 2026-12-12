@@ -51,13 +51,12 @@ export function RadioCardGroup<T extends string | number>({
             <label
               key={String(option.value)}
               className={cn(
-                "relative flex min-w-0 cursor-pointer flex-col gap-1 border p-2 transition-[border-color,background-color,box-shadow] duration-150",
-                "has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-app-primary",
+                "relative flex min-w-0 cursor-pointer flex-col gap-1 rounded-[var(--app-radius-control)] border p-2 transition-[border-color,background-color,box-shadow] duration-150",
+                "has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus",
                 selected
-                  ? "border-app-primary bg-app-primary-soft shadow-[inset_0_0_0_1px_var(--app-primary)]"
-                  : "border-app-border bg-app-surface hover:border-app-border-strong",
+                  ? "border-foreground/40 bg-surface-secondary shadow-[0_0_0_1px_oklch(1_0_0_/_0.18)]"
+                  : "border-border bg-surface hover:border-foreground/25",
               )}
-              style={{ borderRadius: "var(--app-radius-control)" }}
             >
               <input
                 type="radio"
@@ -79,20 +78,20 @@ export function RadioCardGroup<T extends string | number>({
               <span className="flex min-w-0 items-baseline justify-between gap-1">
                 <span
                   className={cn(
-                    "truncate text-xs font-semibold",
-                    selected ? "text-app-primary-ink" : "text-app-text",
+                    "truncate text-[12px] font-semibold",
+                    selected ? "text-foreground" : "text-muted",
                   )}
                 >
                   {option.label}
                 </span>
                 {option.meta ? (
-                  <span className="shrink-0 font-mono text-[9px] text-app-muted">
+                  <span className="shrink-0 font-mono text-[9px] text-muted">
                     {option.meta}
                   </span>
                 ) : null}
               </span>
               {option.description ? (
-                <span className="truncate text-[10px] leading-snug text-app-muted">
+                <span className="truncate text-[10px] leading-snug text-muted">
                   {option.description}
                 </span>
               ) : null}

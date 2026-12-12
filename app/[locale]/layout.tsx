@@ -18,11 +18,8 @@ export function generateStaticParams() {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f3f4f6" },
-    { media: "(prefers-color-scheme: dark)", color: "#0b0c10" },
-  ],
-  colorScheme: "light dark",
+  themeColor: "#090909",
+  colorScheme: "dark",
 };
 
 interface LocaleLayoutProps {
@@ -72,7 +69,7 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
           <DesignProvider initialLocale={locale as Locale}>
             <a
               href="#flow-content"
-              className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:start-3 focus:z-50 focus:rounded-lg focus:bg-app-surface focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-app-text focus:shadow-lg"
+              className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:start-3 focus:z-50 focus:rounded-lg focus:bg-surface focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-foreground focus:shadow-lg"
             >
               {dictionary.skipToOptions}
             </a>

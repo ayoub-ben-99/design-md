@@ -50,27 +50,27 @@ export function OutputPreview() {
   return (
     <div
       ref={scope}
-      className="overflow-hidden border border-app-border bg-app-surface"
+      className="overflow-hidden border border-border bg-surface"
       style={{ borderRadius: "var(--app-radius-panel)" }}
     >
-      <div className="flex items-center gap-2 border-b border-app-border px-3 py-2">
+      <div className="flex items-center gap-2 border-b border-border px-3 py-2">
         <span className="flex items-center gap-1" aria-hidden="true">
-          <span className="h-2 w-2 rounded-full bg-app-border-strong" />
-          <span className="h-2 w-2 rounded-full bg-app-border-strong" />
-          <span className="h-2 w-2 rounded-full bg-app-border-strong" />
+          <span className="h-2 w-2 rounded-full bg-foreground/30" />
+          <span className="h-2 w-2 rounded-full bg-foreground/30" />
+          <span className="h-2 w-2 rounded-full bg-foreground/30" />
         </span>
-        <FileCode2 size={13} strokeWidth={1.75} aria-hidden="true" className="ms-1 text-app-muted" />
-        <span className="truncate font-mono text-[10px] text-app-muted" dir="ltr">
+        <FileCode2 size={13} strokeWidth={1.75} aria-hidden="true" className="ms-1 text-muted" />
+        <span className="truncate font-mono text-[10px] text-muted" dir="ltr">
           {designFileName(state.projectName, "md")}
         </span>
-        <span className="ms-auto shrink-0 font-mono text-[10px] text-app-muted" dir="ltr">
+        <span className="ms-auto shrink-0 font-mono text-[10px] text-muted" dir="ltr">
           {interpolate(t.md.linesCount, { count: total })}
         </span>
       </div>
       <pre
         dir="ltr"
         aria-label={t.home.previewLabel}
-        className="overflow-x-auto p-3 font-mono text-[11px] leading-[1.75] text-app-text scrollbar-slim"
+        className="overflow-x-auto p-3 font-mono text-[11px] leading-[1.75] text-foreground scrollbar-slim"
       >
         <code>
           {lines.map((line, index) => (
@@ -79,8 +79,8 @@ export function OutputPreview() {
               data-code-line
               className={
                 line.startsWith("#")
-                  ? "block font-semibold text-app-primary-ink"
-                  : "block whitespace-pre text-app-text"
+                  ? "block font-semibold text-accent"
+                  : "block whitespace-pre text-foreground"
               }
             >
               {line || "\u00A0"}
@@ -88,7 +88,7 @@ export function OutputPreview() {
           ))}
         </code>
       </pre>
-      <div className="flex items-center justify-between gap-2 border-t border-app-border px-3 py-2 text-[10px] text-app-muted">
+      <div className="flex items-center justify-between gap-2 border-t border-border px-3 py-2 text-[10px] text-muted">
         <span>{t.home.exampleHint}</span>
         <code className="shrink-0 font-mono" dir="ltr">
           --font-heading: {literalFontStack(state.headlineFont).split(",")[0]}

@@ -11,10 +11,10 @@ export function HomeContent() {
   const { t } = useI18n();
 
   return (
-    <div className="pb-4">
+    <div className="pb-6">
       <HomeHero />
 
-      <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:items-start">
+      <div className="mt-10 grid gap-8 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:items-start">
         <section aria-labelledby="steps-heading">
           <SectionLabel id="steps-heading" text={t.home.stepsTitle} hint={t.home.stepsHint} />
           <div className="mt-3">
@@ -38,18 +38,18 @@ export function HomeContent() {
             ].map((item) => (
               <div
                 key={item.title}
-                className="border border-app-border bg-app-surface p-3"
+                className="border border-border bg-surface p-3"
                 style={{ borderRadius: "var(--app-radius-panel)" }}
               >
-                <dt className="text-[11px] font-bold text-app-text">{item.title}</dt>
-                <dd className="mt-1 text-[11px] leading-relaxed text-app-muted">{item.body}</dd>
+                <dt className="text-[11px] font-bold text-foreground">{item.title}</dt>
+                <dd className="mt-1 text-[11px] leading-relaxed text-muted">{item.body}</dd>
               </div>
             ))}
           </dl>
         </section>
       </div>
 
-      <p className="mt-8 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-app-muted">
+      <p className="mt-8 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted">
         <span>{t.home.badgeMinutes}</span>
         <span aria-hidden="true">·</span>
         <span>{t.home.badgeOffline}</span>

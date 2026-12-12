@@ -13,40 +13,41 @@ interface StepProgressProps {
 }
 
 /**
- * Progress bar for the guided flow. GSAP animates the fill from the previous
- * step to the current one, so moving forward is felt as well as read.
+ * Segmented progress. One bar per step, so the run reads as nine discrete
+ * decisions rather than a vague percentage. The most recent step lights up in
+ * the accent; earlier steps settle to white so the eye never loses the frontier.
  */
 export function StepProgress({ current }: StepProgressProps) {
   const { t } = useI18n();
-  const fillRef = useRef<HTMLSpanElement>(null);
+  const scope = useRef<HTMLDivElement>(null);
   const percent = Math.round((current / STEP_COUNT) * 100);
+  const label = interpolate(t.steps.stepOf, { current, total: STEP_COUNT });
 
   useGSAP(
     () => {
-      if (!fillRef.current) return;
+      if (!scope.current) return;
+      const segments = scope.current.querySelectorAll<HTMLElement>("[data-segment]");
       if (prefersReducedMotion()) {
-        gsap.set(fillRef.current, { width: `${percent}%` });
+        gsap.set(segments, { scaleY: 1, opacity: 1 });
         return;
       }
-      const tween = gsap.to(fillRef.current, {
-        width: `${percent}%`,
-        duration: 0.5,
-        ease: "power2.out",
-      });
+      const tween = gsap.fromTo(
+        segments,
+        { scaleY: 0.35, opacity: 0.4 },
+        { scaleY: 1, opacity: 1, duration: 0.35, stagger: 0.03, ease: "power2.out" },
+      );
       return () => {
         tween.kill();
       };
     },
-    { dependencies: [percent], revertOnUpdate: true },
+    { scope, dependencies: [current], revertOnUpdate: true },
   );
 
   return (
-    <div className="min-w-0">
-      <div className="mb-1.5 flex items-baseline justify-between gap-3">
-        <span className="text-[11px] font-semibold text-app-muted">
-          {interpolate(t.steps.stepOf, { current, total: STEP_COUNT })}
-        </span>
-        <span className="font-mono text-[10px] text-app-muted" dir="ltr">
+    <div ref={scope} className="min-w-0">
+      <div className="mb-2 flex items-baseline justify-between gap-3">
+        <span className="text-[11px] font-medium text-muted">{label}</span>
+        <span className="font-mono text-[10px] text-muted" dir="ltr">
           {percent}%
         </span>
       </div>
@@ -56,26 +57,27 @@ export function StepProgress({ current }: StepProgressProps) {
         aria-valuemin={0}
         aria-valuemax={STEP_COUNT}
         aria-valuenow={current}
-        aria-valuetext={interpolate(t.steps.stepOf, { current, total: STEP_COUNT })}
-        className="h-1.5 w-full overflow-hidden rounded-full bg-app-muted-bg"
+        aria-valuetext={label}
+        className="flex items-center gap-1"
       >
-        <span
-          ref={fillRef}
-          className="block h-full rounded-full bg-app-primary"
-          style={{ width: "0%" }}
-        />
+        {Array.from({ length: STEP_COUNT }, (_, index) => {
+          const done = index + 1 < current;
+          const active = index + 1 === current;
+          return (
+            <span
+              key={index}
+              data-segment
+              aria-hidden="true"
+              className={cn(
+                "h-[3px] flex-1 origin-bottom rounded-full transition-colors duration-300",
+                active && "bg-accent",
+                done && "bg-foreground/55",
+                !done && !active && "bg-border",
+              )}
+            />
+          );
+        })}
       </div>
-      <ol className="mt-2 flex items-center gap-1" aria-hidden="true">
-        {Array.from({ length: STEP_COUNT }, (_, index) => (
-          <li
-            key={index}
-            className={cn(
-              "h-1 flex-1 rounded-full transition-colors duration-300",
-              index < current ? "bg-app-primary" : "bg-app-border",
-            )}
-          />
-        ))}
-      </ol>
     </div>
   );
 }

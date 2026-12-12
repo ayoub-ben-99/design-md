@@ -12,11 +12,11 @@ interface BadgeProps {
 }
 
 const tones: Record<BadgeTone, string> = {
-  neutral: "bg-app-muted-bg text-app-muted border-app-border",
-  success: "bg-app-success-soft text-app-success border-transparent",
-  error: "bg-app-error-soft text-app-error border-transparent",
-  primary: "bg-app-primary-soft text-app-primary-ink border-transparent",
-  warning: "bg-app-warning-soft text-app-warning border-transparent",
+  neutral: "bg-surface-secondary text-muted border-border",
+  success: "bg-success/15 text-success border-transparent",
+  error: "bg-danger/15 text-danger border-transparent",
+  primary: "bg-surface-secondary text-accent border-transparent",
+  warning: "bg-warning/15 text-warning border-transparent",
 };
 
 export function Badge({ children, tone = "neutral", icon, className, id }: BadgeProps) {

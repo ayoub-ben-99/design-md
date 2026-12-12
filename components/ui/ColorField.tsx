@@ -30,7 +30,7 @@ export function ColorField({ label, description, value, onChange }: ColorFieldPr
     <div className="flex items-center gap-2.5">
       <label
         htmlFor={pickerId}
-        className="relative block h-9 w-9 shrink-0 cursor-pointer overflow-hidden border border-app-border-strong focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-app-primary"
+        className="relative block h-9 w-9 shrink-0 cursor-pointer overflow-hidden border border-foreground/30 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus"
         style={{
           borderRadius: "min(var(--app-radius-control), 10px)",
           backgroundColor: value,
@@ -53,10 +53,10 @@ export function ColorField({ label, description, value, onChange }: ColorFieldPr
 
       <div className="min-w-0 flex-1">
         <div className="flex items-center justify-between gap-2">
-          <label htmlFor={hexId} className="text-xs font-semibold text-app-text">
+          <label htmlFor={hexId} className="text-xs font-semibold text-foreground">
             {label}
           </label>
-          <span className="truncate text-[10px] text-app-muted" title={description}>
+          <span className="truncate text-[10px] text-muted" title={description}>
             {description}
           </span>
         </div>
@@ -83,9 +83,9 @@ export function ColorField({ label, description, value, onChange }: ColorFieldPr
           aria-label={`HEX — ${label}`}
           aria-invalid={!isHexColor(draft)}
           className={cn(
-            "mt-1 block w-full border bg-app-surface px-2 py-1 font-mono text-xs uppercase tracking-wide text-app-text",
-            "outline-none transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-app-primary",
-            isHexColor(draft) ? "border-app-border" : "border-app-error",
+            "mt-1 block w-full border bg-surface px-2 py-1 font-mono text-xs uppercase tracking-wide text-foreground",
+            "outline-none transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
+            isHexColor(draft) ? "border-border" : "border-danger",
           )}
           style={{ borderRadius: "min(var(--app-radius-control), 8px)" }}
         />

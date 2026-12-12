@@ -36,11 +36,11 @@ export function SpacingSection({
           label: option.label,
           description: `${option.scale[0].px} → ${option.scale[7].px}px`,
           preview: (
-            <span className="flex h-10 items-end justify-center gap-1 bg-app-muted-bg/70 px-2 py-1" style={{ borderRadius: "6px" }}>
+            <span className="flex h-10 items-end justify-center gap-1 bg-surface-secondary/70 px-2 py-1" style={{ borderRadius: "6px" }}>
               {[0.4, 0.7, 1].map((factor, i) => (
                 <span
                   key={i}
-                  className="block w-2 bg-app-text/70"
+                  className="block w-2 bg-foreground/70"
                   style={{ height: `${Math.max(3, option.scale[3].px * factor * 0.7)}px` }}
                 />
               ))}
@@ -61,13 +61,13 @@ export function SpacingSection({
           {active.scale.map((step) => (
             <div
               key={step.token}
-              className="border border-app-border bg-app-surface px-1 py-1 text-center"
+              className="border border-border bg-surface px-1 py-1 text-center"
               style={{ borderRadius: "6px" }}
             >
-              <span className="block font-mono text-[10px] text-app-muted">
+              <span className="block font-mono text-[10px] text-muted">
                 --space-{step.token}
               </span>
-              <span className="block font-mono text-[10px] font-semibold text-app-text">
+              <span className="block font-mono text-[10px] font-semibold text-foreground">
                 {step.px}px
               </span>
             </div>

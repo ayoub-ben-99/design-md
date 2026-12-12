@@ -21,7 +21,7 @@ export function PreviewStage({ viewport, surfaceRef, onPrimaryAction }: PreviewS
   return (
     <div className="max-h-[52vh] overflow-y-auto px-3 pb-3 scrollbar-slim sm:max-h-[56vh] lg:max-h-[calc(100dvh-10rem)] lg:px-4 lg:pb-4">
       <div
-        className="mx-auto w-full overflow-hidden border border-app-border dot-grid"
+        className="mx-auto w-full overflow-hidden border border-border dot-grid"
         style={{
           maxWidth: VIEWPORT_WIDTH[viewport],
           borderRadius: "calc(var(--app-radius-panel) - 4px)",

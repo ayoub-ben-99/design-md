@@ -51,9 +51,9 @@ export function LayoutSection({
             value: width,
             label: `${width}px`,
             preview: (
-              <span className="flex h-8 items-center justify-center bg-app-muted-bg/70" style={{ borderRadius: "6px" }}>
+              <span className="flex h-8 items-center justify-center bg-surface-secondary/70" style={{ borderRadius: "6px" }}>
                 <span
-                  className="block h-4 border-x border-app-text/50 bg-app-surface"
+                  className="block h-4 border-x border-foreground/50 bg-surface"
                   style={{ width: `${(width / 1440) * 72}%` }}
                 />
               </span>
@@ -73,9 +73,9 @@ export function LayoutSection({
             value: columns,
             label: `${columns} ${copy.columnUnit}`,
             preview: (
-              <span className="flex h-8 items-center gap-0.5 bg-app-muted-bg/70 px-1.5" style={{ borderRadius: "6px" }}>
+              <span className="flex h-8 items-center gap-0.5 bg-surface-secondary/70 px-1.5" style={{ borderRadius: "6px" }}>
                 {Array.from({ length: columns }).map((_, i) => (
-                  <span key={i} className="block h-4 flex-1 bg-app-text/25" />
+                  <span key={i} className="block h-4 flex-1 bg-foreground/25" />
                 ))}
               </span>
             ),

@@ -12,10 +12,10 @@ export function SectionLabel({
 }) {
   return (
     <div className="min-w-0">
-      <h2 id={id} className="text-[13px] font-bold uppercase tracking-wide text-app-text">
+      <h2 id={id} className="text-[13px] font-bold uppercase tracking-wide text-foreground">
         {text}
       </h2>
-      <p className="mt-0.5 text-[11px] text-app-muted">{hint}</p>
+      <p className="mt-0.5 text-[11px] text-muted">{hint}</p>
     </div>
   );
 }
