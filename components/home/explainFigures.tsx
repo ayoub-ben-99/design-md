@@ -1,19 +1,29 @@
 "use client";
 
 import type { SVGProps } from "react";
+import { useI18n } from "@/context/I18nContext";
 
 /**
  * The four explainer figures.
  *
  * These are drawn, not borrowed: no icon library ships "a spec sheet that a
  * tool can parse", so each one is a hand-authored set of paths describing the
- * *idea* rather than illustrating a noun. Everything is hairline stroke in
- * `currentColor`, with the accent reserved for the one element that carries the
- * meaning of that panel.
+ * *idea* rather than illustrating a noun.
+ *
+ * The house style, applied to all four so they read as one family:
+ *
+ *   · a 240×180 grid, content filling it edge to edge — no floating islands
+ *   · surfaces are a wash of `currentColor` at 5–7%, so a card reads as an
+ *     object with weight instead of an empty outline
+ *   · one hairline stroke weight, one accent per figure, nothing else
+ *   · real values printed in the mono face — `#0099FF`, `16px`, `8px`.
+ *     The prose promises "each decision has a value"; a drawing full of blank
+ *     rules would contradict it.
  *
  * Every shape that should be drawn on is marked `data-draw`, so the section can
  * ask for its own length and animate `stroke-dashoffset` without knowing what
- * the shape is. Fills are marked `data-fill` and fade in behind the stroke.
+ * the shape is. Fills and type are marked `data-fill` and bloom in once the
+ * strokes have landed — the values arrive last, the way a spec is read.
  *
  * Geometry note: each figure is authored on a 240×180 grid and scales with its
  * container, so the drawing keeps its proportion from 260px wide up to 620px.
@@ -28,12 +38,16 @@ const base: SVGProps<SVGSVGElement> = {
 };
 
 /**
- * Content sits inside a slightly padded 240×180 grid, which left the drawing
- * occupying barely half its frame. Scaling the group about the centre makes it
- * fill the box without touching a single authored coordinate — and because
- * `strokeDashoffset` is measured in user units, the draw-on is unaffected.
+ * Content is authored on the full grid; the group nudges it out to the edges so
+ * a 4:3 box is not left with a margin of dead black on every side.
+ *
+ * Tuned by eye against the four drawings rather than derived: at 1.18 the
+ * figures still sat in a visible ring of empty frame, which read as a small
+ * picture inside a big box. At 1.3 the widest drawings ran their outer edges
+ * out through the frame. 1.24 is the point where the padding is gone and every
+ * figure still clears its own border.
  */
-const ZOOM = 1.18;
+const ZOOM = 1.24;
 
 function FigureShell({ children }: { children: React.ReactNode }) {
   return (
@@ -65,48 +79,177 @@ const line = {
   strokeLinejoin: "round" as const,
 };
 
+/** The wash that gives a card weight without drawing attention to itself. */
+function Surface({
+  x,
+  y,
+  width,
+  height,
+  rx,
+  strength = 0.06,
+}: {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  rx: number;
+  strength?: number;
+}) {
+  return (
+    <rect
+      x={x}
+      y={y}
+      width={width}
+      height={height}
+      rx={rx}
+      fill="currentColor"
+      opacity={strength}
+    />
+  );
+}
+
+type Anchor = "start" | "middle" | "end";
+
 /**
- * 01 — A spec sheet.
- * A ruled table: a header, four rows, and a swatch per row. The swatches are
- * the only colour, because the claim is "every decision has a value".
+ * A printed value.
+ *
+ * The whole panel is mirrored for Arabic by the section (`scaleX(-1)` on the
+ * frame, so guess → answer still reads the way the prose does). Text must not
+ * come along for that ride: a mirrored `#0099FF` is backwards. Flipping the
+ * element about its own anchor cancels the frame's flip in place, so the glyphs
+ * read correctly while still sitting where the mirrored layout puts them.
+ *
+ * It is a `data-fill`, never a `data-draw`: `<text>` has no `getTotalLength()`,
+ * so it cannot be drawn on — the values bloom in behind the strokes instead.
+ */
+function Value({
+  x,
+  y,
+  anchor = "start",
+  size = 9,
+  opacity,
+  className,
+  children,
+}: {
+  x: number;
+  y: number;
+  anchor?: Anchor;
+  size?: number;
+  opacity?: number;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  const rtl = useI18n().locale === "ar";
+
+  /*
+   * The whole frame is mirrored for Arabic (`scaleX(-1)` on the box, so that
+   * guess -> answer still reads the way the prose does). Text has to survive
+   * that with its glyphs the right way round, and the obvious fix — a
+   * `translate(2x) scale(-1)` transform attribute — is wrong in a way that only
+   * shows up once it is measured.
+   *
+   * That transform flips about the *anchor point*, so a start-anchored run that
+   * occupied x..x+w is mapped to x-w..x: it keeps its right edge and grows
+   * leftwards. The parent's mirror then sends the whole thing past the frame
+   * edge. Measured in the Arabic locale, "design.md" reached 105.8% of the
+   * frame width — a third of the sheet spilled out of the drawing.
+   *
+   * `transform-box: fill-box` with `transform-origin: center` is the fix that
+   * does not need to know the text's width: it flips about the element's own
+   * box, so glyphs un-mirror exactly in place and the layout position set by
+   * the parent's mirror is preserved.
+   *
+   * `direction` is pinned to `ltr` as a CSS property: these labels are always
+   * Latin or numeric, and without it an `rtl` page orders "4 keys" as "keys 4"
+   * before any mirror reaches it.
+   */
+  return (
+    <text
+      data-fill
+      className={className ? `font-mono ${className}` : "font-mono"}
+      x={x}
+      y={y}
+      fontSize={size}
+      textAnchor={anchor}
+      fill="currentColor"
+      opacity={opacity}
+      style={
+        rtl
+          ? {
+              direction: "ltr",
+              transformBox: "fill-box",
+              transformOrigin: "center",
+              transform: "scaleX(-1)",
+            }
+          : { direction: "ltr" }
+      }
+    >
+      {children}
+    </text>
+  );
+}
+
+/**
+ * 01 — A spec sheet, not a mood board.
+ *
+ * A ruled table with a header and four decisions, each one a swatch, a name,
+ * and the value written out. The values are the point: two hex codes and two
+ * sizes, printed rather than implied. The second row is the accent, because a
+ * spec's most consequential line is its accent role.
  */
 export function SheetFigure() {
+  const rows = [
+    { key: "background", value: "#0E0E0E", accent: false },
+    { key: "accent", value: "#0099FF", accent: true },
+    { key: "body", value: "16px", accent: false },
+    { key: "radius", value: "8px", accent: false },
+  ];
+
   return (
     <FigureShell>
-      <rect data-draw {...line} x="24" y="30" width="192" height="120" rx="8" />
-      {/* header rule */}
-      <path data-draw {...line} d="M24 54 H216" />
-      {/* four rows, each: swatch + label line + value line */}
-      {[0, 1, 2, 3].map((i) => {
-        const y = 74 + i * 20;
+      <Surface x={26} y={24} width={188} height={132} rx={10} />
+      <rect data-draw {...line} x="26" y="24" width="188" height="132" rx="10" />
+      {/* header */}
+      <path data-draw {...line} d="M26 52 H214" opacity="0.45" />
+      <Value x={38} y={44} size={8} opacity={0.4}>
+        design.md
+      </Value>
+      <Value x={202} y={44} anchor="end" size={8} opacity={0.28}>
+        4 keys
+      </Value>
+
+      {/* one decision per row: swatch, name, value */}
+      {rows.map((row, i) => {
+        const cy = 72 + i * 24;
         return (
-          <g key={i}>
+          <g key={row.value}>
             <rect
               data-fill
-              x="36"
-              y={y - 6}
-              width="12"
-              height="12"
-              rx="2"
+              x="38"
+              y={cy - 5}
+              width="10"
+              height="10"
+              rx="3"
               fill="currentColor"
               opacity="0.85"
+              className={row.accent ? "text-accent" : undefined}
             />
-            <path data-draw {...line} d={`M58 ${y} H140`} />
-            <path data-draw {...line} d={`M162 ${y} H204`} opacity="0.45" />
+            {/* The key, printed. A blank rule here left the middle of the
+                table empty and made the whole sheet read as a wireframe. */}
+            <Value x={58} y={cy + 3.2} size={8.5} opacity={0.55}>
+              {row.key}
+            </Value>
+            <Value
+              x={202}
+              y={cy + 3.2}
+              anchor="end"
+              className={row.accent ? "text-accent" : undefined}
+            >
+              {row.value}
+            </Value>
           </g>
         );
       })}
-      {/* the value that matters, called out */}
-      <rect
-        data-draw
-        x="156"
-        y="68"
-        width="54"
-        height="14"
-        rx="7"
-        className="text-accent"
-        {...line}
-      />
     </FigureShell>
   );
 }
@@ -114,22 +257,23 @@ export function SheetFigure() {
 /**
  * 02 — The agent stops guessing.
  *
- * Left: a scatter of mismatched, hollow blobs — the model's guesses, none the
- * same size twice. Right: the file's values, drawn as identical filled squares
- * on one rail. A single accent arrow is the whole claim: the guesses collapse
- * into the given answers.
+ * Left: a scatter of mismatched hollow blobs, none the same size twice — the
+ * model's guesses. Right: a card of identical chips, each captioned with the
+ * *same* value. That repetition is the whole claim: the silence is gone because
+ * the answer is no longer invented per use, it is read off the file.
  */
 export function AgentFigure() {
   const guess = [
-    { x: 40, y: 54, r: 7 },
-    { x: 62, y: 86, r: 4 },
-    { x: 38, y: 108, r: 9 },
-    { x: 66, y: 134, r: 5 },
-    { x: 34, y: 78, r: 3 },
+    { x: 44, y: 58, r: 7.5 },
+    { x: 62, y: 78, r: 4 },
+    { x: 38, y: 94, r: 9.5 },
+    { x: 60, y: 114, r: 5 },
+    { x: 46, y: 134, r: 3.5 },
   ];
+
   return (
     <FigureShell>
-      {/* the guessing: hollow, unequal, drifting off the rail */}
+      {/* the guessing: hollow, unequal, no two answers alike */}
       {guess.map((p, i) => (
         <circle
           key={i}
@@ -138,38 +282,39 @@ export function AgentFigure() {
           cx={p.x}
           cy={p.y}
           r={p.r}
-          opacity="0.5"
+          opacity="0.45"
         />
       ))}
 
       {/* the file handing over one checked value */}
-      <path data-draw {...line} className="text-accent" d="M84 92 H116" />
+      <path data-draw {...line} className="text-accent" d="M84 90 H108" />
       <path
         data-draw
         {...line}
         className="text-accent"
-        d="M108 85 L116 92 L108 99"
+        d="M101 84 L109 90 L101 96"
       />
 
-      {/* the answers: five identical filled squares, aligned on one column */}
-      <path data-draw {...line} d="M150 40 V150" opacity="0.35" />
-      {[48, 74, 100, 126, 152].map((y, i) => (
-        <rect
-          key={`a${i}`}
-          data-fill
-          x="164"
-          y={y - 7}
-          width="14"
-          height="14"
-          rx="3"
-          fill="currentColor"
-          opacity="0.9"
-        />
+      {/* the answers: one card, one chip size, one value, repeated */}
+      <Surface x={122} y={34} width={90} height={120} rx={10} strength={0.05} />
+      <rect data-draw {...line} x="122" y="34" width="90" height="120" rx="10" />
+      {[49, 73, 97, 121, 145].map((cy) => (
+        <g key={cy}>
+          <rect
+            data-fill
+            x="134"
+            y={cy - 6}
+            width="12"
+            height="12"
+            rx="3.5"
+            fill="currentColor"
+            opacity="0.9"
+          />
+          <Value x={202} y={cy + 3.2} anchor="end" opacity={0.75}>
+            8px
+          </Value>
+        </g>
       ))}
-      <path data-draw {...line} d="M190 55 H206" opacity="0.4" />
-      <path data-draw {...line} d="M190 81 H206" opacity="0.4" />
-      <path data-draw {...line} d="M190 107 H206" opacity="0.4" />
-      <path data-draw {...line} d="M190 133 H212" opacity="0.4" />
     </FigureShell>
   );
 }
@@ -177,52 +322,52 @@ export function AgentFigure() {
 /**
  * 03 — Exact values, so nothing drifts.
  *
- * An object with a measured span beneath it: two accent end-stops, a tick
- * scale between them, and the dimension line reading the value out. The thing
- * being measured is deliberately plain; the measurement is the only colour.
+ * An object under a dimension line: extension lines down from its two edges,
+ * arrowheads at the stops, and the measured value printed beneath. The object
+ * is deliberately plain — the measurement is the only colour in the figure,
+ * because the claim is that the number, not the taste, is what travels.
  */
 export function RulerFigure() {
   return (
     <FigureShell>
-      {/* the unmeasured thing */}
-      <rect data-draw {...line} x="54" y="40" width="132" height="58" rx="6" />
-      <path data-draw {...line} d="M70 56 H150" opacity="0.55" />
-      <path data-draw {...line} d="M70 68 H122" opacity="0.55" />
-      <path data-draw {...line} d="M70 80 H138" opacity="0.55" />
+      {/* the thing being measured */}
+      <Surface x={34} y={40} width={172} height={72} rx={10} strength={0.055} />
+      <rect data-draw {...line} x="34" y="40" width="172" height="72" rx="10" />
+      <path data-draw {...line} d="M52 58 H150" opacity="0.55" />
+      <path data-draw {...line} d="M52 72 H124" opacity="0.3" />
+      <path data-draw {...line} d="M52 86 H162" opacity="0.3" />
+      <path data-draw {...line} d="M52 100 H104" opacity="0.3" />
 
       {/* extension lines down to the dimension */}
-      <path data-draw {...line} d="M54 98 V124" opacity="0.45" />
-      <path data-draw {...line} d="M186 98 V124" opacity="0.45" />
+      <path data-draw {...line} d="M34 112 V134" opacity="0.4" />
+      <path data-draw {...line} d="M206 112 V134" opacity="0.4" />
 
       {/* the measurement: the only accent in the figure */}
-      <path data-draw {...line} className="text-accent" d="M54 116 H186" />
+      <path data-draw {...line} className="text-accent" d="M42 128 H198" />
+      {/*
+       * Dimension arrows point outward, into their own extension line — the
+       * drafting convention. Written as chevrons they read fine left-to-right
+       * and then pointed the wrong way once the Arabic frame mirrored them, so
+       * they are drawn as closed triangular heads instead: a solid arrowhead is
+       * symmetric about the line, and mirrors to a correct arrowhead either way.
+       */}
       <path
         data-draw
         {...line}
         className="text-accent"
-        d="M60 110 L54 116 L60 122"
+        d="M34 128 L42 122.6 L42 133.4 Z"
       />
       <path
         data-draw
         {...line}
         className="text-accent"
-        d="M180 110 L186 116 L180 122"
+        d="M206 128 L198 122.6 L198 133.4 Z"
       />
-
-      {/* ticks between the stops */}
-      {[78, 96, 114, 132, 150, 168].map((x, i) => (
-        <path
-          key={i}
-          data-draw
-          {...line}
-          d={`M${x} 116 V${i === 2 || i === 3 ? 105 : 109}`}
-          opacity="0.6"
-        />
-      ))}
 
       {/* the value it reads */}
-      <path data-draw {...line} d="M88 140 H152" opacity="0.4" />
-      <path data-draw {...line} d="M88 152 H134" opacity="0.4" />
+      <Value x={120} y={156} anchor="middle" size={10.5} className="text-accent">
+        248px
+      </Value>
     </FigureShell>
   );
 }
@@ -230,66 +375,88 @@ export function RulerFigure() {
 /**
  * 04 — One source, every screen.
  *
- * The file sits at the root of a bracket that fans into three different frames.
- * Each frame has different proportions, so the point is made structurally: one
- * input, three unequal outputs, all fed by the same single line.
+ * The file is the only accented object on the canvas, and it is the root of a
+ * single bus. Three frames hang off that bus with genuinely different
+ * proportions — wide, middling, narrow — so the point is made structurally:
+ * one input, three unequal outputs, all fed by the same rule.
  */
 export function SourceFigure() {
+  /*
+   * Line lengths are stored as fractions of each screen's own inner width, not
+   * as absolute user units. Authored absolutely, the narrow 38-wide frame's
+   * rules ran straight out through its right edge and crossed the border — the
+   * one visibly broken thing in the first pass.
+   */
   const screens = [
-    { x: 150, y: 26, w: 52, h: 38 },
-    { x: 150, y: 78, w: 44, h: 30 },
-    { x: 150, y: 122, w: 58, h: 34 },
+    { y: 26, w: 92, h: 36, lines: [1, 0.55] },
+    { y: 72, w: 64, h: 36, lines: [0.78, 0.5] },
+    { y: 118, w: 38, h: 36, lines: [0.85, 0.6] },
   ];
+  const x = 120;
+
   return (
     <FigureShell>
-      {/* the one file */}
-      <rect data-draw {...line} x="28" y="66" width="48" height="60" rx="5" />
-      <path data-draw {...line} d="M40 82 H64" opacity="0.6" />
-      <path data-draw {...line} d="M40 94 H64" opacity="0.6" />
-      <path data-draw {...line} d="M40 106 H56" opacity="0.6" />
-      {/* the one accent: the file itself is the source */}
-      <path data-draw {...line} className="text-accent" d="M36 118 H62" />
-
-      {/* the fan: one trunk, a rail, then a branch per screen's own centre */}
-      <path data-draw {...line} d="M76 96 H96" />
-      <path
+      {/* the one file — the only accent object */}
+      <Surface x={24} y={62} width={52} height={58} rx={8} strength={0.07} />
+      <rect
         data-draw
         {...line}
-        d={`M96 ${screens[0].y + screens[0].h / 2} V${screens[2].y + screens[2].h / 2}`}
+        className="text-accent"
+        x="24"
+        y="62"
+        width="52"
+        height="58"
+        rx="8"
       />
-      {screens.map((s, i) => (
+      <path data-draw {...line} d="M36 78 H64" opacity="0.5" />
+      <path data-draw {...line} d="M36 90 H56" opacity="0.5" />
+      <path data-draw {...line} d="M36 102 H60" opacity="0.5" />
+      <Value x={36} y={116} size={7.5} opacity={0.5}>
+        md
+      </Value>
+
+      {/* the fan: one trunk, a rail, then a branch per screen's own centre */}
+      <path data-draw {...line} d="M76 91 H92" />
+      <path data-draw {...line} d="M92 44 V136" />
+      {screens.map((s) => (
         <path
-          key={`c${i}`}
+          key={`c${s.y}`}
           data-draw
           {...line}
-          d={`M96 ${s.y + s.h / 2} H${s.x}`}
+          d={`M92 ${s.y + s.h / 2} H${x}`}
         />
       ))}
 
       {/* three unequal screens, each fed by the same rule */}
-      {screens.map((s, i) => (
-        <g key={i}>
-          <rect
-            data-draw
-            {...line}
-            x={s.x}
+      {screens.map((s) => (
+        <g key={s.y}>
+          <Surface
+            x={x}
             y={s.y}
             width={s.w}
             height={s.h}
-            rx="4"
+            rx={5}
+            strength={0.05}
           />
-          <path
+          <rect
             data-draw
             {...line}
-            d={`M${s.x + 8} ${s.y + 12} H${s.x + s.w - 8}`}
-            opacity="0.5"
+            x={x}
+            y={s.y}
+            width={s.w}
+            height={s.h}
+            rx="5"
           />
-          <path
-            data-draw
-            {...line}
-            d={`M${s.x + 8} ${s.y + 22} H${s.x + s.w - 16}`}
-            opacity="0.5"
-          />
+          {s.lines.map((fraction, i) => (
+            <path
+              key={i}
+              data-draw
+              {...line}
+              /* 8px of padding each side, then a fraction of what is left. */
+              d={`M${x + 9} ${s.y + 13 + i * 11} H${x + 9 + (s.w - 18) * fraction}`}
+              opacity={i === 0 ? 0.55 : 0.3}
+            />
+          ))}
         </g>
       ))}
     </FigureShell>

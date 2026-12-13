@@ -218,12 +218,23 @@ export function ExplainerSection() {
                 },
                 at + SLOT * 0.06,
               );
-              /* Bloom to each fill's own authored strength, not to 1. */
+              /*
+               * Bloom to each fill's own authored strength, not to 1.
+               *
+               * These are the printed values (`#0099FF`, `16px`, `248px`) and
+               * the data chips — the half of the drawing that carries the
+               * meaning. They were scheduled at 0.42 of the slot, after the
+               * strokes had already finished, so a reader scrolling at any
+               * normal pace reached a figure with every line drawn and every
+               * value still invisible: the exact "it's a wireframe" impression
+               * the values exist to kill. They now ride just behind the strokes
+               * (0.10) and finish well before the hold.
+               */
               fills[index].forEach((fill, n) => {
                 timeline.to(
                   fill.el,
-                  { opacity: fill.opacity, duration: SLOT * 0.14 },
-                  at + SLOT * 0.42 + n * 0.002,
+                  { opacity: fill.opacity, duration: SLOT * 0.16 },
+                  at + SLOT * 0.1 + n * 0.002,
                 );
               });
             }
