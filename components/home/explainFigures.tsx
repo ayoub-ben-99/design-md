@@ -79,6 +79,18 @@ const line = {
   strokeLinejoin: "round" as const,
 };
 
+/**
+ * The outline of a card.
+ *
+ * Same geometry as `line`, but held back to 82% strength. A card border drawn
+ * at full `currentColor` is the brightest continuous line in the section and
+ * it framed four drawings like a wireframe net — the eye went to the boxes
+ * rather than to the values inside them. The hairlines that carry meaning are
+ * left at full strength, so the hierarchy now reads: values, then structure,
+ * then boxes.
+ */
+const cardLine = { ...line, opacity: 0.82 };
+
 /** The wash that gives a card weight without drawing attention to itself. */
 function Surface({
   x,
@@ -207,42 +219,53 @@ export function SheetFigure() {
 
   return (
     <FigureShell>
-      <Surface x={26} y={24} width={188} height={132} rx={10} />
-      <rect data-draw {...line} x="26" y="24" width="188" height="132" rx="10" />
+      <Surface x={24} y={20} width={192} height={144} rx={11} />
+      <rect data-draw {...cardLine} x="24" y="20" width="192" height="144" rx="11" />
       {/* header */}
-      <path data-draw {...line} d="M26 52 H214" opacity="0.45" />
-      <Value x={38} y={44} size={8} opacity={0.4}>
+      <path data-draw {...line} d="M24 50 H216" opacity="0.45" />
+      <Value x={36} y={41} size={8} opacity={0.38}>
         design.md
       </Value>
-      <Value x={202} y={44} anchor="end" size={8} opacity={0.28}>
+      <Value x={204} y={41} anchor="end" size={8} opacity={0.26}>
         4 keys
       </Value>
 
       {/* one decision per row: swatch, name, value */}
       {rows.map((row, i) => {
-        const cy = 72 + i * 24;
+        /* 72 -> 68 and a 28-unit pitch instead of 24: at the frame's real scale
+           the old spacing left only ~22px of air around a 21px-tall label, so a
+           four-row table read as a solid block of text. */
+        const cy = 68 + i * 28;
         return (
           <g key={row.value}>
             <rect
               data-fill
               x="38"
-              y={cy - 5}
-              width="10"
-              height="10"
-              rx="3"
+              y={cy - 4.5}
+              width="9"
+              height="9"
+              rx="2.6"
               fill="currentColor"
-              opacity="0.85"
+              opacity="0.8"
               className={row.accent ? "text-accent" : undefined}
             />
             {/* The key, printed. A blank rule here left the middle of the
                 table empty and made the whole sheet read as a wireframe. */}
-            <Value x={58} y={cy + 3.2} size={8.5} opacity={0.55}>
+            <Value x={56} y={cy + 3} size={8.5} opacity={0.5}>
               {row.key}
             </Value>
+            {/*
+             * 0.78, not 1. Pure white on near-black is the harshest contrast a
+             * screen can produce and it made the value column shout louder than
+             * the names beside it; the spec's own point is that the two sit on
+             * equal footing. The accent row keeps full strength so the blue
+             * stays the one element the eye lands on.
+             */}
             <Value
-              x={202}
-              y={cy + 3.2}
+              x={204}
+              y={cy + 3}
               anchor="end"
+              opacity={row.accent ? 1 : 0.78}
               className={row.accent ? "text-accent" : undefined}
             >
               {row.value}
@@ -297,20 +320,22 @@ export function AgentFigure() {
 
       {/* the answers: one card, one chip size, one value, repeated */}
       <Surface x={122} y={34} width={90} height={120} rx={10} strength={0.05} />
-      <rect data-draw {...line} x="122" y="34" width="90" height="120" rx="10" />
-      {[49, 73, 97, 121, 145].map((cy) => (
+      <rect data-draw {...cardLine} x="122" y="34" width="90" height="120" rx="10" />
+      {[50, 74, 98, 122, 146].map((cy) => (
         <g key={cy}>
+          {/* 0.82: these chips ARE the answer the panel is about, so they must
+              read as solid, not as a grey that dissolves into the card. */}
           <rect
             data-fill
-            x="134"
-            y={cy - 6}
-            width="12"
-            height="12"
-            rx="3.5"
+            x="135"
+            y={cy - 5}
+            width="10"
+            height="10"
+            rx="3"
             fill="currentColor"
-            opacity="0.9"
+            opacity="0.82"
           />
-          <Value x={202} y={cy + 3.2} anchor="end" opacity={0.75}>
+          <Value x={202} y={cy + 3} anchor="end" opacity={0.62}>
             8px
           </Value>
         </g>
@@ -332,7 +357,7 @@ export function RulerFigure() {
     <FigureShell>
       {/* the thing being measured */}
       <Surface x={34} y={40} width={172} height={72} rx={10} strength={0.055} />
-      <rect data-draw {...line} x="34" y="40" width="172" height="72" rx="10" />
+      <rect data-draw {...cardLine} x="34" y="40" width="172" height="72" rx="10" />
       <path data-draw {...line} d="M52 58 H150" opacity="0.55" />
       <path data-draw {...line} d="M52 72 H124" opacity="0.3" />
       <path data-draw {...line} d="M52 86 H162" opacity="0.3" />
@@ -365,7 +390,16 @@ export function RulerFigure() {
       />
 
       {/* the value it reads */}
-      <Value x={120} y={156} anchor="middle" size={10.5} className="text-accent">
+      {/* 0.9 rather than full strength: the ruler's reading is accented, but at
+          1 it was the single brightest thing on the whole page. */}
+      <Value
+        x={120}
+        y={157}
+        anchor="middle"
+        size={10}
+        opacity={0.9}
+        className="text-accent"
+      >
         248px
       </Value>
     </FigureShell>
@@ -440,7 +474,7 @@ export function SourceFigure() {
           />
           <rect
             data-draw
-            {...line}
+            {...cardLine}
             x={x}
             y={s.y}
             width={s.w}
