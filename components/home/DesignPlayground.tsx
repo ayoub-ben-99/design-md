@@ -285,7 +285,7 @@ export function DesignPlayground() {
                   id={`playground-tab-${id}`}
                   data-axis-tab={id}
                   onClick={() => setAxis(id)}
-                  className="flex flex-1 items-center justify-center gap-1.5 rounded-[calc(var(--app-radius-control)-4px)] px-2 py-1.5 text-[11px] font-medium transition-colors"
+                  className="flex flex-1 items-center justify-center gap-1.5 rounded-[calc(var(--app-radius-control)-4px)] px-2 py-1.5 text-[12.5px] font-medium transition-colors"
                   style={{
                     background: selected
                       ? "var(--color-surface-secondary)"
@@ -323,7 +323,7 @@ export function DesignPlayground() {
                         dispatch({ type: "setFont", value: key });
                         touch();
                       }}
-                      className="truncate rounded-[var(--app-radius-control)] border px-2.5 py-2 text-start text-[11px] transition-colors"
+                      className="truncate rounded-[var(--app-radius-control)] border px-2.5 py-2 text-start text-[12.5px] transition-colors"
                       style={{ ...chip(active), fontFamily: option.family }}
                     >
                       {option.label}
@@ -354,7 +354,7 @@ export function DesignPlayground() {
                         dispatch({ type: "applyPalette", value: id });
                         touch();
                       }}
-                      className="flex items-center gap-2 rounded-[var(--app-radius-control)] border px-2 py-2 text-[11px] transition-colors"
+                      className="flex items-center gap-2 rounded-[var(--app-radius-control)] border px-2 py-2 text-[12.5px] transition-colors"
                       style={chip(active)}
                     >
                       <span
@@ -384,7 +384,7 @@ export function DesignPlayground() {
               aria-labelledby="playground-tab-shape"
               hidden={axis !== "shape"}
             >
-              <p className="text-[10px] font-medium uppercase tracking-[0.1em] text-muted">
+              <p className="text-[12px] font-medium uppercase tracking-[0.1em] text-muted">
                 {t.home.playgroundRadius}
               </p>
               <div className="mt-1.5 flex gap-1.5">
@@ -411,7 +411,7 @@ export function DesignPlayground() {
                 })}
               </div>
 
-              <p className="mt-3 text-[10px] font-medium uppercase tracking-[0.1em] text-muted">
+              <p className="mt-3 text-[12px] font-medium uppercase tracking-[0.1em] text-muted">
                 {t.home.playgroundShadow}
               </p>
               <div className="mt-1.5 grid grid-cols-5 gap-1.5">
@@ -451,7 +451,7 @@ export function DesignPlayground() {
             type="button"
             onClick={surprise}
             data-surprise
-            className="flex items-center justify-center gap-1.5 rounded-[var(--app-radius-control)] border border-dashed border-border px-3 py-2 text-[11px] font-medium text-muted transition-colors hover:border-accent hover:text-accent"
+            className="flex items-center justify-center gap-1.5 rounded-[var(--app-radius-control)] border border-dashed border-border px-3 py-2 text-[12.5px] font-medium text-muted transition-colors hover:border-accent hover:text-accent"
           >
             <Shuffle size={12} strokeWidth={2} aria-hidden="true" />
             {t.home.playgroundSurprise}
@@ -478,7 +478,7 @@ export function DesignPlayground() {
             <div className="flex flex-wrap items-center gap-2">
               <span
                 data-piece
-                className="rounded-full border px-2.5 py-1 font-mono text-[9.5px] uppercase tracking-[0.1em]"
+                className="rounded-full border px-2.5 py-1 font-mono text-[12px] uppercase tracking-[0.1em]"
                 style={{
                   borderColor: tones.border,
                   color: tones.muted,
@@ -489,7 +489,7 @@ export function DesignPlayground() {
               </span>
               <span
                 data-piece
-                className="rounded-full border px-2.5 py-1 font-mono text-[9.5px]"
+                className="rounded-full border px-2.5 py-1 font-mono text-[12px]"
                 style={{
                   borderColor: tones.border,
                   color: tones.muted,
@@ -532,7 +532,7 @@ export function DesignPlayground() {
                 {t.home.playgroundSampleCta}
                 <ArrowRight size={12} strokeWidth={2.25} aria-hidden="true" />
               </span>
-              <span className="inline-flex items-center gap-1.5 text-[11px] text-success">
+              <span className="inline-flex items-center gap-1.5 text-[12.5px] text-success">
                 <Check size={11} strokeWidth={2.5} aria-hidden="true" />
                 {t.home.playgroundSampleOk}
               </span>
@@ -558,7 +558,7 @@ export function DesignPlayground() {
 
             <p
               data-piece
-              className="relative mt-1 border-t pt-3 font-mono text-[10px] leading-relaxed"
+              className="relative mt-1 border-t pt-3 font-mono text-[12px] leading-relaxed"
               style={{ borderColor: tones.border, color: tones.muted }}
               dir="ltr"
             >

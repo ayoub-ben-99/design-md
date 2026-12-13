@@ -99,7 +99,7 @@ export function HomeHero() {
     <div ref={scope} className="pt-10 sm:pt-16">
       <span
         data-hero-badge
-        className="inline-flex items-center gap-2 rounded-full border border-border px-2.5 py-1 text-[11px] font-medium text-muted"
+        className="inline-flex items-center gap-2 rounded-full border border-border px-2.5 py-1 text-[12.5px] font-medium text-muted"
       >
         <span
           aria-hidden="true"
@@ -182,7 +182,7 @@ export function HomeHero() {
 
       <p
         data-hero-item
-        className="mt-5 max-w-[34rem] text-[16px] leading-[1.4] tracking-[-0.01em] text-muted"
+        className="mt-5 max-w-[36rem] text-[17px] leading-[1.55] tracking-[-0.01em] text-muted sm:text-[18px]"
       >
         {t.header.subtitle}
       </p>
@@ -206,7 +206,7 @@ export function HomeHero() {
         >
           {t.home.start}
         </AppLinkButton>
-        <span className="text-[13px] text-muted">{t.home.startHint}</span>
+        <span className="text-[14px] text-muted">{t.home.startHint}</span>
       </div>
     </div>
   );

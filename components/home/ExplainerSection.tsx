@@ -1,26 +1,37 @@
 "use client";
 
+import { useRef } from "react";
 import { BookOpen, Bot, FileCode2, ShieldCheck } from "lucide-react";
 import { useI18n } from "@/context/I18nContext";
-import { Reveal } from "@/components/home/Reveal";
+import { gsap, prefersReducedMotion, useGSAP } from "@/lib/gsap";
 
 /**
  * What the file is, and why an agent follows it.
  *
- * This block used to be a 10px mono eyebrow over four 13px rows — the smallest
- * text on the page introducing its most important idea, with nothing to look
- * at. It is now a real section: a heading at body scale, a lead paragraph, and
- * four numbered columns. The numbers are the argument, in order — what the
- * file is, what an agent does with it, why the values are exact, and why one
- * file is enough. A reader who only skims gets the sequence; a reader who
- * stops gets the detail.
+ * On desktop the section pins and the argument is *drawn*: a wire runs through
+ * four stations as you scroll, and each station's explanation arrives as the
+ * wire reaches it. That is the idea the section is making — one file threading
+ * through a project — so the scroll position is doing the same work the
+ * sentence is doing, instead of merely moving boxes.
  *
- * Still no markdown syntax, no code fence, no prompt-engineering vocabulary.
- * The audience is someone about to hand a file to an agent, not someone who
- * already knows what a design token is.
+ * Below `lg` there is no pin and no wire: a pinned viewport on a phone is a
+ * trap, and a four-station track does not survive a 360px column. The content
+ * is identical, revealed plainly.
+ *
+ * Reduced motion is a real branch, not a zero duration — the timeline is never
+ * built, so the final state is the plain DOM and nothing is left half-drawn.
  */
 export function ExplainerSection() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
+  /*
+   * The wire must be drawn in the reader's direction. `stroke-dashoffset`
+   * reduces along the path's OWN direction, and station 01 sits on the right in
+   * Arabic — so an `M0 … H1000` line would reach station 04 first. The path is
+   * therefore reversed for RTL instead of mirroring the whole SVG, which would
+   * also flip the dashes.
+   */
+  const wirePath = locale === "ar" ? "M1000 16 H0" : "M0 16 H1000";
+  const scope = useRef<HTMLElement>(null);
 
   const points = [
     {
@@ -45,57 +56,192 @@ export function ExplainerSection() {
     },
   ];
 
+  useGSAP(
+    () => {
+      const root = scope.current;
+      if (!root || prefersReducedMotion()) return;
+
+      const wire = root.querySelector<SVGPathElement>("[data-wire]");
+      const nodes = gsap.utils.toArray<HTMLElement>("[data-station]");
+      const cards = gsap.utils.toArray<HTMLElement>("[data-card]");
+      if (!wire || nodes.length !== 4 || cards.length !== 4) return;
+
+      const movie = gsap.matchMedia();
+
+      /*
+       * Pinning starts at `lg` only. The media query is GSAP's own, so the
+       * ScrollTrigger is created and reverted with the breakpoint rather than
+       * leaking a pin into a layout that cannot scroll it.
+       */
+      movie.add("(min-width: 1024px) and (prefers-reduced-motion: no-preference)", () => {
+        const length = wire.getTotalLength();
+
+        gsap.set(wire, { strokeDasharray: length, strokeDashoffset: length });
+        gsap.set(cards, { opacity: 0.42, y: 16 });
+        gsap.set(nodes, { scale: 0.82, opacity: 0.45, transformOrigin: "50% 50%" });
+
+        const timeline = gsap.timeline({
+          defaults: { ease: "none" },
+          scrollTrigger: {
+            trigger: root,
+            start: "top top",
+            end: "+=1600",
+            pin: true,
+            scrub: 0.7,
+            // The pin is created after fonts settle; anticipating it stops the
+            // one-frame jump when the browser first snaps the section into place.
+            anticipatePin: 1,
+            invalidateOnRefresh: true,
+          },
+        });
+
+        /* The wire draws across the whole pinned stretch. */
+        timeline.to(wire, { strokeDashoffset: 0 }, 0);
+
+        /*
+         * Every station lights up as the wire passes it, and its explanation
+         * follows. The offsets are the wire's own fractions along the track, so
+         * the light and the line cannot drift apart if the copy gets longer.
+         */
+        nodes.forEach((node, index) => {
+          const at = index * 0.25;
+          timeline.to(node, { scale: 1, opacity: 1, duration: 0.1 }, at);
+          timeline.to(
+            cards[index],
+            { opacity: 1, y: 0, duration: 0.16 },
+            at + 0.03,
+          );
+        });
+
+        /* A held beat at the end, so the last card is read before it unpins. */
+        timeline.to({}, { duration: 0.12 });
+
+        return () => {
+          gsap.set(wire, { clearProps: "strokeDasharray,strokeDashoffset" });
+          gsap.set([...nodes, ...cards], { clearProps: "all" });
+        };
+      });
+
+      return () => movie.revert();
+    },
+    { scope, revertOnUpdate: true },
+  );
+
   return (
-    <section aria-labelledby="explain-heading">
-      <Reveal>
-        <div className="max-w-[44rem]">
+    <section ref={scope} aria-labelledby="explain-heading">
+      <div className="lg:flex lg:min-h-[100svh] lg:flex-col lg:justify-center">
+        <div className="max-w-[46rem]">
           <h2
             id="explain-heading"
-            className="text-[clamp(1.35rem,2.4vw,1.75rem)] font-semibold leading-tight tracking-[-0.03em] text-foreground"
+            className="text-[clamp(1.9rem,3.4vw,2.75rem)] font-semibold leading-[1.08] tracking-[-0.035em] text-foreground"
           >
             {t.home.explainTitle}
           </h2>
-          <p className="mt-2 text-[14.5px] leading-relaxed text-body">
+          <p className="mt-4 max-w-[40rem] text-[16px] leading-[1.6] text-body sm:text-[17px]">
             {t.home.explainLead}
           </p>
         </div>
-      </Reveal>
 
-      <div className="mt-8 grid gap-x-8 gap-y-8 sm:grid-cols-2">
-        {points.map(({ icon: Icon, title, body }, index) => (
-          <Reveal key={title} delay={index * 0.06} distance={10}>
-            <div className="group flex gap-4">
-              {/*
-               * A numeral, not a rounded icon tile. Four identical icon
-               * squares is the shape of every generated landing page; a
-               * number in the display face reads as a sequence and lets the
-               * icon sit quietly beside the heading where it belongs.
-               */}
-              <div className="flex shrink-0 flex-col items-center gap-2">
+        {/*
+         * The wire. Dashed where it has not been drawn yet, solid accent once
+         * it has — so the track reads as "not wired" before you scroll and
+         * "wired" after. `vector-effect` keeps the stroke 1px however the
+         * viewBox is stretched to the container width.
+         */}
+        <div
+          aria-hidden="true"
+          dir="ltr"
+          className="relative mt-14 hidden h-8 items-center lg:flex"
+        >
+          <svg
+            /*
+             * Deliberately NOT mirrored in RTL. `stroke-dashoffset` reduces
+             * along the path's own direction, and an `H` command always runs
+             * left to right — so flipping the SVG made the wire draw backwards
+             * from the last station. The stations below already mirror with the
+             * grid, which is the part a reader actually perceives.
+             */
+            className="h-8 w-full overflow-visible text-border"
+            viewBox="0 0 1000 32"
+            preserveAspectRatio="none"
+            fill="none"
+          >
+            <path
+              d={wirePath}
+              stroke="currentColor"
+              strokeWidth="1"
+              strokeDasharray="2 8"
+              strokeLinecap="round"
+              vectorEffect="non-scaling-stroke"
+            />
+            <path
+              data-wire
+              d={wirePath}
+              className="text-accent"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              vectorEffect="non-scaling-stroke"
+            />
+            {[125, 375, 625, 875].map((x) => (
+              <circle
+                key={x}
+                cx={x}
+                cy="16"
+                r="3"
+                stroke="currentColor"
+                strokeWidth="1"
+                vectorEffect="non-scaling-stroke"
+              />
+            ))}
+          </svg>
+        </div>
+
+        {/*
+         * Four stations across the wire on desktop; two columns of cards below
+         * it. The station row carries the numerals and glyphs; the cards carry
+         * the words — nothing is printed twice.
+         */}
+        <ol className="mt-10 hidden grid-cols-4 gap-6 lg:grid">
+          {points.map(({ icon: Icon }, index) => (
+            <li key={index} className="flex flex-col items-center gap-3">
+              <span
+                data-station
+                className="flex size-12 items-center justify-center rounded-full border border-border bg-surface text-foreground"
+              >
+                <Icon size={19} strokeWidth={1.6} aria-hidden="true" />
+              </span>
+              <span className="font-mono text-[12px] leading-none text-muted">
+                {String(index + 1).padStart(2, "0")}
+              </span>
+            </li>
+          ))}
+        </ol>
+
+        <div className="mt-12 grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:mt-10">
+          {points.map(({ title, body }, index) => (
+            <article
+              key={title}
+              data-card
+              className="border-t border-border pt-5"
+            >
+              <div className="flex items-baseline gap-3">
                 <span
-                  className="font-mono text-[11px] leading-none text-muted"
+                  className="font-mono text-[12px] leading-none text-muted lg:hidden"
                   aria-hidden="true"
                 >
                   {String(index + 1).padStart(2, "0")}
                 </span>
-                <span
-                  aria-hidden="true"
-                  className="flex size-9 items-center justify-center rounded-full border border-border text-foreground transition-colors group-hover:border-accent group-hover:text-accent"
-                >
-                  <Icon size={15} strokeWidth={1.7} />
-                </span>
-              </div>
-              <div className="min-w-0">
-                <h3 className="text-[14px] font-semibold leading-snug tracking-[-0.01em] text-foreground">
+                <h3 className="text-[16px] font-semibold leading-snug tracking-[-0.01em] text-foreground sm:text-[17px]">
                   {title}
                 </h3>
-                <p className="mt-1.5 max-w-[34rem] text-[13px] leading-relaxed text-body">
-                  {body}
-                </p>
               </div>
-            </div>
-          </Reveal>
-        ))}
+              <p className="mt-2.5 max-w-[32rem] text-[14.5px] leading-[1.65] text-body sm:text-[15px]">
+                {body}
+              </p>
+            </article>
+          ))}
+        </div>
       </div>
     </section>
   );
