@@ -219,11 +219,11 @@ export function OutputShowcase() {
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
         <p
           id="showcase-heading"
-          className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted"
+          className="font-mono text-[12px] uppercase tracking-[0.14em] text-muted"
         >
           {t.home.showcaseTitle}
         </p>
-        <p className="font-mono text-[10px] text-muted" aria-hidden="true">
+        <p className="font-mono text-[12px] text-muted" aria-hidden="true">
           {position > 50
             ? t.home.stageDocument
             : position < 50
@@ -253,18 +253,18 @@ export function OutputShowcase() {
         <div className="flex h-[26rem] flex-col">
           <div className="flex shrink-0 items-center gap-2 border-b border-border px-4 py-2.5">
             <span
-              className="shrink-0 font-mono text-[10px] uppercase tracking-[0.12em] text-muted"
+              className="shrink-0 font-mono text-[12px] uppercase tracking-[0.12em] text-muted"
               aria-hidden="true"
             >
               {t.home.stageDocument}
             </span>
             <span
-              className="truncate font-mono text-[10px] text-muted"
+              className="truncate font-mono text-[12px] text-muted"
               dir="ltr"
             >
               {designFileName(state.projectName, "md")}
             </span>
-            <span className="ms-auto shrink-0 font-mono text-[10px] text-muted">
+            <span className="ms-auto shrink-0 font-mono text-[12px] text-muted">
               {interpolate(t.md.linesCount, { count: total })}
             </span>
           </div>
@@ -297,20 +297,20 @@ export function OutputShowcase() {
               style={{ borderColor: tones.border }}
             >
               <span
-                className="shrink-0 font-mono text-[10px] uppercase tracking-[0.12em]"
+                className="shrink-0 font-mono text-[12px] uppercase tracking-[0.12em]"
                 style={{ color: tones.muted }}
                 aria-hidden="true"
               >
                 {t.home.stageApplied}
               </span>
               <span
-                className="truncate text-[10px] font-medium"
+                className="truncate text-[12px] font-medium"
                 style={{ color: tones.muted }}
               >
                 {state.projectName || t.home.appliedBadge}
               </span>
               <span
-                className="ms-auto shrink-0 font-mono text-[10px]"
+                className="ms-auto shrink-0 font-mono text-[12px]"
                 style={{ color: tones.muted }}
                 dir="ltr"
               >
@@ -357,7 +357,7 @@ export function OutputShowcase() {
 
                   <div className="mt-4 flex flex-wrap items-center gap-2">
                     <span
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 text-[11.5px] font-semibold"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 text-[13px] font-semibold"
                       style={{
                         borderRadius:
                           radius.px === 9999 ? "9999px" : radius.value,
@@ -373,7 +373,7 @@ export function OutputShowcase() {
                       />
                     </span>
                     <span
-                      className="inline-flex items-center px-3.5 py-2 text-[11.5px] font-medium"
+                      className="inline-flex items-center px-3.5 py-2 text-[13px] font-medium"
                       style={{
                         borderRadius:
                           radius.px === 9999 ? "9999px" : radius.value,
@@ -400,7 +400,7 @@ export function OutputShowcase() {
                       <span
                         key={role}
                         title={role}
-                        className="grid h-9 w-9 place-items-center font-mono text-[9px] font-semibold uppercase"
+                        className="grid h-9 w-9 place-items-center font-mono text-[12.5px] font-semibold uppercase"
                         style={{
                           borderRadius:
                             radius.px === 9999
@@ -422,7 +422,7 @@ export function OutputShowcase() {
                   style={{ borderColor: tones.border }}
                 >
                   <span
-                    className="font-mono text-[9.5px] uppercase tracking-[0.12em]"
+                    className="font-mono text-[11.5px] uppercase tracking-[0.12em]"
                     style={{ color: tones.muted }}
                   >
                     {t.home.appliedSample}
@@ -447,7 +447,7 @@ export function OutputShowcase() {
                           {state.projectName || t.home.appliedBadge}
                         </p>
                         <p
-                          className="truncate text-[10px]"
+                          className="truncate text-[12px]"
                           style={{ color: tones.muted }}
                         >
                           {typeface.label}
@@ -456,7 +456,7 @@ export function OutputShowcase() {
                     </div>
 
                     <div
-                      className="mt-3 border px-2.5 py-2 font-mono text-[10px]"
+                      className="mt-3 border px-2.5 py-2 font-mono text-[12px]"
                       style={{
                         borderColor: tones.border,
                         background: tones.background,
@@ -472,7 +472,7 @@ export function OutputShowcase() {
                     </div>
                   </div>
 
-                  <dl className="grid grid-cols-2 gap-x-4 gap-y-1.5 font-mono text-[10.5px]">
+                  <dl className="grid grid-cols-2 gap-x-4 gap-y-1.5 font-mono text-[12px]">
                     <dt style={{ color: tones.muted }}>font</dt>
                     <dd
                       className="truncate"
@@ -501,7 +501,7 @@ export function OutputShowcase() {
               style={{ borderColor: tones.border }}
             >
               <span
-                className="rounded-full px-2.5 py-1 font-mono text-[9.5px] uppercase tracking-[0.1em]"
+                className="rounded-full px-2.5 py-1 font-mono text-[11.5px] uppercase tracking-[0.1em]"
                 style={{
                   background: tones.surfaceSecondary,
                   color: tones.muted,
@@ -511,7 +511,7 @@ export function OutputShowcase() {
                 {state.paletteId}
               </span>
               <span
-                className="rounded-full px-2.5 py-1 font-mono text-[9.5px] uppercase tracking-[0.1em]"
+                className="rounded-full px-2.5 py-1 font-mono text-[11.5px] uppercase tracking-[0.1em]"
                 style={{
                   background: tones.surfaceSecondary,
                   color: tones.muted,
@@ -521,7 +521,7 @@ export function OutputShowcase() {
                 {SHOWCASE_MODE}
               </span>
               <span
-                className="ms-auto font-mono text-[10px]"
+                className="ms-auto font-mono text-[12px]"
                 style={{ color: tones.muted }}
                 dir="ltr"
               >
@@ -613,7 +613,7 @@ export function OutputShowcase() {
                   commit(target);
                 }}
                 aria-pressed={active}
-                className="rounded-full px-2.5 py-1 text-[11px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                className="rounded-full px-2.5 py-1 text-[12.5px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                 style={{
                   color: active
                     ? "var(--color-foreground)"
@@ -627,7 +627,7 @@ export function OutputShowcase() {
               </button>
             );
           })}
-          <span className="text-[11px] text-muted">{t.home.showcaseHint}</span>
+          <span className="text-[12.5px] text-muted">{t.home.showcaseHint}</span>
         </div>
         <AppLinkButton
           href={href(locale, RESULTS_PATH)}
