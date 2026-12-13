@@ -1,0 +1,13 @@
+<svg width="220" height="120" viewBox="0 0 220 120" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A specimen of a typeface: a large Aa with a heading line and a body line.">
+  <rect width="220" height="120" rx="10" fill="#0e0e0e"/>
+  <rect x="0.5" y="0.5" width="219" height="119" rx="9.5" stroke="#262626"/>
+  <text x="16" y="22" fill="#6b6b6b" font-family="'JetBrains Mono','SF Mono',Menlo,monospace" font-size="9" letter-spacing="0.22">TYPEFACE</text>
+  <text x="16" y="72" fill="#ffffff" font-family="'Inter','Helvetica Neue',Arial,sans-serif" font-size="34" font-weight="700" letter-spacing="-1">Aa</text>
+  <path d="M16 82h188" stroke="#1e1e1e"/>
+  <text x="16" y="100" fill="#ffffff" font-family="'Inter','Helvetica Neue',Arial,sans-serif" font-size="11" font-weight="600">Heading</text>
+  <text x="76" y="100" fill="#8a8a8a" font-family="'Inter','Helvetica Neue',Arial,sans-serif" font-size="10">Body copy runs here</text>
+  <g font-family="'JetBrains Mono','SF Mono',Menlo,monospace" font-size="8" fill="#4f4f4f">
+    <text x="16" y="112">400</text><text x="44" y="112">500</text><text x="72" y="112">700</text>
+  </g>
+  <path d="M120 108h84" stroke="#0099ff" stroke-opacity="0.45"/>
+</svg>

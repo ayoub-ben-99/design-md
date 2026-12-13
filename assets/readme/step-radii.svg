@@ -1,0 +1,14 @@
+<svg width="220" height="120" viewBox="0 0 220 120" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The same rectangle drawn at four corner radii, escalating from sharp to pill.">
+  <rect width="220" height="120" rx="10" fill="#0e0e0e"/>
+  <rect x="0.5" y="0.5" width="219" height="119" rx="9.5" stroke="#262626"/>
+  <text x="16" y="22" fill="#6b6b6b" font-family="'JetBrains Mono','SF Mono',Menlo,monospace" font-size="9" letter-spacing="0.22">RADII</text>
+  <g transform="translate(16 40)">
+    <rect x="0.5" y="0.5" width="40" height="34" rx="0" fill="#171717" stroke="#3a3a3a"/>
+    <rect x="50.5" y="0.5" width="40" height="34" rx="4" fill="#171717" stroke="#3a3a3a"/>
+    <rect x="100.5" y="0.5" width="40" height="34" rx="10" fill="#171717" stroke="#3a3a3a"/>
+    <rect x="150.5" y="0.5" width="40" height="34" rx="17" fill="#0099ff" fill-opacity="0.16" stroke="#0099ff" stroke-opacity="0.55"/>
+  </g>
+  <g font-family="'JetBrains Mono','SF Mono',Menlo,monospace" font-size="7.5" fill="#5a5a5a">
+    <text x="16" y="100">0</text><text x="66" y="100">4px</text><text x="116" y="100">10px</text><text x="166" y="100">9999px</text>
+  </g>
+</svg>
