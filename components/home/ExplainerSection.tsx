@@ -1,56 +1,58 @@
 "use client";
 
 import { useRef } from "react";
-import { BookOpen, Bot, FileCode2, ShieldCheck } from "lucide-react";
 import { useI18n } from "@/context/I18nContext";
 import { gsap, prefersReducedMotion, useGSAP } from "@/lib/gsap";
+import {
+  AgentFigure,
+  RulerFigure,
+  SheetFigure,
+  SourceFigure,
+} from "@/components/home/explainFigures";
 
 /**
  * What the file is, and why an agent follows it.
  *
- * On desktop the section pins and the argument is *drawn*: a wire runs through
- * four stations as you scroll, and each station's explanation arrives as the
- * wire reaches it. That is the idea the section is making — one file threading
- * through a project — so the scroll position is doing the same work the
- * sentence is doing, instead of merely moving boxes.
+ * This is not a scroll-through list. The section pins, and each *panel* is a
+ * drawing and a paragraph that arrive together — the figure draws itself while
+ * its text rises, then both leave as the next pair takes the stage. One idea on
+ * screen at a time, which is the only way a 90-word paragraph survives next to
+ * a 500px drawing.
  *
- * Below `lg` there is no pin and no wire: a pinned viewport on a phone is a
- * trap, and a four-station track does not survive a 360px column. The content
- * is identical, revealed plainly.
+ * The drawings are hand-authored SVG, not icons: an icon can say "document",
+ * it cannot say "a table a tool parses and a person reads". Every stroke that
+ * should appear is marked `data-draw`, so the timeline measures the shape and
+ * animates its own `stroke-dashoffset` without knowing what the shape is.
  *
- * Reduced motion is a real branch, not a zero duration — the timeline is never
- * built, so the final state is the plain DOM and nothing is left half-drawn.
+ * Below `lg` nothing pins. The four pairs become a plain vertical read, in
+ * order, with the figures at a sane size — a pinned stage on a phone traps the
+ * scroll and a 500px drawing does not fit in a 360px column.
+ *
+ * Reduced motion never builds the timeline: the final state is the plain DOM.
  */
 export function ExplainerSection() {
   const { t, locale } = useI18n();
-  /*
-   * The wire must be drawn in the reader's direction. `stroke-dashoffset`
-   * reduces along the path's OWN direction, and station 01 sits on the right in
-   * Arabic — so an `M0 … H1000` line would reach station 04 first. The path is
-   * therefore reversed for RTL instead of mirroring the whole SVG, which would
-   * also flip the dashes.
-   */
-  const wirePath = locale === "ar" ? "M1000 16 H0" : "M0 16 H1000";
   const scope = useRef<HTMLElement>(null);
+  const rtl = locale === "ar";
 
-  const points = [
+  const panels = [
     {
-      icon: FileCode2,
+      figure: <SheetFigure />,
       title: t.home.explainWhatTitle,
       body: t.home.explainWhatBody,
     },
     {
-      icon: Bot,
+      figure: <AgentFigure />,
       title: t.home.explainAiTitle,
       body: t.home.explainAiBody,
     },
     {
-      icon: ShieldCheck,
+      figure: <RulerFigure />,
       title: t.home.explainFixedTitle,
       body: t.home.explainFixedBody,
     },
     {
-      icon: BookOpen,
+      figure: <SourceFigure />,
       title: t.home.explainHowTitle,
       body: t.home.explainHowBody,
     },
@@ -61,66 +63,145 @@ export function ExplainerSection() {
       const root = scope.current;
       if (!root || prefersReducedMotion()) return;
 
-      const wire = root.querySelector<SVGPathElement>("[data-wire]");
-      const nodes = gsap.utils.toArray<HTMLElement>("[data-station]");
-      const cards = gsap.utils.toArray<HTMLElement>("[data-card]");
-      if (!wire || nodes.length !== 4 || cards.length !== 4) return;
+      const stages = gsap.utils.toArray<HTMLElement>("[data-stage]");
+      if (stages.length !== 4) return;
 
       const movie = gsap.matchMedia();
 
-      /*
-       * Pinning starts at `lg` only. The media query is GSAP's own, so the
-       * ScrollTrigger is created and reverted with the breakpoint rather than
-       * leaking a pin into a layout that cannot scroll it.
-       */
-      movie.add("(min-width: 1024px) and (prefers-reduced-motion: no-preference)", () => {
-        const length = wire.getTotalLength();
-
-        gsap.set(wire, { strokeDasharray: length, strokeDashoffset: length });
-        gsap.set(cards, { opacity: 0.42, y: 16 });
-        gsap.set(nodes, { scale: 0.82, opacity: 0.45, transformOrigin: "50% 50%" });
-
-        const timeline = gsap.timeline({
-          defaults: { ease: "none" },
-          scrollTrigger: {
-            trigger: root,
-            start: "top top",
-            end: "+=1600",
-            pin: true,
-            scrub: 0.7,
-            // The pin is created after fonts settle; anticipating it stops the
-            // one-frame jump when the browser first snaps the section into place.
-            anticipatePin: 1,
-            invalidateOnRefresh: true,
-          },
-        });
-
-        /* The wire draws across the whole pinned stretch. */
-        timeline.to(wire, { strokeDashoffset: 0 }, 0);
-
-        /*
-         * Every station lights up as the wire passes it, and its explanation
-         * follows. The offsets are the wire's own fractions along the track, so
-         * the light and the line cannot drift apart if the copy gets longer.
-         */
-        nodes.forEach((node, index) => {
-          const at = index * 0.25;
-          timeline.to(node, { scale: 1, opacity: 1, duration: 0.1 }, at);
-          timeline.to(
-            cards[index],
-            { opacity: 1, y: 0, duration: 0.16 },
-            at + 0.03,
+      movie.add(
+        "(min-width: 1024px) and (prefers-reduced-motion: no-preference)",
+        () => {
+          /*
+           * Every drawable path in a stage is measured once. Doing it here, in
+           * a layout pass, avoids a stroke measuring itself on every scrub tick.
+           */
+          const draws = stages.map((stage) =>
+            Array.from(
+              stage.querySelectorAll<SVGGeometryElement>("[data-draw]"),
+            ).map((el) => {
+              const length =
+                typeof el.getTotalLength === "function"
+                  ? el.getTotalLength()
+                  : 0;
+              gsap.set(el, {
+                strokeDasharray: length,
+                strokeDashoffset: length,
+              });
+              return { el, length };
+            }),
           );
-        });
+          const fills = stages.map((stage) =>
+            Array.from(stage.querySelectorAll<SVGElement>("[data-fill]")),
+          );
 
-        /* A held beat at the end, so the last card is read before it unpins. */
-        timeline.to({}, { duration: 0.12 });
+          /* Four equal slots: one panel (figure + paragraph) per slot. */
+          const SLOT = 1 / 4;
+          const FADE = 0.06;
 
-        return () => {
-          gsap.set(wire, { clearProps: "strokeDasharray,strokeDashoffset" });
-          gsap.set([...nodes, ...cards], { clearProps: "all" });
-        };
-      });
+          stages.forEach((stage, index) => {
+            gsap.set(stage, { opacity: index === 0 ? 1 : 0 });
+            /*
+             * Each path resets to its OWN length. Using the first path's length
+             * for the whole stage looks equivalent and is not: `stroke-dashoffset`
+             * is taken modulo the dash period, so an oversized offset re-emerged
+             * as a partial dash on the shorter shapes.
+             */
+            draws[index].forEach((d) => {
+              gsap.set(d.el, { strokeDashoffset: index === 0 ? 0 : d.length });
+            });
+            gsap.set(fills[index], { opacity: index === 0 ? 1 : 0 });
+          });
+
+          const timeline = gsap.timeline({
+            defaults: { ease: "none" },
+            scrollTrigger: {
+              trigger: root,
+              start: "top top",
+              end: "+=2600",
+              pin: true,
+              scrub: 0.6,
+              anticipatePin: 1,
+              invalidateOnRefresh: true,
+            },
+          });
+
+          stages.forEach((stage, index) => {
+            const at = index * SLOT;
+
+            /*
+             * Timing budget per slot, as fractions of SLOT:
+             *   0.00 → 0.55  the pair arrives, draws, and its fills bloom
+             *   0.55 → 0.89  a still hold — this is what a reader reads
+             *   0.89 → 1.00  the crossfade into the next pair
+             *
+             * The hold is the point. An earlier pass let the staggered draw run
+             * to ~0.70 of the slot with the fade-out starting at 0.72, so there
+             * was no frame at all where a finished figure could be read.
+             */
+            if (index === 0) {
+              timeline.to(
+                draws[0].map((d) => d.el),
+                {
+                  strokeDashoffset: 0,
+                  duration: SLOT * 0.28,
+                  stagger: { amount: SLOT * 0.15 },
+                },
+                SLOT * 0.06,
+              );
+            } else {
+              /* Straddles the boundary so the incoming pair is opaque exactly
+                 as the outgoing one clears — the stage is never empty. */
+              timeline.to(stage, { opacity: 1, duration: FADE }, at - FADE / 2);
+              timeline.to(
+                draws[index].map((d) => d.el),
+                {
+                  strokeDashoffset: 0,
+                  duration: SLOT * 0.28,
+                  stagger: { amount: SLOT * 0.15 },
+                },
+                at + SLOT * 0.06,
+              );
+              timeline.to(
+                fills[index],
+                { opacity: 1, duration: SLOT * 0.14 },
+                at + SLOT * 0.42,
+              );
+            }
+
+            if (index < stages.length - 1) {
+              timeline.to(
+                stage,
+                { opacity: 0, duration: FADE },
+                at + SLOT * 0.89,
+              );
+            }
+          });
+
+          /*
+           * Pad to exactly 1.0.
+           *
+           * The scrubbed timeline is mapped across the whole pin, so its total
+           * duration IS the unit the scroll positions are measured in. Left at
+           * its natural length (~0.905 here) every beat sat ~10% off and the
+           * "settled" offsets landed mid-crossfade, ghosting two panels over
+           * each other. Padding makes slot i start at exactly i/4 of the pin.
+           */
+          const natural = timeline.duration();
+          if (natural < 1) {
+            timeline.to({}, { duration: 1 - natural }, natural);
+          }
+
+          return () => {
+            gsap.set(
+              draws.flat().map((d) => d.el),
+              {
+                clearProps: "strokeDasharray,strokeDashoffset",
+              },
+            );
+            gsap.set(stages, { clearProps: "all" });
+          };
+        },
+      );
 
       return () => movie.revert();
     },
@@ -130,7 +211,7 @@ export function ExplainerSection() {
   return (
     <section ref={scope} aria-labelledby="explain-heading">
       <div className="lg:flex lg:min-h-[100svh] lg:flex-col lg:justify-center">
-        <div className="max-w-[46rem]">
+        <div className="max-w-[46rem] lg:mx-auto lg:w-full">
           <h2
             id="explain-heading"
             className="text-[clamp(1.9rem,3.4vw,2.75rem)] font-semibold leading-[1.08] tracking-[-0.035em] text-foreground"
@@ -143,103 +224,49 @@ export function ExplainerSection() {
         </div>
 
         {/*
-         * The wire. Dashed where it has not been drawn yet, solid accent once
-         * it has — so the track reads as "not wired" before you scroll and
-         * "wired" after. `vector-effect` keeps the stroke 1px however the
-         * viewBox is stretched to the container width.
+         * The stage. On desktop the four pairs share one grid cell, so a pair
+         * can never push its neighbours and the section height is fixed for the
+         * pin. Below `lg` the same markup becomes four stacked pairs.
          */}
-        <div
-          aria-hidden="true"
-          dir="ltr"
-          className="relative mt-14 hidden h-8 items-center lg:flex"
-        >
-          <svg
-            /*
-             * Deliberately NOT mirrored in RTL. `stroke-dashoffset` reduces
-             * along the path's own direction, and an `H` command always runs
-             * left to right — so flipping the SVG made the wire draw backwards
-             * from the last station. The stations below already mirror with the
-             * grid, which is the part a reader actually perceives.
-             */
-            className="h-8 w-full overflow-visible text-border"
-            viewBox="0 0 1000 32"
-            preserveAspectRatio="none"
-            fill="none"
-          >
-            <path
-              d={wirePath}
-              stroke="currentColor"
-              strokeWidth="1"
-              strokeDasharray="2 8"
-              strokeLinecap="round"
-              vectorEffect="non-scaling-stroke"
-            />
-            <path
-              data-wire
-              d={wirePath}
-              className="text-accent"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              vectorEffect="non-scaling-stroke"
-            />
-            {[125, 375, 625, 875].map((x) => (
-              <circle
-                key={x}
-                cx={x}
-                cy="16"
-                r="3"
-                stroke="currentColor"
-                strokeWidth="1"
-                vectorEffect="non-scaling-stroke"
-              />
-            ))}
-          </svg>
-        </div>
-
-        {/*
-         * Four stations across the wire on desktop; two columns of cards below
-         * it. The station row carries the numerals and glyphs; the cards carry
-         * the words — nothing is printed twice.
-         */}
-        <ol className="mt-10 hidden grid-cols-4 gap-6 lg:grid">
-          {points.map(({ icon: Icon }, index) => (
-            <li key={index} className="flex flex-col items-center gap-3">
-              <span
-                data-station
-                className="flex size-12 items-center justify-center rounded-full border border-border bg-surface text-foreground"
-              >
-                <Icon size={19} strokeWidth={1.6} aria-hidden="true" />
-              </span>
-              <span className="font-mono text-[12px] leading-none text-muted">
-                {String(index + 1).padStart(2, "0")}
-              </span>
-            </li>
-          ))}
-        </ol>
-
-        <div className="mt-12 grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:mt-10">
-          {points.map(({ title, body }, index) => (
-            <article
+        <div className="mt-12 grid lg:mx-auto lg:mt-10 lg:w-full lg:max-w-[68rem]">
+          {panels.map(({ figure, title, body }, index) => (
+            <div
               key={title}
-              data-card
-              className="border-t border-border pt-5"
+              data-stage
+              className="lg:col-start-1 lg:row-start-1 lg:grid lg:grid-cols-[minmax(0,30rem)_minmax(0,1fr)] lg:items-center lg:gap-[clamp(2rem,4.5vw,4.5rem)]"
             >
-              <div className="flex items-baseline gap-3">
-                <span
-                  className="font-mono text-[12px] leading-none text-muted lg:hidden"
+              <figure className="mb-6 lg:mb-0">
+                <div
+                  className="mx-auto aspect-[4/3] w-full max-w-[30rem] rounded-[var(--app-radius-panel)] border border-border bg-surface p-6 text-foreground sm:max-w-[34rem] lg:mx-0 lg:aspect-auto lg:h-[clamp(20rem,30vw,24rem)] lg:max-w-none lg:p-8"
+                  /*
+                   * The drawings are authored left-to-right because their
+                   * direction carries meaning (guess → answer, source → screens).
+                   * Flipping the box, not the SVG internals, means the whole
+                   * figure reads the same way as the Arabic prose beside it while
+                   * every path keeps its original coordinates for the draw-on.
+                   */
+                  style={rtl ? { transform: "scaleX(-1)" } : undefined}
+                >
+                  {figure}
+                </div>
+              </figure>
+
+              <div className="min-w-0 max-w-[38rem]">
+                <p
+                  className="font-mono text-[12px] leading-none text-muted"
+                  dir="ltr"
                   aria-hidden="true"
                 >
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-                <h3 className="text-[16px] font-semibold leading-snug tracking-[-0.01em] text-foreground sm:text-[17px]">
+                  {String(index + 1).padStart(2, "0")} / 04
+                </p>
+                <h3 className="mt-3 text-[clamp(1.25rem,2vw,1.65rem)] font-semibold leading-[1.2] tracking-[-0.025em] text-foreground">
                   {title}
                 </h3>
+                <p className="mt-3 max-w-[34rem] text-[15px] leading-[1.7] text-body sm:text-[16px]">
+                  {body}
+                </p>
               </div>
-              <p className="mt-2.5 max-w-[32rem] text-[14.5px] leading-[1.65] text-body sm:text-[15px]">
-                {body}
-              </p>
-            </article>
+            </div>
           ))}
         </div>
       </div>
