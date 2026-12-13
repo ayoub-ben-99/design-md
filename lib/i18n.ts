@@ -140,7 +140,10 @@ export interface UiStrings {
       bothHint: string;
       /** Label of the switch that flips which half is previewed. */
       previewMode: string;
-      rolesLabel: string;
+      /** Heading of the role picker block. */
+      pickLabel: string;
+      /** Explains the pickers before anything is hand-picked. */
+      pickHint: string;
       rolesMode: string;
       contrastLabel: string;
       contrastAllPass: string;

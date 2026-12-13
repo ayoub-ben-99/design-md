@@ -193,6 +193,42 @@ export function ColorsSection({
         </div>
       </ControlRow>
 
+      {/*
+        * The nine role pickers belong directly under the palette grid, not below
+        * Surface tint and Color mode. They used to sit three controls down, so
+        * pressing Custom — the card whose whole job is "choose your own colour" —
+        * changed nothing in view. Here the pickers are the next thing you see.
+        */}
+      <div
+        id="role-editor"
+        className={cn(
+          "border-s-2 ps-3",
+          isCustom ? "border-accent" : "border-border",
+        )}
+      >
+        <p className="mb-1 flex items-center justify-between text-xs font-semibold text-foreground">
+          <span>{copy.pickLabel}</span>
+          <span className="text-[10px] font-normal text-muted">
+            {interpolate(copy.rolesMode, {
+              mode: mode === "light" ? copy.light : copy.dark,
+            })}
+          </span>
+        </p>
+        <p className="mb-2 text-[11px] leading-relaxed text-muted">
+          {isCustom ? copy.customActive : copy.pickHint}
+        </p>
+        <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+          {COLOR_ROLES.map((role) => (
+            <ColorRoleField
+              key={role}
+              label={COLOR_ROLE_LABELS[role]}
+              value={colors[role]}
+              onChange={(value) => dispatch({ type: "setColor", role, value })}
+            />
+          ))}
+        </div>
+      </div>
+
       <ControlRow label={copy.tintLabel} hint={copy.tintHint}>
         <RadioCardGroup<SurfaceTint>
           legend={copy.tintLegend}
@@ -280,41 +316,6 @@ export function ColorsSection({
         />
       </ControlRow>
 
-      {/*
-        * Hand-picked state, stated where the editing happens. Without this the
-        * only evidence that anything changed was a radio dot moving in a grid
-        * three controls up — which is why the Custom card read as doing nothing.
-        */}
-      <div
-        id="role-editor"
-        className={
-          isCustom
-            ? "border-s-2 border-accent ps-3"
-            : undefined
-        }
-      >
-        <p className="mb-1 flex items-center justify-between text-xs font-semibold text-foreground">
-          <span>{copy.rolesLabel}</span>
-          <span className="text-[10px] font-normal text-muted">
-            {interpolate(copy.rolesMode, {
-              mode: mode === "light" ? copy.light : copy.dark,
-            })}
-          </span>
-        </p>
-        <p className="mb-2 text-[11px] leading-relaxed text-muted">
-          {isCustom ? copy.customActive : copy.colorPickerHint}
-        </p>
-        <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
-          {COLOR_ROLES.map((role) => (
-            <ColorRoleField
-              key={role}
-              label={COLOR_ROLE_LABELS[role]}
-              value={colors[role]}
-              onChange={(value) => dispatch({ type: "setColor", role, value })}
-            />
-          ))}
-        </div>
-      </div>
 
       <div>
         <div className="mb-2 flex items-center justify-between gap-2">

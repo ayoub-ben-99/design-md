@@ -193,7 +193,9 @@ export const ar: UiStrings = {
       both: "فاتح وداكن",
       bothHint: "الملف يحمل الوضعين، والمعاينة تتنقل بينهما.",
       previewMode: "وضع المعاينة",
-      rolesLabel: "قيم الأدوار (HEX)",
+      pickLabel: "اختر ألوانك بنفسك",
+      pickHint:
+        "اضغط على أي دور لاختيار لونه — أو ابدأ من باليتة فوق ثم عدّلها.",
       rolesMode: "الوضع {mode}",
       contrastLabel: "التباين (WCAG 2.1)",
       contrastAllPass: "كل الأزواج تجتاز AA",
