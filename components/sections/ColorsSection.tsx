@@ -58,6 +58,9 @@ export function ColorsSection({
   const failing = contrastPairs.filter((pair) => !pair.report.passesAA).length;
 
   const mode = activeMode(state);
+  /* The palette selection and the role editor describe the same thing, so the
+     selection is stated again where the editing happens. */
+  const isCustom = state.paletteId === "custom";
 
   const paletteCard = (palette: (typeof PALETTES)[number]) => ({
     value: palette.id as PaletteId | "custom",
@@ -161,10 +164,14 @@ export function ColorsSection({
             ]}
             value={state.paletteId}
             onChange={(value) => {
-              /* "Custom" is not a palette: it is the admission that the current
-                 colors were hand-picked. Choosing it changes nothing, because
-                 the role fields below are already the editor. */
-              if (value !== "custom") dispatch({ type: "applyPalette", value });
+              /*
+               * "Custom" used to be a no-op: the reducer had no case for it, so
+               * the radio bounced straight back and the card read as broken.
+               * It now switches the selection into hand-picked mode — values
+               * untouched — and the role editor below is where the work happens.
+               */
+              if (value === "custom") dispatch({ type: "setCustomPalette" });
+              else dispatch({ type: "applyPalette", value });
             }}
             columns={3}
           />
@@ -177,12 +184,50 @@ export function ColorsSection({
             options={NEUTRAL_PALETTES.map(paletteCard)}
             value={state.paletteId}
             onChange={(value) => {
-              if (value !== "custom") dispatch({ type: "applyPalette", value });
+              /* This group has no custom card, but the type is shared. */
+              if (value === "custom") return;
+              dispatch({ type: "applyPalette", value });
             }}
             columns={3}
           />
         </div>
       </ControlRow>
+
+      {/*
+        * The nine role pickers belong directly under the palette grid, not below
+        * Surface tint and Color mode. They used to sit three controls down, so
+        * pressing Custom — the card whose whole job is "choose your own colour" —
+        * changed nothing in view. Here the pickers are the next thing you see.
+        */}
+      <div
+        id="role-editor"
+        className={cn(
+          "border-s-2 ps-3",
+          isCustom ? "border-accent" : "border-border",
+        )}
+      >
+        <p className="mb-1 flex items-center justify-between text-xs font-semibold text-foreground">
+          <span>{copy.pickLabel}</span>
+          <span className="text-[10px] font-normal text-muted">
+            {interpolate(copy.rolesMode, {
+              mode: mode === "light" ? copy.light : copy.dark,
+            })}
+          </span>
+        </p>
+        <p className="mb-2 text-[11px] leading-relaxed text-muted">
+          {isCustom ? copy.customActive : copy.pickHint}
+        </p>
+        <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+          {COLOR_ROLES.map((role) => (
+            <ColorRoleField
+              key={role}
+              label={COLOR_ROLE_LABELS[role]}
+              value={colors[role]}
+              onChange={(value) => dispatch({ type: "setColor", role, value })}
+            />
+          ))}
+        </div>
+      </div>
 
       <ControlRow label={copy.tintLabel} hint={copy.tintHint}>
         <RadioCardGroup<SurfaceTint>
@@ -271,29 +316,6 @@ export function ColorsSection({
         />
       </ControlRow>
 
-      <div>
-        <p className="mb-1 flex items-center justify-between text-xs font-semibold text-foreground">
-          <span>{copy.rolesLabel}</span>
-          <span className="text-[10px] font-normal text-muted">
-            {interpolate(copy.rolesMode, {
-              mode: mode === "light" ? copy.light : copy.dark,
-            })}
-          </span>
-        </p>
-        <p className="mb-2 text-[11px] leading-relaxed text-muted">
-          {copy.colorPickerHint}
-        </p>
-        <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
-          {COLOR_ROLES.map((role) => (
-            <ColorRoleField
-              key={role}
-              label={COLOR_ROLE_LABELS[role]}
-              value={colors[role]}
-              onChange={(value) => dispatch({ type: "setColor", role, value })}
-            />
-          ))}
-        </div>
-      </div>
 
       <div>
         <div className="mb-2 flex items-center justify-between gap-2">

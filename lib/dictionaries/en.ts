@@ -187,6 +187,8 @@ export const en: UiStrings = {
       paletteHint: "Picking a ready palette replaces every role in both modes.",
       paletteLegend: "Choose the color palette",
       custom: "Custom",
+      customActive:
+        "Hand-picked: edit the roles below. Picking a palette again replaces them.",
       modeLabel: "Color mode",
       modeHint: "Switches role values between the light and dark sets.",
       modeLegend: "Choose the color mode",
@@ -197,7 +199,9 @@ export const en: UiStrings = {
       both: "Light and dark",
       bothHint: "Ship both palettes; the preview switches between them.",
       previewMode: "Preview mode",
-      rolesLabel: "Role values (HEX)",
+      pickLabel: "Pick your own colors",
+      pickHint:
+        "Tap any role to choose its color — or start from a palette above, then adjust.",
       rolesMode: "{mode} mode",
       contrastLabel: "Contrast (WCAG 2.1)",
       contrastAllPass: "All pairs pass AA",

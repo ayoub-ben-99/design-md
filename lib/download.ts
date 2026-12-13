@@ -42,7 +42,14 @@ export async function copyTextToClipboard(text: string): Promise<DownloadResult>
   }
 }
 
-/** File-safe slug used for `project-name-design.md`. */
+/**
+ * File-safe slug used for `project-name-design.md`.
+ *
+ * The suffix is only added when the name does not already end in it: a project
+ * called "Design" used to produce `design-design.md`, and "Design.md" produced
+ * `design.md-design.md`. The suffix is a hint about the file's contents, not
+ * something the reader should have to de-duplicate by hand.
+ */
 export function designFileName(projectName: string, extension: "md" | "json"): string {
   const base = projectName
     .trim()
@@ -51,7 +58,10 @@ export function designFileName(projectName: string, extension: "md" | "json"): s
     .replace(/\s+/g, "-")
     .replace(/-+/g, "-")
     .replace(/^[-.]+|[-.]+$/g, "")
+    .replace(/\.md$/, "")
+    .replace(/-design$/, "")
     .slice(0, 60);
   const safeBase = base.length > 0 ? base : "design";
-  return `${safeBase}-design.${extension}`;
+  /* A name that is *just* "design" would otherwise read `design-design`. */
+  return safeBase === "design" ? `design.${extension}` : `${safeBase}-design.${extension}`;
 }
