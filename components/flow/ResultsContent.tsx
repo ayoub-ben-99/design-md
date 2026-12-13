@@ -134,12 +134,18 @@ export function ResultsContent() {
         <AppButton
           variant="secondary"
           isDisabled={busy}
-          icon={<Copy size={15} strokeWidth={1.75} aria-hidden="true" />}
+          icon={
+            copied ? (
+              <Check size={15} strokeWidth={2.25} aria-hidden="true" />
+            ) : (
+              <Copy size={15} strokeWidth={1.75} aria-hidden="true" />
+            )
+          }
           onPress={() => {
             void copyMd();
           }}
         >
-          {t.downloadBar.copy}
+          {copied ? t.downloadBar.copied : t.downloadBar.copy}
         </AppButton>
         <AppButton
           variant="secondary"
