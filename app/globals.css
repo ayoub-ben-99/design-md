@@ -189,7 +189,7 @@
    * measured changes. Every design choice lives in the preview's CSS variables
    * and nowhere else.
    */
-  --font-sans: "Cairo", "Inter", system-ui, sans-serif;
+  --font-sans: "Tajawal", "Inter", system-ui, sans-serif;
   /*
    * "JetBrains Mono" by its literal name, not `var(--font-jetbrains-mono)`.
    * That variable came from `next/font`, which this app no longer uses — the

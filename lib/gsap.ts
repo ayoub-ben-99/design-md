@@ -2,8 +2,9 @@
 
 import { gsap } from "gsap";
 import { useGSAP } from "@gsap/react";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 
-gsap.registerPlugin(useGSAP);
+gsap.registerPlugin(useGSAP, ScrollTrigger);
 gsap.defaults({ ease: "power2.out", duration: 0.4 });
 
 export const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
@@ -24,4 +25,4 @@ export function withMotionPermission(build: () => () => void): () => void {
   return () => media.revert();
 }
 
-export { gsap, useGSAP };
+export { gsap, ScrollTrigger, useGSAP };
