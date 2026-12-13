@@ -29,20 +29,20 @@ export interface UiStrings {
     openResult: string;
     /** Heading over the three-stage showcase on home. */
     showcaseTitle: string;
-    /** Stage names, also used as the manual stage switcher labels. */
-    stageSource: string;
+    /**
+     * The two sides of the split panel. `stageDocument` is the markdown half,
+     * `stageApplied` the interface half; both double as the switch labels.
+     */
     stageDocument: string;
     stageApplied: string;
-    /** Words inside the applied-theme card (stage 3). */
+    /** One line under the split panel explaining the switch. */
+    showcaseHint: string;
+    /** Small label in the applied half's chrome bar. */
     appliedBadge: string;
     appliedHeading: string;
     appliedBody: string;
     appliedSecondary: string;
-    /** Small caps label above the palette swatches. */
-    appliedTokens: string;
-    /** Short label on the small specimen chips in the applied stage. */
-    appliedChip: string;
-    /** One line of the chosen family, set at body size. */
+    /** Label over the specimen card in the applied layer. */
     appliedSample: string;
     resultHeading: string;
     resultBody: string;

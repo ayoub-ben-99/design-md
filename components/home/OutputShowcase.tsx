@@ -1,7 +1,7 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { ArrowRight, Download, FileCode2 } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { ArrowRight, Download, GripVertical } from "lucide-react";
 import { gsap, prefersReducedMotion, useGSAP } from "@/lib/gsap";
 import { useDesign } from "@/context/DesignContext";
 import { useI18n } from "@/context/I18nContext";
@@ -14,22 +14,15 @@ import { RESULTS_PATH, href } from "@/lib/steps/registry";
 import { FONT_BY_KEY, RADIUS_BY_KEY } from "@/lib/presets";
 import { currentColors } from "@/lib/theme";
 
-/*
- * How much of the file each stage shows. The source stage is a code panel, so it
- * gets fewer lines than the document stage, which needs enough table rows to
- * read as one.
- */
-const SOURCE_CHARS = 620;
-const FORMATTED_CHARS = 1100;
-
-type Stage = 0 | 1 | 2;
+/* How much of the document the markdown layer shows. */
+const PREVIEW_CHARS = 1100;
 
 /**
- * Readable ink for a filled swatch. The palette is user-authored and can be any
- * lightness, so a fixed white label would vanish on a pale accent.
+ * Readable ink for a filled swatch. User palettes can be any lightness, so a
+ * fixed white label would vanish on a pale accent.
  */
 function contrastOn(hex: string): string {
-  const value = hex.replace("#", "");
+  const value = (hex || "").replace("#", "");
   const full =
     value.length === 3
       ? value
@@ -37,6 +30,7 @@ function contrastOn(hex: string): string {
           .map((c) => c + c)
           .join("")
       : value;
+  if (full.length !== 6) return "#ffffff";
   const r = parseInt(full.slice(0, 2), 16) / 255;
   const g = parseInt(full.slice(2, 4), 16) / 255;
   const b = parseInt(full.slice(4, 6), 16) / 255;
@@ -47,52 +41,36 @@ function contrastOn(hex: string): string {
 }
 
 /**
- * Three faces of the same file, transforming inside one fixed frame.
+ * The comparison wipe: the markdown underneath, the interface on top, and a
+ * handle in the middle that slides to reveal either one.
  *
- * The frame — border, radius, chrome bar — never moves. Only the *elements*
- * inside it change, each one staggering out and the next one staggering in.
- * That is deliberate: fading two whole panels over each other reads as page
- * navigation, like a slideshow, and the eye has to re-find the panel every
- * time. Keeping the shell still and animating its contents says "this is one
- * thing changing state", which is what is actually true — it is one file.
+ * This is the familiar before/after pattern, and it is the right one here for a
+ * specific reason: the two things being compared occupy the *same* rectangle.
+ * The file and the interface it generates are the same object described two
+ * ways, so wiping between them reads as one surface changing its nature rather
+ * than two panels sitting next to each other.
  *
- *  1. **Source.** The raw markdown, monospace, straight from the generator.
- *  2. **Markdown.** The same bytes rendered — headings, a real table.
- *  3. **Applied.** A full-width surface built from the file's own values: the
- *     chosen family, the radius scale on its controls, the palette as swatches.
- *     The *chrome* stays in this site's theme, because it is the site talking;
- *     the values inside are the reader's, because that is the information.
+ * Both layers are laid out identically and stacked. Only `clip-path` on the top
+ * layer moves — no width changes, no reflow, so the text inside never reflows
+ * mid-drag, which is what makes these sliders feel cheap when done with widths.
  */
 export function OutputShowcase() {
   const { state } = useDesign();
   const { t, locale } = useI18n();
   const scope = useRef<HTMLDivElement>(null);
-  const [stage, setStage] = useState<Stage>(0);
-  const [paused, setPaused] = useState(false);
-  /*
-   * Once someone picks a stage they are reading it on purpose. The cycle must
-   * not pull it away three seconds later, so a manual choice latches and the
-   * automatic advance stops for the rest of the visit.
-   */
-  const [manual, setManual] = useState(false);
-  /*
-   * Mirrored into refs because a pending beat must consult the *live* value when
-   * it fires. React state can be one commit behind a scheduled callback, and
-   * relying on cleanup to kill an in-flight `delayedCall` proved unreliable —
-   * the cycle won and yanked the stage away.
-   */
-  const autoStop = useRef(false);
-  const pausedRef = useRef(false);
-  /* The stage currently painted, so the transition knows what it is leaving. */
-  const painted = useRef<Stage>(0);
+  const frameRef = useRef<HTMLDivElement>(null);
+
+  /* 50 = the seam is in the middle. 0 = all markdown. 100 = all applied. */
+  const [position, setPosition] = useState(50);
+  const [dragging, setDragging] = useState(false);
+  const positionRef = useRef(50);
 
   const full = generateDesignMd(state);
 
   /*
-   * Cut at the last blank line before the limit, not at the limit itself. A
-   * character cut lands mid-table and leaves a row with no header above it or a
-   * half-written sentence; trimming to the previous paragraph break means each
-   * excerpt ends on a complete block.
+   * Cut at the last blank line before the limit. A character cut lands mid-table
+   * and leaves a row with no header above it; trimming to the paragraph break
+   * means the excerpt always ends on a complete block.
    */
   const excerpt = (limit: number): string => {
     const head = full.slice(0, limit);
@@ -102,513 +80,433 @@ export function OutputShowcase() {
       : head.replace(/\n[^\n]*$/, "");
   };
 
-  const source = excerpt(SOURCE_CHARS);
-  const formatted = excerpt(FORMATTED_CHARS);
+  const preview = excerpt(PREVIEW_CHARS);
   const total = full.split("\n").length;
 
   const typeface = FONT_BY_KEY[state.font];
   const radius = RADIUS_BY_KEY[state.radius];
-  /*
-   * The reader's actual palette, as literal values.
-   *
-   * `--color-*` and even the `--color-ds-*` aliases only resolve where
-   * `varsStyle` is spread (the live preview and the step samples). This panel
-   * deliberately does *not* spread it — the frame is site chrome — so the
-   * swatches read the stored values directly instead of inheriting a theme the
-   * surrounding page does not have.
-   */
   const palette = currentColors(state);
 
   /* ---------------------------------------------------------------------- */
-  /* Cycle                                                                   */
+  /* Dragging                                                                */
   /* ---------------------------------------------------------------------- */
+  /*
+   * A single commit function used by pointer, keyboard and click so every input
+   * path lands in exactly the same place. `rtl` matters: the seam is a physical
+   * position, but the *reading* of "more applied" is toward the inline end.
+   */
+  const commit = useCallback((value: number) => {
+    const clamped = Math.min(Math.max(value, 0), 100);
+    positionRef.current = clamped;
+    setPosition(clamped);
+  }, []);
+
+  useEffect(() => {
+    if (!dragging) return;
+    const frame = frameRef.current;
+    if (!frame) return;
+
+    const onMove = (event: PointerEvent) => {
+      const rect = frame.getBoundingClientRect();
+      if (rect.width === 0) return;
+      const ratio = (event.clientX - rect.left) / rect.width;
+      commit(Math.round(ratio * 100));
+    };
+    const onUp = () => setDragging(false);
+
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onUp);
+    return () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onUp);
+    };
+  }, [dragging, commit]);
+
+  /* ---------------------------------------------------------------------- */
+  /* Intro gesture                                                           */
+  /* ---------------------------------------------------------------------- */
+  /*
+   * One short sweep on first paint so the interaction advertises itself: the
+   * handle travels a little and settles back to the middle. Without it the panel
+   * looks like a still image with a dot on it.
+   */
+  /*
+   * Runs ONCE, on mount. It must not depend on `dragging`: that made the effect
+   * re-run every time a drag started or ended, so the gesture would restart
+   * after the reader had already positioned the seam and snap it back to the
+   * middle. A one-shot guard is the only correct thing here — an intro
+   * animation gets exactly one chance.
+   */
+  const introDone = useRef(false);
   useGSAP(
     () => {
-      if (!scope.current || prefersReducedMotion() || paused || manual) return;
-      const beat = gsap.delayedCall(4.6, () => {
-        if (autoStop.current || pausedRef.current) return;
-        setStage((current) => ((current + 1) % 3) as Stage);
-      });
-      return () => {
-        beat.kill();
-      };
-    },
-    { scope, dependencies: [paused, manual, stage] },
-  );
+      if (!scope.current || prefersReducedMotion() || introDone.current) return;
+      introDone.current = true;
 
-  /* ---------------------------------------------------------------------- */
-  /* The transition                                                          */
-  /* ---------------------------------------------------------------------- */
-  useGSAP(
-    () => {
-      if (!scope.current) return;
-      const layers = gsap.utils.toArray<HTMLElement>(
-        "[data-stage]",
-        scope.current,
-      );
-      const from = painted.current;
-
-      /*
-       * Park every layer first. `fromTo` on the incoming layer says nothing
-       * about the other two, so without this they keep the opacity they were
-       * born with — all three painted on top of each other, text over text.
-       */
-      layers.forEach((layer, index) => {
-        if (index !== stage) gsap.set(layer, { autoAlpha: 0 });
-      });
-      gsap.set(layers[stage], { autoAlpha: 1 });
-
-      /* Reduced motion: swap instantly, no stagger, no sweep. */
-      if (prefersReducedMotion()) {
-        layers.forEach((layer, index) => {
-          gsap.set(layer, {
-            autoAlpha: index === stage ? 1 : 0,
-            clearProps: "transform",
-          });
-        });
-        painted.current = stage;
-        return;
-      }
-
-      const outgoing = layers[from];
-      const incoming = layers[stage];
-      const outEls = outgoing?.querySelectorAll<HTMLElement>("[data-el]");
-      const inEls = incoming?.querySelectorAll<HTMLElement>("[data-el]");
-
-      const tl = gsap.timeline({
-        defaults: { ease: "power2.out" },
+      const proxy = { value: 50 };
+      let cancelled = false;
+      const tween = gsap.to(proxy, {
+        value: 62,
+        duration: 0.5,
+        delay: 0.7,
+        ease: "power2.inOut",
+        yoyo: true,
+        repeat: 1,
+        onUpdate: () => {
+          /* Never fight the pointer. */
+          if (dragging || cancelled) return;
+          commit(Math.round(proxy.value));
+        },
         onComplete: () => {
-          painted.current = stage;
+          /* Land exactly on centre, whatever frame it stopped on. */
+          if (!cancelled) commit(50);
         },
       });
-
-      /*
-       * Elements leave one by one, top to bottom, then the incoming set arrives
-       * the same way. A half-beat of overlap keeps the frame from ever looking
-       * empty, which is the failure mode of a plain cross-fade: both sides sit
-       * at 50% at the same instant and read as a flash.
-       */
-      if (from !== stage && outEls?.length) {
-        tl.to(outEls, {
-          opacity: 0,
-          y: -8,
-          duration: 0.22,
-          stagger: 0.018,
-        });
-        tl.set(outgoing, { autoAlpha: 0 });
-      }
-
-      tl.set(incoming, { autoAlpha: 1 }, from !== stage ? ">-0.02" : 0);
-
-      if (inEls?.length) {
-        tl.fromTo(
-          inEls,
-          { opacity: 0, y: 12 },
-          {
-            opacity: 1,
-            y: 0,
-            duration: 0.42,
-            stagger: 0.045,
-            clearProps: "transform",
-          },
-          "<",
-        );
-      }
-
-      /*
-       * One sweep down the frame on every change: a thin accent line that
-       * crosses the panel. It reads as the file being processed rather than as
-       * a slide being replaced.
-       */
-      const sweep = scope.current.querySelector<HTMLElement>("[data-sweep]");
-      if (sweep) {
-        tl.fromTo(
-          sweep,
-          { yPercent: -100, opacity: 0 },
-          {
-            yPercent: 100,
-            opacity: 1,
-            duration: 0.55,
-            ease: "power1.inOut",
-            onComplete: () => gsap.set(sweep, { opacity: 0 }),
-          },
-          0,
-        );
-      }
-
       return () => {
-        tl.kill();
+        cancelled = true;
+        tween.kill();
       };
     },
-    { scope, dependencies: [stage] },
+    { scope },
   );
 
-  const stages = [
-    t.home.stageSource,
-    t.home.stageDocument,
-    t.home.stageApplied,
-  ];
-  const stageIndex = stage;
+  const sides = [t.home.stageDocument, t.home.stageApplied];
 
   return (
-    <section
-      ref={scope}
-      aria-labelledby="showcase-heading"
-      onMouseEnter={() => {
-        pausedRef.current = true;
-        setPaused(true);
-      }}
-      onMouseLeave={() => {
-        pausedRef.current = false;
-        setPaused(false);
-      }}
-      onFocusCapture={() => {
-        pausedRef.current = true;
-        setPaused(true);
-      }}
-      onBlurCapture={() => {
-        pausedRef.current = false;
-        setPaused(false);
-      }}
-    >
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+    <section ref={scope} aria-labelledby="showcase-heading">
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
         <p
           id="showcase-heading"
           className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted"
         >
           {t.home.showcaseTitle}
         </p>
-        <div className="flex items-center gap-1.5" aria-hidden="true">
-          {stages.map((_, index) => (
-            <span
-              key={index}
-              className="h-1 rounded-full transition-all duration-300"
-              style={{
-                width: index === stageIndex ? 18 : 6,
-                background:
-                  index === stageIndex
-                    ? "var(--color-accent)"
-                    : "var(--color-border)",
-              }}
-            />
-          ))}
-        </div>
+        <p className="font-mono text-[10px] text-muted" aria-hidden="true">
+          {position > 50
+            ? t.home.stageDocument
+            : position < 50
+              ? t.home.stageApplied
+              : `${t.home.stageDocument} / ${t.home.stageApplied}`}
+        </p>
       </div>
 
       {/* ------------------------------------------------------------------ */}
-      {/* The frame. This element is the anchor: it never animates, so the    */}
-      {/* eye stays locked to one object while its contents change.           */}
+      {/* The comparison surface. One box, two stacked layers, one seam.      */}
       {/* ------------------------------------------------------------------ */}
       <div
-        className="relative mt-3 w-full overflow-hidden border border-border bg-surface"
-        style={{ borderRadius: "var(--app-radius-panel)" }}
+        ref={frameRef}
+        onPointerDown={() => setDragging(true)}
+        className="group relative mt-3 w-full touch-none select-none overflow-hidden border border-border bg-surface"
+        style={{
+          borderRadius: "var(--app-radius-panel)",
+          cursor: dragging ? "grabbing" : "grab",
+        }}
       >
-        {/* Progress hairline — the cycle's clock, and the only moving chrome. */}
-        <span
-          aria-hidden="true"
-          className="absolute inset-x-0 top-0 z-10 h-px bg-foreground/10"
-        >
-          <span
-            className="block h-px origin-left bg-accent/70"
-            style={{
-              width:
-                stageIndex === 0
-                  ? "33.3%"
-                  : stageIndex === 1
-                    ? "66.6%"
-                    : "100%",
-              transition: "width 700ms cubic-bezier(0.16, 1, 0.3, 1)",
-            }}
-          />
-        </span>
-
-        {/* The sweep line that crosses the frame on each change. */}
-        <span
-          data-sweep
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 z-20 h-full opacity-0"
-          style={{
-            background:
-              "linear-gradient(to bottom, transparent 0%, transparent 42%, var(--color-accent) 50%, transparent 58%, transparent 100%)",
-            mixBlendMode: "screen",
-            opacity: 0,
-            maskImage:
-              "linear-gradient(to bottom, transparent, black 20%, black 80%, transparent)",
-            WebkitMaskImage:
-              "linear-gradient(to bottom, transparent, black 20%, black 80%, transparent)",
-          }}
-        />
-
-        {/* Chrome bar — belongs to the frame, not to any stage. */}
-        <div className="flex items-center gap-2 border-b border-border px-4 py-2.5">
-          <span className="flex items-center gap-1" aria-hidden="true">
-            <span className="h-2 w-2 rounded-full bg-foreground/25" />
-            <span className="h-2 w-2 rounded-full bg-foreground/25" />
-            <span className="h-2 w-2 rounded-full bg-foreground/25" />
-          </span>
-          <FileCode2
-            size={13}
-            strokeWidth={1.75}
-            aria-hidden="true"
-            className="ms-1 shrink-0 text-muted"
-          />
-          <span className="truncate font-mono text-[10px] text-muted" dir="ltr">
-            {designFileName(state.projectName, "md")}
-          </span>
-          <span
-            className="ms-auto shrink-0 font-mono text-[10px] text-muted"
-            dir="ltr"
-          >
-            {interpolate(t.md.linesCount, { count: total })}
-          </span>
+        {/* ------------------------------------------------------------ */}
+        {/* Base layer: the file. Always visible; the top layer wipes it.  */}
+        {/* ------------------------------------------------------------ */}
+        <div className="flex h-[26rem] flex-col">
+          <div className="flex shrink-0 items-center gap-2 border-b border-border px-4 py-2.5">
+            <span
+              className="shrink-0 font-mono text-[10px] uppercase tracking-[0.12em] text-muted"
+              aria-hidden="true"
+            >
+              {t.home.stageDocument}
+            </span>
+            <span
+              className="truncate font-mono text-[10px] text-muted"
+              dir="ltr"
+            >
+              {designFileName(state.projectName, "md")}
+            </span>
+            <span className="ms-auto shrink-0 font-mono text-[10px] text-muted">
+              {interpolate(t.md.linesCount, { count: total })}
+            </span>
+          </div>
+          <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3 scrollbar-slim">
+            <MarkdownDocument source={preview} />
+          </div>
         </div>
 
-        {/* The stack. All three are mounted in one cell so the frame's height
-            is the tallest of them and nothing jumps between stages. */}
-        <div className="relative grid w-full">
-          {/* ----------------------------------------------------------- */}
-          {/* 1. Source                                                    */}
-          {/* ----------------------------------------------------------- */}
-          <div
-            data-stage
-            aria-hidden={stage !== 0}
-            className="col-start-1 row-start-1 w-full"
-          >
-            <pre
-              dir="ltr"
-              aria-label={t.home.previewLabel}
-              className="max-h-[19rem] overflow-y-auto px-4 py-3.5 font-mono text-[11.5px] leading-[1.85] scrollbar-slim"
-            >
-              <code>
-                {source.split("\n").map((line, index) => (
-                  <span
-                    key={index}
-                    data-el
-                    className={
-                      line.startsWith("#")
-                        ? "block break-words font-semibold text-accent"
-                        : "block whitespace-pre-wrap break-words text-foreground/90"
-                    }
-                  >
-                    {line || "\u00A0"}
-                  </span>
-                ))}
-              </code>
-            </pre>
-          </div>
-
-          {/* ----------------------------------------------------------- */}
-          {/* 2. Markdown                                                  */}
-          {/* ----------------------------------------------------------- */}
-          <div
-            data-stage
-            aria-hidden={stage !== 1}
-            className="col-start-1 row-start-1 w-full"
-          >
-            <div
-              data-el
-              className="max-h-[19rem] overflow-y-auto px-5 py-4 scrollbar-slim"
-            >
-              <MarkdownDocument source={formatted} />
+        {/* ------------------------------------------------------------ */}
+        {/* Top layer: the interface. Clipped from the seam rightward.     */}
+        {/* ------------------------------------------------------------ */}
+        <div
+          className="absolute inset-0 bg-surface"
+          style={{
+            clipPath: `inset(0 0 0 ${position}%)`,
+            /* The clip must not animate via CSS — the pointer sets it every
+               frame, and a transition would lag behind the hand. */
+            willChange: "clip-path",
+          }}
+        >
+          <div className="flex h-full flex-col">
+            <div className="flex shrink-0 items-center gap-2 border-b border-border px-4 py-2.5">
+              <span
+                className="shrink-0 font-mono text-[10px] uppercase tracking-[0.12em] text-muted"
+                aria-hidden="true"
+              >
+                {t.home.stageApplied}
+              </span>
+              <span className="truncate text-[10px] font-medium text-muted">
+                {state.projectName || t.home.appliedBadge}
+              </span>
+              <span
+                className="ms-auto shrink-0 font-mono text-[10px] text-muted"
+                dir="ltr"
+              >
+                {state.colorMode}
+              </span>
             </div>
-          </div>
 
-          {/* ----------------------------------------------------------- */}
-          {/* 3. Applied                                                   */}
-          {/* ----------------------------------------------------------- */}
-          <div
-            data-stage
-            aria-hidden={stage !== 2}
-            className="col-start-1 row-start-1 flex w-full items-stretch"
-          >
-            <div className="grid w-full items-center gap-8 px-6 py-6 sm:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] sm:gap-10 sm:px-8">
-              {/* Left: the specimen, built from the reader's own values. */}
-              <div data-el className="flex flex-col gap-4">
-                <div>
+            <div className="min-h-0 flex-1 overflow-y-auto scrollbar-slim">
+              {/*
+               * Two columns that fill the frame, not a left-aligned block. A
+               * wipe reveals the right-hand region of this layer, so content
+               * that hugged the left edge would show as empty panel the moment
+               * the seam moved past the middle.
+               */}
+              {/*
+               * A wipe clips this layer from the left, so content has to be
+               * spread across the FULL width — a left-aligned block vanishes the
+               * moment the seam passes the middle and leaves a near-empty
+               * panel. This is a screen-like composition: a header band, a
+               * control band, a palette band, and a values band, each spanning
+               * the width so any slice of it still reads as an interface.
+               */}
+              {/*
+               * A wipe clips this layer from the left, so BOTH halves of this
+               * composition need real content — otherwise the moment the seam
+               * passes the middle the revealed side is an empty panel. Two
+               * columns, each with its own heading and body, means any
+               * horizontal slice reads as an interface rather than a gap.
+               */}
+              <div className="grid h-full gap-8 px-6 py-6 sm:grid-cols-2 sm:px-8">
+                <div className="flex flex-col">
                   <p
-                    className="text-[24px] font-semibold leading-[1.1] tracking-[-0.025em]"
+                    className="text-[23px] font-semibold leading-tight tracking-[-0.025em]"
                     style={{ fontFamily: typeface.family }}
                   >
                     {t.home.appliedHeading}
                   </p>
-                  <p className="mt-1.5 max-w-[32rem] text-[12px] leading-relaxed text-muted">
+                  <p className="mt-2 text-[12px] leading-relaxed text-muted">
                     {t.home.appliedBody}
                   </p>
+
+                  <div className="mt-4 flex flex-wrap items-center gap-2">
+                    <span
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 text-[11.5px] font-semibold"
+                      style={{
+                        borderRadius:
+                          radius.px === 9999 ? "9999px" : radius.value,
+                        background: "var(--color-foreground)",
+                        color: "var(--color-background)",
+                      }}
+                    >
+                      {t.home.start}
+                      <ArrowRight
+                        size={11}
+                        strokeWidth={2.5}
+                        aria-hidden="true"
+                      />
+                    </span>
+                    <span
+                      className="inline-flex items-center px-3.5 py-2 text-[11.5px] font-medium"
+                      style={{
+                        borderRadius:
+                          radius.px === 9999 ? "9999px" : radius.value,
+                        border: "1px solid var(--color-border)",
+                        background: "var(--color-surface-secondary)",
+                        color: "var(--color-surface-secondary-foreground)",
+                      }}
+                    >
+                      {t.home.appliedSecondary}
+                    </span>
+                  </div>
+
+                  <div className="mt-4 flex flex-wrap items-center gap-2">
+                    {(
+                      [
+                        "primary",
+                        "secondary",
+                        "accent",
+                        "success",
+                        "warning",
+                        "error",
+                      ] as const
+                    ).map((role) => (
+                      <span
+                        key={role}
+                        title={role}
+                        className="grid h-9 w-9 place-items-center font-mono text-[9px] font-semibold uppercase"
+                        style={{
+                          borderRadius:
+                            radius.px === 9999
+                              ? "9999px"
+                              : `calc(${radius.value} * 0.75)`,
+                          background: palette[role],
+                          color: contrastOn(palette[role]),
+                        }}
+                      >
+                        {role[0]}
+                      </span>
+                    ))}
+                  </div>
                 </div>
 
-                {/* Field + controls: the two places a radius actually shows. */}
-                <div className="flex flex-wrap items-center gap-2">
-                  <span
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 text-[11.5px] font-semibold"
-                    style={{
-                      borderRadius:
-                        radius.px === 9999 ? "9999px" : radius.value,
-                      background: "var(--color-foreground)",
-                      color: "var(--color-background)",
-                    }}
-                  >
-                    {t.home.start}
-                    <ArrowRight
-                      size={11}
-                      strokeWidth={2.5}
-                      aria-hidden="true"
-                    />
-                  </span>
-                  <span
-                    className="inline-flex items-center px-3.5 py-2 text-[11.5px] font-medium"
-                    style={{
-                      borderRadius:
-                        radius.px === 9999 ? "9999px" : radius.value,
-                      border: "1px solid var(--color-border)",
-                      background: "var(--color-surface-secondary)",
-                      color: "var(--color-surface-secondary-foreground)",
-                    }}
-                  >
-                    {t.home.appliedSecondary}
-                  </span>
-                  <span
-                    className="inline-flex h-8 items-center px-3 text-[11px] text-muted"
-                    style={{
-                      borderRadius:
-                        radius.px === 9999 ? "9999px" : radius.value,
-                      border: "1px dashed var(--color-border)",
-                      background: "var(--color-background)",
-                    }}
-                    dir="ltr"
-                  >
-                    {designFileName(state.projectName, "md")}
-                  </span>
-                </div>
-
-                {/* A row of the components the file specifies, side by side. */}
-                <div className="flex flex-wrap items-center gap-2">
-                  <span
-                    className="inline-flex items-center gap-1 px-2 py-1 text-[10px] font-semibold"
-                    style={{
-                      borderRadius:
-                        radius.px === 9999 ? "9999px" : radius.value,
-                      background: palette.primary,
-                      color: contrastOn(palette.primary),
-                    }}
-                  >
-                    {t.home.appliedChip}
-                  </span>
-                  <span
-                    className="inline-flex items-center gap-1 px-2 py-1 text-[10px] font-semibold"
-                    style={{
-                      borderRadius:
-                        radius.px === 9999 ? "9999px" : radius.value,
-                      background: palette.accent,
-                      color: contrastOn(palette.accent),
-                    }}
-                  >
-                    {t.home.appliedChip}
-                  </span>
-                  <span
-                    className="inline-flex items-center gap-1 px-2 py-1 text-[10px] font-semibold"
-                    style={{
-                      borderRadius:
-                        radius.px === 9999 ? "9999px" : radius.value,
-                      background: palette.success,
-                      color: contrastOn(palette.success),
-                    }}
-                  >
-                    {t.home.appliedChip}
-                  </span>
-                  <span
-                    className="text-[10px] text-muted"
-                    style={{ fontFamily: typeface.family }}
-                  >
+                {/* Right column: a specimen card, so this side is never blank. */}
+                <div className="flex flex-col gap-3 border-t border-border pt-5 sm:border-s sm:border-t-0 sm:ps-8 sm:pt-0">
+                  <span className="font-mono text-[9.5px] uppercase tracking-[0.12em] text-muted">
                     {t.home.appliedSample}
                   </span>
-                </div>
-              </div>
+                  <div
+                    className="border border-border bg-background p-3.5"
+                    style={{
+                      borderRadius:
+                        radius.px === 9999 ? "9999px" : radius.value,
+                    }}
+                  >
+                    <div className="flex items-center gap-2">
+                      <span
+                        className="h-7 w-7 shrink-0 rounded-full"
+                        style={{ background: palette.accent }}
+                        aria-hidden="true"
+                      />
+                      <div className="min-w-0">
+                        <p className="truncate text-[12px] font-medium">
+                          {state.projectName || t.home.appliedBadge}
+                        </p>
+                        <p className="truncate text-[10px] text-muted">
+                          {typeface.label}
+                        </p>
+                      </div>
+                    </div>
 
-              {/* Right: the table of values that produced all of it. */}
-              <div
-                data-el
-                className="flex flex-col gap-3 border-t border-border pt-4 sm:border-s sm:border-t-0 sm:ps-8 sm:pt-0"
-              >
-                <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
-                  {t.home.appliedTokens}
-                </span>
-
-                <div className="grid grid-cols-6 gap-1.5">
-                  {(
-                    [
-                      "primary",
-                      "secondary",
-                      "accent",
-                      "success",
-                      "warning",
-                      "error",
-                    ] as const
-                  ).map((role) => (
-                    <span
-                      key={role}
-                      title={role}
-                      className="h-7 w-full"
+                    <div
+                      className="mt-3 border border-border bg-surface px-2.5 py-2 font-mono text-[10px] text-muted"
                       style={{
                         borderRadius:
                           radius.px === 9999
                             ? "9999px"
-                            : `calc(${radius.value} * 0.6)`,
-                        background: palette[role],
+                            : `calc(${radius.value} * 0.75)`,
                       }}
-                    />
-                  ))}
-                </div>
+                      dir="ltr"
+                    >
+                      {radius.value} · {state.typeScale}
+                    </div>
+                  </div>
 
-                <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 font-mono text-[10.5px]">
-                  <dt className="text-muted/70">font</dt>
-                  <dd className="truncate text-foreground/85" dir="ltr">
-                    {typeface.label}
-                  </dd>
-                  <dt className="text-muted/70">radius</dt>
-                  <dd className="text-foreground/85" dir="ltr">
-                    {radius.value}
-                  </dd>
-                  <dt className="text-muted/70">scale</dt>
-                  <dd className="truncate text-foreground/85" dir="ltr">
-                    {state.typeScale}
-                  </dd>
-                  <dt className="text-muted/70">mode</dt>
-                  <dd className="truncate text-foreground/85" dir="ltr">
-                    {state.colorMode}
-                  </dd>
-                </dl>
+                  <dl className="grid grid-cols-2 gap-x-4 gap-y-1.5 font-mono text-[10.5px]">
+                    <dt className="text-muted">font</dt>
+                    <dd className="truncate text-foreground/85" dir="ltr">
+                      {typeface.label}
+                    </dd>
+                    <dt className="text-muted">mode</dt>
+                    <dd className="truncate text-foreground/85" dir="ltr">
+                      {state.colorMode}
+                    </dd>
+                  </dl>
+                </div>
               </div>
             </div>
           </div>
         </div>
+
+        {/* ------------------------------------------------------------ */}
+        {/* The seam and its handle.                                       */}
+        {/* ------------------------------------------------------------ */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 z-20 w-px bg-accent"
+          style={{ left: `${position}%` }}
+        />
+
+        <div
+          role="slider"
+          tabIndex={0}
+          aria-label={t.home.showcaseTitle}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={position}
+          aria-valuetext={
+            position >= 50
+              ? `${t.home.stageDocument} ${position}%`
+              : `${t.home.stageApplied} ${100 - position}%`
+          }
+          onKeyDown={(event) => {
+            /*
+             * A slider must move with the arrows. RTL is the subtle part: the
+             * seam is physical, so "toward the applied side" is leftward in
+             * Arabic — ArrowLeft has to reveal more interface, not less.
+             */
+            const rtl =
+              getComputedStyle(event.currentTarget).direction === "rtl";
+            const towardsApplied = rtl ? "ArrowLeft" : "ArrowRight";
+            const towardsDocument = rtl ? "ArrowRight" : "ArrowLeft";
+            const step = event.shiftKey ? 10 : 2;
+            if (event.key === towardsApplied) {
+              event.preventDefault();
+              commit(positionRef.current + step);
+            } else if (event.key === towardsDocument) {
+              event.preventDefault();
+              commit(positionRef.current - step);
+            } else if (event.key === "Home") {
+              event.preventDefault();
+              commit(0);
+            } else if (event.key === "End") {
+              event.preventDefault();
+              commit(100);
+            }
+          }}
+          className="absolute top-0 bottom-0 z-30 flex w-11 -translate-x-1/2 cursor-grab touch-none items-center justify-center outline-none active:cursor-grabbing"
+          style={{ left: `${position}%` }}
+        >
+          {/* Hit area is 44px wide for the pointer; the visible knob is smaller. */}
+          <span className="grid h-9 w-9 place-items-center rounded-full border border-border bg-surface shadow-lg ring-1 ring-accent/30 transition-transform group-hover:scale-105 focus-visible:ring-2 focus-visible:ring-accent">
+            <GripVertical
+              size={14}
+              strokeWidth={2}
+              aria-hidden="true"
+              className="text-foreground"
+            />
+          </span>
+        </div>
       </div>
 
-      {/* ------------------------------------------------------------------ */}
-      {/* Stage switcher + the way out.                                       */}
-      {/* ------------------------------------------------------------------ */}
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-          {stages.map((label, index) => (
-            <button
-              key={label}
-              type="button"
-              onClick={() => {
-                autoStop.current = true;
-                setManual(true);
-                setStage(index as Stage);
-              }}
-              aria-pressed={stage === index}
-              className="text-[11px] transition-colors"
-              style={{
-                color:
-                  stage === index
+        <div className="flex items-center gap-2">
+          {sides.map((label, index) => {
+            /*
+             * `inset(0 0 0 X%)` clips X% off the *left*, so the applied layer
+             * survives on the right: 0 shows all interface, 100 all markdown.
+             * These targets follow that physical mapping — getting it backwards
+             * made "Markdown" fill the panel with the interface.
+             */
+            const target = index === 0 ? 100 : 0;
+            const active = index === 0 ? position > 50 : position < 50;
+            return (
+              <button
+                key={label}
+                type="button"
+                onClick={() => commit(target)}
+                aria-pressed={active}
+                className="rounded-full px-2.5 py-1 text-[11px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                style={{
+                  color: active
                     ? "var(--color-foreground)"
                     : "var(--color-muted)",
-              }}
-            >
-              {label}
-            </button>
-          ))}
+                  background: active
+                    ? "var(--color-surface-secondary)"
+                    : "transparent",
+                }}
+              >
+                {label}
+              </button>
+            );
+          })}
+          <span className="text-[11px] text-muted">{t.home.showcaseHint}</span>
         </div>
         <AppLinkButton
           href={href(locale, RESULTS_PATH)}
