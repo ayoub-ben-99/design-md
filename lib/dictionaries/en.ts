@@ -379,12 +379,12 @@ export const en: UiStrings = {
     localNote: "Everything is local — nothing is sent to a server.",
   },
   prompt: {
-    title: "Or hand it over in one message",
-    body: "Drop the file in the project root, then paste this into your coding agent. It names the file and tells the agent to follow it instead of guessing.",
-    copy: "Copy prompt",
+    title: "Apply the file to your project",
+    body: "Save the file in the project root, then paste this into your coding agent. It tells the agent to apply {file} to the whole project, not just to copy it.",
+    copy: "Copy command",
     copied: "Copied",
     instruction:
-      "Read {file} in the project root before writing any UI. Follow its colors, type, spacing, radii, shadows and motion exactly — do not add values, fonts or libraries that are not in it. If something you need is missing, ask before inventing it.",
+      "Apply {file} in the project root to this project. Before writing any UI, read the file and take every color, type size, spacing step, radius, shadow and motion value from it. Apply it to the whole project — existing screens and new ones — not to a single component. Do not add values, fonts or libraries that are not in the file. If something you need is missing, ask before inventing it.",
   },
   toasts: {
     downloaded: "Downloaded {file}",

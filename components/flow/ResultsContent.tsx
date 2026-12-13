@@ -51,9 +51,9 @@ export function ResultsContent() {
    * downloaded, so an agent told to read this exact file finds it; the sentence
    * around it is a translation, not a template the reader has to finish.
    */
-  const promptText = interpolate(t.prompt.instruction, {
-    file: actions.mdFileName,
-  });
+  const promptFile = actions.mdFileName;
+  const promptText = interpolate(t.prompt.instruction, { file: promptFile });
+  const promptBody = interpolate(t.prompt.body, { file: promptFile });
 
   useGSAP(
     () => {
@@ -191,6 +191,37 @@ export function ResultsContent() {
         <ProjectNameCard />
       </div>
 
+      {/*
+       * The file alone is inert. What makes an agent apply it is the sentence
+       * that points at it — so this sits directly under the file name, where
+       * the reader has just seen what the file will be called. The message is
+       * already written, with the real file name inside it.
+       */}
+      <section
+        data-result-reveal
+        aria-labelledby="prompt-heading"
+        className="mt-4 border border-border bg-surface p-4"
+        style={{ borderRadius: "var(--app-radius-panel)" }}
+      >
+        <h2
+          id="prompt-heading"
+          className="text-[13px] font-semibold text-foreground"
+        >
+          {t.prompt.title}
+        </h2>
+        <p className="mt-1 max-w-[52rem] text-[12px] leading-relaxed text-body">
+          {promptBody}
+        </p>
+        <div className="mt-3">
+          <CopyField
+            value={promptText}
+            label={t.prompt.copy}
+            copiedLabel={t.prompt.copied}
+            variant="block"
+          />
+        </div>
+      </section>
+
       <section
         data-result-reveal
         aria-labelledby="result-file-heading"
@@ -234,38 +265,6 @@ export function ResultsContent() {
               {markdown}
             </pre>
           )}
-        </div>
-      </section>
-
-      {/*
-       * The file alone is inert. What actually makes an agent follow it is the
-       * instruction that points at it — so the last thing on this page is the
-       * message to paste, already written, with the real file name in it.
-       * It sits after the preview because reading the file is the "what", and
-       * this is the "now what".
-       */}
-      <section
-        data-result-reveal
-        aria-labelledby="prompt-heading"
-        className="mt-4 border border-border bg-surface p-4"
-        style={{ borderRadius: "var(--app-radius-panel)" }}
-      >
-        <h2
-          id="prompt-heading"
-          className="text-[13px] font-semibold text-foreground"
-        >
-          {t.prompt.title}
-        </h2>
-        <p className="mt-1 max-w-[52rem] text-[12px] leading-relaxed text-body">
-          {t.prompt.body}
-        </p>
-        <div className="mt-3">
-          <CopyField
-            value={promptText}
-            label={t.prompt.copy}
-            copiedLabel={t.prompt.copied}
-            variant="block"
-          />
         </div>
       </section>
 
