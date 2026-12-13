@@ -98,7 +98,14 @@ export function ResultsContent() {
       <header className="mt-4">
         <Link
           href={href(locale)}
-          className="inline-flex items-center gap-1 text-[11px] font-semibold text-muted hover:text-foreground"
+          /*
+           * Padding rather than a bare glyph row. At 11px the link measured
+           * 46x17 — a text line pretending to be a control, well under the 24px
+           * minimum and hard to hit with a thumb. The padding buys the target
+           * without changing how the label looks, and the negative margin keeps
+           * the optical alignment against the heading.
+           */
+          className="-ms-2 inline-flex min-h-6 items-center gap-1 rounded px-2 py-1 text-[11.5px] font-semibold text-muted transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           <ArrowLeft
             size={13}
@@ -241,11 +248,11 @@ export function ResultsContent() {
           >
             {t.home.exampleTitle}
           </h2>
-          <span className="font-mono text-[10px] text-muted" dir="ltr">
+          <span className="font-mono text-[11.5px] text-muted" dir="ltr">
             {interpolate(t.md.linesCount, { count: lineCount })}
           </span>
           <span className="ms-auto flex items-center gap-2">
-            <span className="font-mono text-[10px] text-muted" dir="ltr">
+            <span className="font-mono text-[11.5px] text-muted" dir="ltr">
               {actions.mdFileName}
             </span>
             <MarkdownViewToggle
@@ -266,7 +273,7 @@ export function ResultsContent() {
             <pre
               dir="ltr"
               aria-label={t.home.previewLabel}
-              className="max-h-[26rem] overflow-auto p-3 font-mono text-[11px] leading-relaxed text-foreground scrollbar-slim"
+              className="max-h-[26rem] overflow-auto p-3 font-mono text-[11.5px] leading-relaxed text-foreground scrollbar-slim"
             >
               {markdown}
             </pre>

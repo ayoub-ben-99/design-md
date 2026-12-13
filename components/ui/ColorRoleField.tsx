@@ -121,7 +121,7 @@ export function ColorRoleField({ label, value, onChange }: ColorRoleFieldProps) 
             `dir="ltr"` the bidi algorithm moves the `#` to the far side. */}
         <span
           dir="ltr"
-          className="shrink-0 font-mono text-[10px] uppercase text-muted"
+          className="shrink-0 font-mono text-[11.5px] uppercase text-muted"
           style={{ unicodeBidi: "isolate" }}
         >
           {value}
@@ -154,10 +154,10 @@ export function ColorRoleField({ label, value, onChange }: ColorRoleFieldProps) 
           colorSpace="hsb"
         >
           <div className="flex items-center justify-between">
-            <Label className="text-[10px] font-semibold uppercase tracking-[0.06em] text-muted">
+            <Label className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-muted">
               Hue
             </Label>
-            <ColorSlider.Output className="font-mono text-[10px] text-muted" />
+            <ColorSlider.Output className="font-mono text-[11.5px] text-muted" />
           </div>
           <ColorSlider.Track className="h-2.5 rounded-full">
             <ColorSlider.Thumb />
@@ -167,7 +167,7 @@ export function ColorRoleField({ label, value, onChange }: ColorRoleFieldProps) 
         <div>
           <Label
             htmlFor={fieldId}
-            className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.06em] text-muted"
+            className="mb-1 block text-[11.5px] font-semibold uppercase tracking-[0.06em] text-muted"
           >
             {copy.presetsLabel}
           </Label>
@@ -199,7 +199,7 @@ export function ColorRoleField({ label, value, onChange }: ColorRoleFieldProps) 
           }}
           onInput={applyTypedHex}
         >
-          <Label className="text-[10px] font-semibold uppercase tracking-[0.06em] text-muted">
+          <Label className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-muted">
             {copy.hexFieldLabel}
           </Label>
           <ColorField.Group variant="secondary" fullWidth>

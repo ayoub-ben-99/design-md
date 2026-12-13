@@ -22,7 +22,6 @@ export function IconsSample() {
   const { t } = useI18n();
 
   return (
-    <SampleCanvas>
       <SampleCanvas>
         <ul className="grid grid-cols-4 gap-2 sm:grid-cols-8">
           {ICONS.map((Icon, index) => (
@@ -51,6 +50,5 @@ export function IconsSample() {
           Lucide · {t.preview.iconButton}
         </p>
       </SampleCanvas>
-    </SampleCanvas>
   );
 }

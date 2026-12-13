@@ -43,7 +43,7 @@ export function ArabicSupportAlert({
         <Alert.Title className="text-[12px] font-semibold leading-tight text-warning">
           {copy.arabicWarningTitle}
         </Alert.Title>
-        <Alert.Description className="text-[11px] leading-snug text-muted">
+        <Alert.Description className="text-[11.5px] leading-snug text-muted">
           {copy.arabicWarning}
         </Alert.Description>
       </Alert.Content>
@@ -51,7 +51,7 @@ export function ArabicSupportAlert({
         color="warning"
         size="sm"
         variant="soft"
-        className="shrink-0 self-start text-[10px] font-semibold"
+        className="shrink-0 self-start text-[11.5px] font-semibold"
       >
         {copy.warningBadge}
       </Chip>

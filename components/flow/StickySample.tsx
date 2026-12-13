@@ -177,7 +177,7 @@ export function StickySample({
                  */}
                 <Languages size={12} strokeWidth={2} aria-hidden="true" />
                 <span
-                  className="inline-block w-4 text-center font-mono text-[9px] font-bold uppercase leading-none"
+                  className="inline-block w-4 text-center font-mono text-[11.5px] font-bold uppercase leading-none"
                   dir="ltr"
                 >
                   {lang}

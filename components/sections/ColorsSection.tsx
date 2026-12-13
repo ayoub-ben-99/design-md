@@ -124,7 +124,7 @@ export function ColorsSection({
     >
       <ControlRow label={copy.paletteLabel} hint={copy.paletteHint}>
         <div className="space-y-2">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-muted">
+          <p className="text-[11.5px] font-semibold uppercase tracking-[0.08em] text-muted">
             {copy.paletteFilterBrand}
           </p>
           <RadioCardGroup<PaletteId | "custom">
@@ -175,7 +175,7 @@ export function ColorsSection({
             }}
             columns={3}
           />
-          <p className="pt-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-muted">
+          <p className="pt-1 text-[11.5px] font-semibold uppercase tracking-[0.08em] text-muted">
             {copy.paletteFilterNeutral}
           </p>
           <RadioCardGroup<PaletteId | "custom">
@@ -208,13 +208,13 @@ export function ColorsSection({
       >
         <p className="mb-1 flex items-center justify-between text-xs font-semibold text-foreground">
           <span>{copy.pickLabel}</span>
-          <span className="text-[10px] font-normal text-muted">
+          <span className="text-[11.5px] font-normal text-muted">
             {interpolate(copy.rolesMode, {
               mode: mode === "light" ? copy.light : copy.dark,
             })}
           </span>
         </p>
-        <p className="mb-2 text-[11px] leading-relaxed text-muted">
+        <p className="mb-2 text-[11.5px] leading-relaxed text-muted">
           {isCustom ? copy.customActive : copy.pickHint}
         </p>
         <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
@@ -324,7 +324,7 @@ export function ColorsSection({
           </p>
           <span
             className={cn(
-              "text-[11px] font-semibold",
+              "text-[11.5px] font-semibold",
               failing === 0 ? "text-success" : "text-danger",
             )}
           >
@@ -345,7 +345,7 @@ export function ColorsSection({
               <div className="flex min-w-0 items-center gap-2">
                 <span
                   aria-hidden="true"
-                  className="flex h-6 w-7 shrink-0 items-center justify-center rounded-full border border-black/10 text-[9px] font-bold"
+                  className="flex h-6 w-7 shrink-0 items-center justify-center rounded-full border border-black/10 text-[11.5px] font-bold"
                   style={{
                     backgroundColor: pair.background,
                     color: pair.foreground,
@@ -353,12 +353,12 @@ export function ColorsSection({
                 >
                   Aa
                 </span>
-                <span className="truncate text-[11px] text-foreground">
+                <span className="truncate text-[11.5px] text-foreground">
                   {copy.pairs[pair.id]}
                 </span>
               </div>
               <div className="flex shrink-0 items-center gap-1.5">
-                <span className="font-mono text-[11px] font-semibold text-foreground">
+                <span className="font-mono text-[11.5px] font-semibold text-foreground">
                   {pair.report.rounded.toFixed(2)}
                 </span>
                 <span

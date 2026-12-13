@@ -20,7 +20,6 @@ export function ColorsSample() {
       : (PALETTES.find((item) => item.id === state.paletteId)?.name ?? "");
 
   return (
-    <SampleCanvas>
       <SampleCanvas>
         <ul className="grid grid-cols-3 gap-2">
           {COLOR_ROLES.map((role) => (
@@ -65,6 +64,5 @@ export function ColorsSample() {
         </div>
         <SampleToken value={palette} />
       </SampleCanvas>
-    </SampleCanvas>
   );
 }

@@ -71,7 +71,7 @@ export function CopyButton({
       }}
       aria-label={copied ? copiedLabel : label}
       className={cn(
-        "h-7 shrink-0 gap-1.5 px-2.5 text-[11px] font-medium motion-safe:transition-colors",
+        "h-7 shrink-0 gap-1.5 px-2.5 text-[11.5px] font-medium motion-safe:transition-colors",
         copied ? "text-success" : "text-muted hover:text-foreground",
         className,
       )}
@@ -157,7 +157,7 @@ export function CopyField({
         ) : (
           <span
             dir="ltr"
-            className="block truncate font-mono text-[11px] text-body"
+            className="block truncate font-mono text-[11.5px] text-body"
           >
             {prefix ? <span className="text-muted">{prefix}</span> : null}
             {value}

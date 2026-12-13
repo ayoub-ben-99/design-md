@@ -77,7 +77,7 @@ export function MotionSection({
         action={<span className="font-mono">--duration / --ease</span>}
       >
         <div
-          className="space-y-1 border border-border bg-surface-secondary/60 px-3 py-2 font-mono text-[11px] text-foreground"
+          className="space-y-1 border border-border bg-surface-secondary/60 px-3 py-2 font-mono text-[11.5px] text-foreground"
           style={{ borderRadius: "var(--app-radius-control)" }}
           dir="ltr"
         >

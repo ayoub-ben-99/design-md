@@ -64,10 +64,10 @@ export function SpacingSection({
               className="border border-border bg-surface px-1 py-1 text-center"
               style={{ borderRadius: "6px" }}
             >
-              <span className="block font-mono text-[10px] text-muted">
+              <span className="block font-mono text-[11.5px] text-muted">
                 --space-{step.token}
               </span>
-              <span className="block font-mono text-[10px] font-semibold text-foreground">
+              <span className="block font-mono text-[11.5px] font-semibold text-foreground">
                 {step.px}px
               </span>
             </div>

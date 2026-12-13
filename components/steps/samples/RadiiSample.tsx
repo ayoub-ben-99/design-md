@@ -14,7 +14,6 @@ export function RadiiSample() {
   const border = BORDER_BY_KEY[state.borderWidth];
 
   return (
-    <SampleCanvas>
       <SampleCanvas>
         <div className="flex flex-wrap items-center gap-2">
           <button
@@ -69,6 +68,5 @@ export function RadiiSample() {
         </div>
         <SampleToken value={`border-radius: ${radius.value} · border-width: ${border.value}`} />
       </SampleCanvas>
-    </SampleCanvas>
   );
 }

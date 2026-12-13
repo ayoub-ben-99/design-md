@@ -112,7 +112,7 @@ export function StepNavigation({ stepId }: StepNavigationProps) {
         </AppLinkButton>
       ) : null}
 
-      <span className="font-mono text-[11px] text-muted" dir="ltr">
+      <span className="font-mono text-[11.5px] text-muted" dir="ltr">
         {String(step.index).padStart(2, "0")} / {String(STEP_COUNT).padStart(2, "0")}
       </span>
 

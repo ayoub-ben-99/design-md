@@ -53,7 +53,6 @@ export function MotionSample() {
   const replay = useCallback(() => setRound((value) => value + 1), []);
 
   return (
-    <SampleCanvas>
       <SampleCanvas>
         <div ref={scope} className="flex flex-col gap-2">
           {CHIPS.map((chip) => (
@@ -91,6 +90,5 @@ export function MotionSample() {
           </button>
         </div>
       </SampleCanvas>
-    </SampleCanvas>
   );
 }

@@ -17,10 +17,10 @@ export function ControlRow({ label, hint, action, children, className }: Control
     <div className={cn("space-y-1.5", className)}>
       <div className="flex items-baseline justify-between gap-3">
         <p className="text-xs font-semibold text-foreground">{label}</p>
-        {action ? <div className="shrink-0 text-[10px] text-muted">{action}</div> : null}
+        {action ? <div className="shrink-0 text-[11.5px] text-muted">{action}</div> : null}
       </div>
       <div className="space-y-2">{children}</div>
-      {hint ? <p className="text-[11px] leading-relaxed text-muted">{hint}</p> : null}
+      {hint ? <p className="text-[12px] leading-relaxed text-muted">{hint}</p> : null}
     </div>
   );
 }

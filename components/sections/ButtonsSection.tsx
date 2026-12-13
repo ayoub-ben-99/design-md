@@ -53,7 +53,7 @@ export function ButtonsSection({
             preview: (
               <span className="flex h-10 items-center justify-center">
                 <span
-                  className={`inline-flex h-7 items-center justify-center px-3 text-[11px] font-semibold ${styleClasses(style.key)}`}
+                  className={`inline-flex h-7 items-center justify-center px-3 text-[11.5px] font-semibold ${styleClasses(style.key)}`}
                   style={{ borderRadius: "var(--app-radius-control)" }}
                 >
                   {copy.sample}
@@ -78,7 +78,7 @@ export function ButtonsSection({
             preview: (
               <span className="flex h-14 items-center justify-center px-1">
                 <span
-                  className={`inline-flex items-center justify-center px-3 text-[11px] font-semibold leading-none ${styleClasses(state.buttonStyle)}`}
+                  className={`inline-flex items-center justify-center px-3 text-[11.5px] font-semibold leading-none ${styleClasses(state.buttonStyle)}`}
                   style={{
                     height: `${Math.min(size.height, 48)}px`,
                     borderRadius: "var(--app-radius-control)",

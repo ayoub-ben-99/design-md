@@ -19,7 +19,6 @@ export function FontsSample() {
     `${type.sizes.find((size) => size.token === token)?.px ?? 0}px`;
 
   return (
-    <SampleCanvas>
       <SampleCanvas>
         <div className="min-w-0">
           <p
@@ -88,6 +87,5 @@ export function FontsSample() {
           </dl>
         </div>
       </SampleCanvas>
-    </SampleCanvas>
   );
 }
