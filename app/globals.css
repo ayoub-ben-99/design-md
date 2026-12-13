@@ -30,19 +30,29 @@
 
   /* ---- Surfaces: near-black canvas with faint warmth ---------------------- */
   --background: oklch(0.14 0 0); /* #090909 */
-  --foreground: oklch(1 0 0); /* #ffffff */
+
+  /*
+   * Text is NOT pure white.
+   *
+   * #ffffff on #090909 is roughly 19.6:1 — well past the 4.5:1 that legibility
+   * needs, and far enough past it that the eye reads the text as vibrating
+   * against the canvas rather than sitting on it. Large headings survive it;
+   * body copy and the small mono values do not, and they were the ones that
+   * felt harsh. 0.93 is #E9E9E9: still a white surface, 15.5:1, no glare.
+   */
+  --foreground: oklch(0.93 0 0); /* #e9e9e9 */
 
   --surface: oklch(0.191 0 0); /* #141414 */
-  --surface-foreground: oklch(1 0 0);
+  --surface-foreground: oklch(0.93 0 0);
 
   --surface-secondary: oklch(0.226 0 0); /* #1c1c1c */
-  --surface-secondary-foreground: oklch(1 0 0);
+  --surface-secondary-foreground: oklch(0.93 0 0);
 
   --surface-tertiary: oklch(0.268 0 0);
-  --surface-tertiary-foreground: oklch(1 0 0);
+  --surface-tertiary-foreground: oklch(0.93 0 0);
 
   --overlay: oklch(0.244 0 0);
-  --overlay-foreground: oklch(1 0 0);
+  --overlay-foreground: oklch(0.93 0 0);
 
   /* ---- Text ------------------------------------------------------------- */
   --muted: oklch(0.683 0 0); /* #999999 */
@@ -59,11 +69,11 @@
 
   /* ---- Default (neutral) fills ----------------------------------------- */
   --default: oklch(0.205 0 0);
-  --default-foreground: oklch(1 0 0);
+  --default-foreground: oklch(0.93 0 0);
 
   /* ---- Form fields ------------------------------------------------------ */
   --field-background: oklch(0.205 0 0);
-  --field-foreground: oklch(1 0 0);
+  --field-foreground: oklch(0.93 0 0);
   --field-placeholder: oklch(0.66 0 0);
   --field-border: transparent;
 
@@ -77,7 +87,7 @@
 
   /* ---- Segment + backdrop ---------------------------------------------- */
   --segment: oklch(0.205 0 0);
-  --segment-foreground: oklch(1 0 0);
+  --segment-foreground: oklch(0.93 0 0);
   --backdrop: oklch(0 0 0 / 0.72);
 
   /* ---- Radius: Framer's scale, 15px is the card default ----------------- */
@@ -126,12 +136,19 @@
     border-radius: var(--radius-item);
   }
 
+  /*
+   * The primary pill stays literally white. `--foreground` was reduced to
+   * #e9e9e9 so that body text stops glaring, but it is also the fill of this
+   * button — leaning on the text token here would have silently turned the
+   * one white object in the chrome a muddy grey. A filled pill is a light
+   * source, not text, so it is declared at full strength.
+   */
   .button--primary {
-    --button-bg: var(--foreground);
+    --button-bg: oklch(1 0 0);
     --button-bg-hover: oklch(1 0 0 / 0.92);
     /* Framer's pressed state is a scale shrink (HeroUI does this), not a
        darkened fill, so the pressed background matches the resting one. */
-    --button-bg-pressed: var(--foreground);
+    --button-bg-pressed: oklch(1 0 0);
     --button-fg: var(--background);
   }
 
