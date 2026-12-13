@@ -132,8 +132,15 @@ export function CopyField({
     <div
       className={cn(
         "group relative flex gap-2",
+        /*
+         * The block variant stacks: the value takes the full width and the copy
+         * button sits on its own line. Side by side, a 110px button in a 324px
+         * row left the prose 180px — it broke every ~24 characters while the
+         * card had room for forty, and the ragged column read as a layout bug.
+         * The inline variant stays on one line, because a filename should.
+         */
         variant === "block"
-          ? "items-start rounded-[var(--app-radius-control)] border border-border bg-background p-3"
+          ? "flex-col items-stretch rounded-[var(--app-radius-control)] border border-border bg-background p-3"
           : "items-center rounded-full border border-border bg-background ps-3 pe-1 py-1",
         className,
       )}
@@ -162,7 +169,11 @@ export function CopyField({
         value={value}
         label={label}
         copiedLabel={copiedLabel}
-        showLabel={variant === "block"}
+        className={
+          variant === "block"
+            ? "self-end motion-safe:transition-colors"
+            : undefined
+        }
       />
     </div>
   );
