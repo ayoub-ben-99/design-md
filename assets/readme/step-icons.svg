@@ -1,14 +1,24 @@
-<svg width="220" height="120" viewBox="0 0 220 120" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Three icon strokes at increasing weights and sizes, drawn as geometric marks.">
+<svg width="220" height="120" viewBox="0 0 220 120" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The same icon drawn at three stroke weights: 1, 1.5 and 2 pixels.">
   <rect width="220" height="120" rx="10" fill="#0e0e0e"/>
   <rect x="0.5" y="0.5" width="219" height="119" rx="9.5" stroke="#262626"/>
   <text x="16" y="22" fill="#6b6b6b" font-family="'JetBrains Mono','SF Mono',Menlo,monospace" font-size="9" letter-spacing="0.22">ICONS</text>
-  <g transform="translate(18 42)" stroke="#ffffff" fill="none">
-    <circle cx="13" cy="13" r="11" stroke-width="1"/>
-    <circle cx="67" cy="13" r="11" stroke-width="1.5"/>
-    <circle cx="121" cy="13" r="11" stroke-width="2.4"/>
-    <path d="M63 13h8M117 13h8" stroke="#e2e8f0" stroke-width="1" stroke-linecap="round"/>
+
+  <!--
+    One glyph, three weights. The earlier version drew plain circles with a
+    short dash beside each, which at 1x read as "no entry" signs and made the
+    stroke difference impossible to see. A recognisable mark — the check — lets
+    the weight be the only thing that changes, and the weight now steps 1 / 2 / 3
+    so the difference survives at README scale.
+  -->
+  <g transform="translate(16 46)" stroke="#ffffff" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M6 16l7 7L30 6" stroke-width="1"/>
+    <path d="M68 16l7 7L92 6" stroke-width="2"/>
+    <path d="M130 16l7 7L154 6" stroke-width="3"/>
   </g>
-  <g font-family="'JetBrains Mono','SF Mono',Menlo,monospace" font-size="7.5" fill="#5a5a5a">
-    <text x="22" y="100">1.0</text><text x="76" y="100">1.5</text><text x="130" y="100">2.0</text>
+
+  <g transform="translate(16 92)" font-family="'JetBrains Mono','SF Mono',Menlo,monospace" font-size="8" fill="#6b6b6b">
+    <text x="2">stroke 1</text>
+    <text x="64">stroke 2</text>
+    <text x="126">stroke 3</text>
   </g>
 </svg>
