@@ -65,6 +65,7 @@ export interface UiStrings {
     playgroundSampleOk: string;
     /** What design.md is, and what it is for. */
     explainTitle: string;
+    explainLead: string;
     explainWhatTitle: string;
     explainWhatBody: string;
     explainAiTitle: string;
@@ -311,6 +312,14 @@ export interface UiStrings {
     confirmReset: string;
     cancel: string;
     localNote: string;
+  };
+  prompt: {
+    title: string;
+    body: string;
+    copy: string;
+    copied: string;
+    /** Headline of the paste-ready instruction; {file} is the file name. */
+    instruction: string;
   };
   toasts: {
     downloaded: string;

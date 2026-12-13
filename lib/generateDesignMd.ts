@@ -81,9 +81,14 @@ export function generateDesignMd(state: DesignState): string {
    * The site default is resolved per language, so the file describes it as a
    * rule rather than pretending it is one fixed direction.
    */
+  /*
+   * "auto" means the direction follows the reader, and every RTL script has to
+   * be in that sentence. Naming only Arabic made the file read as "this is an
+   * Arabic project" when all it means is "the layout mirrors per language".
+   */
   const directionRule =
     state.direction === "auto"
-      ? 'Follow the reader: `dir="rtl"` for Arabic, `dir="ltr"` for every other language.'
+      ? 'Follow the reader: `dir="rtl"` for right-to-left scripts (Arabic, Hebrew, Persian, Urdu) and `dir="ltr"` for the rest.'
       : `Set \`dir="${state.direction}"\` on \`<html>\` for every page.`;
   const directionValue =
     state.direction === "auto"
@@ -579,8 +584,8 @@ export function generateDesignMd(state: DesignState): string {
   push("5. There is exactly one shadow: the value in the shadows section.");
   push(
     state.direction === "auto"
-      ? "6. Build the UI in English by default, then mirror the whole layout when the page language is Arabic."
-      : "6. Build the UI in English by default and set the page direction to the layout value above.",
+      ? "6. Write the interface in the product's own language, then let `dir` follow whichever language is on screen — Arabic is one of them, not the default."
+      : "6. Write the interface in the product's own language and set the page direction to the layout value above.",
   );
   push(
     "7. Use logical properties (`ms`, `me`, `ps`, `pe`, `start`, `end`), never `left`/`right`.",
