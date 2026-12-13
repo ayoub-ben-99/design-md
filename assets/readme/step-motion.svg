@@ -1,0 +1,13 @@
+<svg width="220" height="120" viewBox="0 0 220 120" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="An easing curve drawn in a small chart, with a playback marker on the curve.">
+  <rect width="220" height="120" rx="10" fill="#0e0e0e"/>
+  <rect x="0.5" y="0.5" width="219" height="119" rx="9.5" stroke="#262626"/>
+  <text x="16" y="22" fill="#6b6b6b" font-family="'JetBrains Mono','SF Mono',Menlo,monospace" font-size="9" letter-spacing="0.22">MOTION</text>
+  <g transform="translate(16 34)">
+    <path d="M0 62H180M0 62V0" stroke="#242424"/>
+    <path d="M0 62C48 62 64 4 180 4" stroke="#0099ff" stroke-width="1.6"/>
+    <circle cx="96" cy="26" r="3.5" fill="#0099ff"/>
+    <circle cx="96" cy="26" r="8" fill="none" stroke="#0099ff" stroke-opacity="0.3"/>
+    <path d="M96 62V26H0" stroke="#0099ff" stroke-opacity="0.2" stroke-dasharray="2 3"/>
+  </g>
+  <text x="16" y="110" fill="#5a5a5a" font-family="'JetBrains Mono','SF Mono',Menlo,monospace" font-size="8">cubic-bezier(.22,1,.36,1) · 240ms</text>
+</svg>

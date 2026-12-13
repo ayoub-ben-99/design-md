@@ -1,0 +1,103 @@
+<svg width="1100" height="260" viewBox="0 0 1100 260" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="How it works: nine decisions are entered, inspected in a live specimen, and written to one design.md that every screen and every AI agent reads.">
+  <rect width="1100" height="260" fill="#090909"/>
+
+  <!-- ============ 01 INPUT ============ -->
+  <g transform="translate(48 40)">
+    <rect x="0.5" y="0.5" width="120" height="26" rx="6" fill="#141414" stroke="#262626"/>
+    <text x="12" y="17.5" fill="#ffffff" font-family="'JetBrains Mono','SF Mono',Menlo,monospace" font-size="10">fonts</text>
+    <rect x="0.5" y="34.5" width="120" height="26" rx="6" fill="#141414" stroke="#262626"/>
+    <text x="12" y="51.5" fill="#ffffff" font-family="'JetBrains Mono','SF Mono',Menlo,monospace" font-size="10">colors</text>
+    <rect x="0.5" y="68.5" width="120" height="26" rx="6" fill="#141414" stroke="#262626"/>
+    <text x="12" y="85.5" fill="#ffffff" font-family="'JetBrains Mono','SF Mono',Menlo,monospace" font-size="10">shadows</text>
+    <rect x="0.5" y="102.5" width="120" height="26" rx="6" fill="#141414" stroke="#262626"/>
+    <text x="12" y="119.5" fill="#ffffff" font-family="'JetBrains Mono','SF Mono',Menlo,monospace" font-size="10">radii</text>
+    <text x="2" y="150" fill="#6b6b6b" font-family="'JetBrains Mono','SF Mono',Menlo,monospace" font-size="9.5">+ 5 more decisions</text>
+  </g>
+
+  <!-- connector 1 -->
+  <g>
+    <path d="M188 96H282" stroke="#262626"/>
+    <path d="M276 91.5L282 96l-6 4.5" stroke="#262626" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- ============ 02 SPECIMEN ============ -->
+  <g transform="translate(300 44)">
+    <rect x="0.5" y="0.5" width="196" height="104" rx="9" fill="#0d0d0d" stroke="#262626"/>
+    <path d="M1 9a8 8 0 018-8h180a8 8 0 018 8v12H1z" fill="#141414"/>
+    <path d="M1 21h196" stroke="#262626"/>
+    <circle cx="13" cy="11" r="2.5" fill="#2a2a2a"/>
+    <circle cx="22" cy="11" r="2.5" fill="#2a2a2a"/>
+    <text x="36" y="14.5" fill="#666666" font-family="'JetBrains Mono','SF Mono',Menlo,monospace" font-size="8">live</text>
+
+    <text x="16" y="47" fill="#ffffff" font-family="'Inter','Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="700" letter-spacing="-0.4">Main heading</text>
+    <rect x="16" y="57" width="120" height="3" rx="1.5" fill="#3a3a3a"/>
+    <rect x="16" y="64" width="94" height="3" rx="1.5" fill="#2e2e2e"/>
+    <rect x="16" y="79" width="54" height="16" rx="8" fill="#2563eb"/>
+    <text x="43" y="90" fill="#ffffff" text-anchor="middle" font-family="'Inter','Helvetica Neue',Arial,sans-serif" font-size="7.5" font-weight="600">Action</text>
+    <rect x="122" y="79" width="58" height="16" rx="4" fill="#141414" stroke="#333333"/>
+    <text x="151" y="90" fill="#999999" text-anchor="middle" font-family="'JetBrains Mono','SF Mono',Menlo,monospace" font-size="7.5">#2563EB</text>
+  </g>
+
+  <!-- connector 2 -->
+  <g>
+    <path d="M508 96H544" stroke="#262626"/>
+    <path d="M538 91.5L544 96l-6 4.5" stroke="#262626" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- ============ 03 THE FILE ============ -->
+  <g transform="translate(562 32)">
+    <rect x="0.5" y="0.5" width="232" height="128" rx="10" fill="#0099ff" fill-opacity="0.06" stroke="#0099ff" stroke-opacity="0.55"/>
+    <text x="18" y="26" fill="#0099ff" font-family="'JetBrains Mono','SF Mono',Menlo,monospace" font-size="12" font-weight="700">design.md</text>
+    <path d="M18 38h196" stroke="#0099ff" stroke-opacity="0.2"/>
+    <g font-family="'JetBrains Mono','SF Mono',Menlo,monospace" font-size="9.5">
+      <text x="18" y="56" fill="#7fb4d6">## Colors</text>
+      <text x="18" y="72" fill="#999999">primary</text>
+      <text x="212" y="72" fill="#ffffff" text-anchor="end">#2563EB</text>
+      <text x="18" y="88" fill="#999999">radius</text>
+      <text x="212" y="88" fill="#ffffff" text-anchor="end">20px</text>
+      <text x="18" y="104" fill="#999999">shadow</text>
+      <text x="212" y="104" fill="#ffffff" text-anchor="end">0 6px 16px</text>
+      <text x="18" y="121" fill="#5c7c92">14 sections · 601 lines</text>
+    </g>
+    <g transform="translate(186 12)">
+      <circle cx="8" cy="8" r="8" fill="#0099ff"/>
+      <path d="M8 4.5v6M5.6 8.4L8 10.8l2.4-2.4" stroke="#ffffff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </g>
+
+  <!-- connector 3 -->
+  <g>
+    <path d="M808 96H864" stroke="#262626"/>
+    <path d="M858 91.5L864 96l-6 4.5" stroke="#262626" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- ============ 04 CONSUMERS ============ -->
+  <g transform="translate(880 40)">
+    <rect x="0.5" y="0.5" width="112" height="42" rx="8" fill="#141414" stroke="#262626"/>
+    <text x="14" y="20" fill="#ffffff" font-family="'JetBrains Mono','SF Mono',Menlo,monospace" font-size="10">every</text>
+    <text x="14" y="33" fill="#ffffff" font-family="'JetBrains Mono','SF Mono',Menlo,monospace" font-size="10">screen</text>
+
+    <rect x="0.5" y="50.5" width="112" height="42" rx="8" fill="#141414" stroke="#262626"/>
+    <text x="14" y="70" fill="#ffffff" font-family="'JetBrains Mono','SF Mono',Menlo,monospace" font-size="10">every</text>
+    <text x="14" y="83" fill="#ffffff" font-family="'JetBrains Mono','SF Mono',Menlo,monospace" font-size="10">agent</text>
+
+    <text x="0" y="119" fill="#6b6b6b" font-family="'JetBrains Mono','SF Mono',Menlo,monospace" font-size="9.5">humans + AI</text>
+  </g>
+
+  <!-- ============ step labels ============ -->
+  <g font-family="'JetBrains Mono','SF Mono',Menlo,monospace" font-size="10">
+    <text x="48" y="226" fill="#0099ff">01</text>
+    <text x="70" y="226" fill="#999999">enter decisions</text>
+
+    <text x="300" y="226" fill="#0099ff">02</text>
+    <text x="322" y="226" fill="#999999">inspect live</text>
+
+    <text x="562" y="226" fill="#0099ff">03</text>
+    <text x="584" y="226" fill="#ffffff">write one file</text>
+
+    <text x="880" y="226" fill="#0099ff">04</text>
+    <text x="902" y="226" fill="#999999">apply everywhere</text>
+  </g>
+
+  <path d="M48 240H992" stroke="#1c1c1c"/>
+</svg>
