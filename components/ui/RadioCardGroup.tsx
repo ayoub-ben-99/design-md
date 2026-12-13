@@ -85,13 +85,13 @@ export function RadioCardGroup<T extends string | number>({
                   {option.label}
                 </span>
                 {option.meta ? (
-                  <span className="shrink-0 font-mono text-[9px] text-muted">
+                  <span className="shrink-0 font-mono text-[11.5px] text-muted">
                     {option.meta}
                   </span>
                 ) : null}
               </span>
               {option.description ? (
-                <span className="truncate text-[10px] leading-snug text-muted">
+                <span className="truncate text-[12px] leading-snug text-muted">
                   {option.description}
                 </span>
               ) : null}

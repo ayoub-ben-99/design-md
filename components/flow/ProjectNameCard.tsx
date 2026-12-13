@@ -35,11 +35,11 @@ export function ProjectNameCard() {
           />
         </div>
         <div className="shrink-0">
-          <span className="block text-[10px] font-semibold text-muted">
+          <span className="block text-[11.5px] font-semibold text-muted">
             {t.project.fileName}
           </span>
           <code
-            className="mt-1.5 block max-w-[16rem] truncate border border-border bg-surface-secondary px-2.5 py-2 font-mono text-[11px] text-foreground"
+            className="mt-1.5 block max-w-[16rem] truncate border border-border bg-surface-secondary px-2.5 py-2 font-mono text-[11.5px] text-foreground"
             style={{ borderRadius: "var(--app-radius-control)" }}
             dir="ltr"
             title={fileName}
@@ -48,7 +48,7 @@ export function ProjectNameCard() {
           </code>
         </div>
       </div>
-      <p className="mt-2 text-[11px] text-muted">{t.project.hint}</p>
+      <p className="mt-2 text-[11.5px] text-muted">{t.project.hint}</p>
     </div>
   );
 }

@@ -183,7 +183,7 @@ const HEADING_CLASS: Record<number, string> = {
   3: "mt-4 text-[13px] font-semibold text-foreground",
   4: "mt-3 text-[12px] font-semibold text-foreground",
   5: "mt-3 text-[12px] font-semibold text-muted",
-  6: "mt-3 text-[11px] font-semibold text-muted",
+  6: "mt-3 text-[11.5px] font-semibold text-muted",
 };
 
 /**
@@ -279,7 +279,7 @@ export function MarkdownDocument({
             return (
               <pre
                 key={i}
-                className="mt-2 overflow-x-auto rounded-[var(--app-radius-control)] border border-border bg-background p-2.5 font-mono text-[11px] leading-relaxed text-foreground scrollbar-slim"
+                className="mt-2 overflow-x-auto rounded-[var(--app-radius-control)] border border-border bg-background p-2.5 font-mono text-[11.5px] leading-relaxed text-foreground scrollbar-slim"
               >
                 <code>{block.lines.join("\n")}</code>
               </pre>

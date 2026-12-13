@@ -85,15 +85,15 @@ export function FontsSection({
             return (
               <fieldset key={group.id} className="min-w-0">
                 <legend className="mb-1.5 flex w-full items-center gap-2">
-                  <span className="text-[11px] font-semibold text-foreground">
+                  <span className="text-[11.5px] font-semibold text-foreground">
                     {copy[group.labelKey]}
                   </span>
-                  <span className="rounded-full border border-border px-1.5 py-px font-mono text-[9px] font-semibold uppercase tracking-[0.06em] text-muted">
+                  <span className="rounded-full border border-border px-1.5 py-px font-mono text-[11.5px] font-semibold uppercase tracking-[0.06em] text-muted">
                     {SCRIPT_BADGE[group.id]}
                   </span>
-                  <span className="text-[10px] text-muted">{fonts.length}</span>
+                  <span className="text-[11.5px] text-muted">{fonts.length}</span>
                 </legend>
-                <p className="mb-1.5 text-[10.5px] leading-relaxed text-muted">
+                <p className="mb-1.5 text-[11.5px] leading-relaxed text-muted">
                   {copy[group.noteKey]}
                 </p>
                 <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
@@ -126,7 +126,12 @@ export function FontsSection({
                           </span>
                           <span
                             dir="ltr"
-                            className="truncate font-mono text-[8.5px] text-muted"
+                            /* 8.5px was the smallest type in the product — a
+                               weight list nobody could read. It now holds the
+                               11.5px floor, and steps down to 10.5px in the
+                               narrow two-column mobile grid so four weights
+                               still fit instead of truncating to "400·500·…" */
+                            className="truncate font-mono text-[10.5px] text-muted sm:text-[11.5px]"
                             style={{ unicodeBidi: "isolate" }}
                           >
                             {font.weights.join("·")}
@@ -134,7 +139,7 @@ export function FontsSection({
                         </span>
                         <span
                           className={cn(
-                            "truncate text-[11px] font-semibold",
+                            "truncate text-[11.5px] font-semibold",
                             active ? "text-foreground" : "text-muted",
                           )}
                         >
@@ -170,10 +175,10 @@ export function FontsSection({
               className="border border-border bg-surface-secondary/70 px-1 py-1 text-center"
               style={{ borderRadius: "6px" }}
             >
-              <span className="block font-mono text-[10px] text-muted">
+              <span className="block font-mono text-[11.5px] text-muted">
                 {size.token}
               </span>
-              <span className="block font-mono text-[10px] font-semibold text-foreground">
+              <span className="block font-mono text-[11.5px] font-semibold text-foreground">
                 {formatPx(size.px)}
               </span>
             </div>

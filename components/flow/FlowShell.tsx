@@ -36,7 +36,7 @@ function FlowFooter() {
   const { t } = useI18n();
   return (
     <footer className="mx-auto w-full max-w-6xl px-4 pb-6 sm:px-6">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3 text-[11px] text-muted">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3 text-[11.5px] text-muted">
         <span>{t.footer.tagline}</span>
         <span className="font-mono" dir="ltr">
           design.md

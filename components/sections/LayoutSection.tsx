@@ -47,7 +47,7 @@ export function LayoutSection({
                 <span className="flex h-8 items-center gap-1 rounded-[6px] border border-border bg-surface-secondary/70 px-1.5">
                   <span className="block h-4 flex-1 rounded-[2px] bg-foreground/25" />
                   <span className="block h-4 flex-1 rounded-[2px] bg-foreground/25" />
-                  <span className="mt-0.5 inline-flex items-center justify-center font-mono text-[9px] text-muted">
+                  <span className="mt-0.5 inline-flex items-center justify-center font-mono text-[11.5px] text-muted">
                     ⇄
                   </span>
                 </span>

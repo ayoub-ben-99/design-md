@@ -61,7 +61,18 @@ export function designFileName(projectName: string, extension: "md" | "json"): s
     .replace(/\.md$/, "")
     .replace(/-design$/, "")
     .slice(0, 60);
-  const safeBase = base.length > 0 ? base : "design";
+
+  /*
+   * `anchor.download` is not guaranteed to survive a round trip. Chromium
+   * silently replaces any filename that is not pure ASCII with the literal
+   * string "download" — no extension, no relationship to the project — so an
+   * Arabic project name, which is the default locale here, downloaded as
+   * `download`. Keep Latin letters and digits, and fall back to "design" when a
+   * name has nothing that can be spelled in ASCII.
+   */
+  const ascii = base.replace(/[^a-z0-9-]+/g, "-").replace(/-+/g, "-").replace(/^-+|-+$/g, "");
+
+  const safeBase = ascii.length > 0 ? ascii : "design";
   /* A name that is *just* "design" would otherwise read `design-design`. */
   return safeBase === "design" ? `design.${extension}` : `${safeBase}-design.${extension}`;
 }

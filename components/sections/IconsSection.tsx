@@ -94,7 +94,7 @@ export function IconsSection({
               className="text-foreground"
               aria-hidden="true"
             />
-            <span className="font-mono text-[9px] text-muted" dir="ltr">
+            <span className="font-mono text-[11.5px] text-muted" dir="ltr">
               {name}
             </span>
           </div>

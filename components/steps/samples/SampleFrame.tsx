@@ -36,7 +36,7 @@ export function SampleToken({ value }: { value: string }) {
   return (
     <code
       dir="ltr"
-      className="mt-2 block truncate font-mono text-[10px] text-muted"
+      className="mt-2 block truncate font-mono text-[11.5px] text-muted"
     >
       {value}
     </code>

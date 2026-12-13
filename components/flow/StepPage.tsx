@@ -127,7 +127,7 @@ export function StepPage({ stepId }: StepPageProps) {
 
       <header data-step-reveal className="mt-7 max-w-3xl">
         <span
-          className="font-mono text-[11px] tracking-[0.06em] text-muted"
+          className="font-mono text-[11.5px] tracking-[0.06em] text-muted"
           dir="ltr"
         >
           {String(step.index).padStart(2, "0")} /{" "}
@@ -224,7 +224,7 @@ export function StepPage({ stepId }: StepPageProps) {
         data-step-reveal
         className="group mt-6 border-t border-border pt-3"
       >
-        <summary className="flex cursor-pointer list-none items-center gap-1.5 text-[11px] font-semibold text-muted transition-colors hover:text-foreground">
+        <summary className="flex cursor-pointer list-none items-center gap-1.5 text-[11.5px] font-semibold text-muted transition-colors hover:text-foreground">
           {t.steps.examplesTitle}
           <span className="font-mono text-muted" dir="ltr">
             design.md

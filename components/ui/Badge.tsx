@@ -24,7 +24,7 @@ export function Badge({ children, tone = "neutral", icon, className, id }: Badge
     <span
       id={id}
       className={cn(
-        "inline-flex min-h-6 min-w-0 items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-semibold leading-5",
+        "inline-flex min-h-6 min-w-0 items-center gap-1 rounded-full border px-2 py-0.5 text-[11.5px] font-semibold leading-5",
         tones[tone],
         className,
       )}

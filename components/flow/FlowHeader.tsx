@@ -40,7 +40,7 @@ export function FlowHeader() {
             <span className="block truncate text-[13px] font-medium leading-tight tracking-[-0.02em]">
               {t.header.brand}
             </span>
-            <span className="block font-mono text-[10px] leading-tight text-muted" dir="ltr">
+            <span className="block font-mono text-[11.5px] leading-tight text-muted" dir="ltr">
               design.md
             </span>
           </span>

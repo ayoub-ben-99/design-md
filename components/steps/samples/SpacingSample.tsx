@@ -16,7 +16,6 @@ export function SpacingSample() {
   const max = Math.max(...spacing.scale.map((step) => step.px));
 
   return (
-    <SampleCanvas>
       <SampleCanvas>
         <ul className="flex items-end gap-1.5">
           {spacing.scale.map((step) => (
@@ -57,6 +56,5 @@ export function SpacingSample() {
           </code>
         </div>
       </SampleCanvas>
-    </SampleCanvas>
   );
 }

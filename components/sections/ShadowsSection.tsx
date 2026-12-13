@@ -52,7 +52,7 @@ export function ShadowsSection({
         previewClassName="rounded-md"
       />
 
-      <div className="border border-border bg-surface-secondary/60 px-3 py-2 font-mono text-[11px] leading-relaxed text-foreground" style={{ borderRadius: "var(--app-radius-control)" }} dir="ltr">
+      <div className="border border-border bg-surface-secondary/60 px-3 py-2 font-mono text-[11.5px] leading-relaxed text-foreground" style={{ borderRadius: "var(--app-radius-control)" }} dir="ltr">
         <span className="text-muted">{copy.token}</span>{" "}
         {SHADOWS.find((shadow) => shadow.key === state.shadow)?.value}
       </div>

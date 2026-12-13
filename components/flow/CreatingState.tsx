@@ -62,7 +62,7 @@ export function CreatingState({ progress, stage }: CreatingStateProps) {
         aria-busy="true"
         className="mx-auto flex w-full max-w-xl flex-col items-center px-1 py-10 text-center"
       >
-        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">
+        <p className="text-[11.5px] font-semibold uppercase tracking-[0.14em] text-muted">
           {copy.creating}
         </p>
         <h2 className="mt-2 font-[var(--font-app-sans)] text-2xl font-extrabold tracking-[-0.03em] text-foreground">
@@ -91,7 +91,7 @@ export function CreatingState({ progress, stage }: CreatingStateProps) {
          * correct end of the bar; only the two numeric runs are isolated LTR,
          * otherwise the Arabic sentence inside them gets reversed.
          */}
-        <div className="mt-3 flex w-full items-center justify-between font-mono text-[10px] text-muted">
+        <div className="mt-3 flex w-full items-center justify-between font-mono text-[11.5px] text-muted">
           <span dir="ltr">
             {interpolate(copy.stepOf, {
               current: String(Math.round(progress)).padStart(2, "0"),
@@ -110,7 +110,7 @@ export function CreatingState({ progress, stage }: CreatingStateProps) {
               <li
                 key={pass.label}
                 className={cn(
-                  "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-semibold transition-colors",
+                  "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11.5px] font-semibold transition-colors",
                   done && "border-border bg-surface text-muted",
                   now &&
                     "border-foreground/30 bg-surface-secondary text-foreground",

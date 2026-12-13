@@ -148,8 +148,8 @@ export function StepProgress({ current }: StepProgressProps) {
   return (
     <div ref={scope} className="min-w-0">
       <div className="mb-2 flex items-baseline justify-between gap-3">
-        <span className="text-[11px] font-medium text-muted">{label}</span>
-        <span className="font-mono text-[10px] text-muted" dir="ltr">
+        <span className="text-[11.5px] font-medium text-muted">{label}</span>
+        <span className="font-mono text-[11.5px] text-muted" dir="ltr">
           {percent}%
         </span>
       </div>

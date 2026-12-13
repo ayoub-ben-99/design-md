@@ -53,7 +53,7 @@ export function MdExcerptPanel({ stepId }: MdExcerptPanelProps) {
           {t.steps.examplesTitle}
         </h2>
         <span className="ms-auto flex items-center gap-2">
-          <span className="inline-flex items-center gap-1 rounded-full border border-border px-2 py-0.5 text-[10px] font-semibold text-muted">
+          <span className="inline-flex items-center gap-1 rounded-full border border-border px-2 py-0.5 text-[11.5px] font-semibold text-muted">
             <Lock size={10} strokeWidth={2} aria-hidden="true" />
             design.md
           </span>
@@ -66,7 +66,7 @@ export function MdExcerptPanel({ stepId }: MdExcerptPanelProps) {
       </header>
 
       <div className="p-3">
-        <p className="mb-2 text-[11px] text-muted">{t.steps.examplesHint}</p>
+        <p className="mb-2 text-[11.5px] text-muted">{t.steps.examplesHint}</p>
         <div id="md-excerpt-body">
           {view === "formatted" ? (
             <div className="max-h-[18rem] overflow-y-auto rounded-[var(--app-radius-control)] border border-border bg-surface-secondary/40 p-3 scrollbar-slim">
@@ -77,7 +77,7 @@ export function MdExcerptPanel({ stepId }: MdExcerptPanelProps) {
           ) : (
             <pre
               dir="ltr"
-              className="max-h-[18rem] overflow-auto rounded-[var(--app-radius-control)] border border-border bg-surface-secondary/60 p-3 font-mono text-[11px] leading-relaxed text-foreground scrollbar-slim"
+              className="max-h-[18rem] overflow-auto rounded-[var(--app-radius-control)] border border-border bg-surface-secondary/60 p-3 font-mono text-[11.5px] leading-relaxed text-foreground scrollbar-slim"
             >
               <code>
                 <span className="block font-semibold text-accent">

@@ -19,7 +19,6 @@ export function LayoutSample() {
   const direction = usePreviewDirection();
 
   return (
-    <SampleCanvas>
       <SampleCanvas>
         <div className="flex items-center gap-2">
           <span
@@ -84,6 +83,5 @@ export function LayoutSample() {
           {state.columns}-{t.sections.layout.columnUnit}
         </p>
       </SampleCanvas>
-    </SampleCanvas>
   );
 }

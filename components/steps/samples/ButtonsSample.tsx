@@ -37,7 +37,6 @@ export function ButtonsSample() {
   };
 
   return (
-    <SampleCanvas>
       <SampleCanvas>
         <ul className="grid grid-cols-2 gap-2">
           {BUTTON_STYLES.map((style) => (
@@ -115,6 +114,5 @@ export function ButtonsSample() {
           </button>
         </div>
       </SampleCanvas>
-    </SampleCanvas>
   );
 }
