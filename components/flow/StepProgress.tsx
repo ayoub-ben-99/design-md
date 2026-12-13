@@ -199,26 +199,16 @@ export function StepProgress({ current }: StepProgressProps) {
                  * stays a hairline; the touch target does not have to be one,
                  * and a 3px link is impossible to hit with a thumb.
                  */}
-                <span className="flex h-7 flex-col items-stretch justify-end gap-1.5">
+                <span className="flex h-7 items-center">
                   {/*
-                   * The number is the affordance. A row of hairlines reads as
-                   * a divider (it did — people saw decoration, not links); a
-                   * visible "3" over a bar reads as a destination, and it
-                   * survives the 3px bar being nearly invisible on a dark
-                   * canvas. Hidden on phones, where the tap target carries it.
+                   * No numbers. The rail is a destination list, not a legend:
+                   * the count already lives above it ("Step 3 of 9" and 33%),
+                   * so a digit over every bar repeated what the label said and
+                   * turned nine clean hairlines into a noisy ruler. The link's
+                   * accessible name and the hover state carry the affordance —
+                   * the bar widens its contrast under the cursor, and the
+                   * travelling highlight still shows the direction of travel.
                    */}
-                  <span
-                    className={cn(
-                      "hidden text-center font-mono text-[10px] leading-none transition-colors duration-200 sm:block",
-                      active
-                        ? "text-accent"
-                        : done
-                          ? "text-foreground/60"
-                          : "text-muted group-hover:text-foreground/70",
-                    )}
-                  >
-                    {stepNumber}
-                  </span>
                   <span
                     data-segment-bar
                     aria-hidden="true"
@@ -228,7 +218,7 @@ export function StepProgress({ current }: StepProgressProps) {
                       done && "bg-foreground/55",
                       !done &&
                         !active &&
-                        "bg-border group-hover:bg-foreground/35",
+                        "bg-border group-hover:bg-foreground/40",
                     )}
                   />
                 </span>
@@ -249,8 +239,12 @@ export function StepProgress({ current }: StepProgressProps) {
             aria-hidden="true"
             className="pointer-events-none absolute! left-0! h-[3px] rounded-full bg-accent text-accent"
             style={{
-              top: "auto",
-              bottom: "0px",
+              /* Centred on the 28px rail so the marker covers the bar it is
+                 tracking. GSAP only writes `translate`, so a static margin is
+                 safe here — it cannot be overwritten by the tween. */
+              top: "50%",
+              bottom: "auto",
+              marginTop: "-1.5px",
               right: "auto",
               boxShadow: "0 0 0 1px oklch(0.669 0.184 248.8 / 0.35)",
             }}
