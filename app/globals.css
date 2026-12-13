@@ -374,6 +374,33 @@
   }
 }
 
+/*
+ * The four explainer panels share one grid cell ONLY while the pinned timeline
+ * that crossfades them is alive. `data-layered` is set by the timeline itself
+ * (see ExplainerSection), never in the markup, so the layering cannot exist
+ * without the thing that hides three of the four panels.
+ *
+ * This is the reduced-motion fix: the stacking used to be unconditional, so
+ * `prefers-reduced-motion: reduce` — which correctly skips the timeline —
+ * left four paragraphs and four figures drawn on top of each other in one box.
+ *
+ * `visibility: hidden` is the second half of that fix. `opacity: 0` hides a
+ * panel from the eye and nothing else: its text stays in the selection, so a
+ * drag across the visible paragraph swept up the three parked ones too —
+ * "copying the one before it, as if they were layers". `visibility: hidden`
+ * removes a panel from the selection, from find-in-page and from the
+ * accessibility tree, while it still occupies its grid cell so the pinned
+ * section keeps its height. GSAP sets an inline `visibility` on whichever
+ * panel is on stage, so exactly one is readable at a time.
+ */
+@media (min-width: 1024px) {
+  [data-stages][data-layered] > [data-stage] {
+    grid-column: 1;
+    grid-row: 1;
+    visibility: hidden;
+  }
+}
+
 /* Motion level demo used by the Motion step preview chips. */
 @keyframes motion-demo {
   from {

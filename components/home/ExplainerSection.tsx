@@ -2,7 +2,7 @@
 
 import { useRef } from "react";
 import { useI18n } from "@/context/I18nContext";
-import { gsap, prefersReducedMotion, useGSAP } from "@/lib/gsap";
+import { gsap, useGSAP } from "@/lib/gsap";
 import {
   AgentFigure,
   RulerFigure,
@@ -24,11 +24,16 @@ import {
  * should appear is marked `data-draw`, so the timeline measures the shape and
  * animates its own `stroke-dashoffset` without knowing what the shape is.
  *
- * Below `lg` nothing pins. The four pairs become a plain vertical read, in
- * order, with the figures at a sane size — a pinned stage on a phone traps the
- * scroll and a 500px drawing does not fit in a 360px column.
+ * Below `lg` nothing pins — a pinned stage on a phone traps the scroll and a
+ * 500px drawing does not fit in a 360px column. The four pairs become a plain
+ * vertical read, in order, and each figure draws itself in as it arrives.
  *
- * Reduced motion never builds the timeline: the final state is the plain DOM.
+ * The layout does not know about the animation. The four panels are only put
+ * into one shared grid cell while the pinned timeline exists, because that
+ * timeline is the only thing that hides the other three. Gating the layering on
+ * the timeline (instead of the other way round) is what keeps reduced motion
+ * readable: with `prefers-reduced-motion: reduce` the panels are ordinary flow
+ * content and cannot end up four paragraphs deep in the same box.
  */
 export function ExplainerSection() {
   const { t, locale } = useI18n();
@@ -61,45 +66,92 @@ export function ExplainerSection() {
   useGSAP(
     () => {
       const root = scope.current;
-      if (!root || prefersReducedMotion()) return;
+      if (!root) return;
 
-      const stages = gsap.utils.toArray<HTMLElement>("[data-stage]");
-      if (stages.length !== 4) return;
+      const stageWrap = root.querySelector<HTMLElement>("[data-stages]");
+      const stages = gsap.utils.toArray<HTMLElement>("[data-stage]", root);
+      if (!stageWrap || stages.length !== 4) return;
+
+      /*
+       * Every drawable path in a stage is measured once. Doing it here, in a
+       * layout pass, avoids a stroke measuring itself on every scrub tick.
+       * Each media branch primes its own copy because a rotation can tear one
+       * branch down and build the other.
+       */
+      const primeDraws = () =>
+        stages.map((stage) =>
+          Array.from(
+            stage.querySelectorAll<SVGGeometryElement>("[data-draw]"),
+          ).map((el) => {
+            const length =
+              typeof el.getTotalLength === "function"
+                ? el.getTotalLength()
+                : 0;
+            gsap.set(el, {
+              strokeDasharray: length,
+              strokeDashoffset: length,
+            });
+            return { el, length };
+          }),
+        );
+
+      const collectFills = () =>
+        stages.map((stage) =>
+          Array.from(stage.querySelectorAll<SVGElement>("[data-fill]")).map(
+            (el) => ({
+              el,
+              /* Fills are authored at 0.85 / 0.9, not 1. Blooming to 1 would
+                 silently brighten the drawings past their design. */
+              opacity: Number(el.getAttribute("opacity") ?? 1),
+            }),
+          ),
+        );
+
+      /* Restores a primed figure to its authored state. */
+      const timelineCleanup = (
+        draws: { el: SVGGeometryElement; length: number }[][],
+      ) => {
+        gsap.set(draws.flat().map((d) => d.el), {
+          clearProps: "strokeDasharray,strokeDashoffset",
+        });
+        gsap.set(stages, { clearProps: "opacity,visibility" });
+        stages.forEach((stage) =>
+          gsap.set(stage.querySelectorAll("[data-fill]"), {
+            clearProps: "opacity",
+          }),
+        );
+      };
 
       const movie = gsap.matchMedia();
 
       movie.add(
         "(min-width: 1024px) and (prefers-reduced-motion: no-preference)",
         () => {
-          /*
-           * Every drawable path in a stage is measured once. Doing it here, in
-           * a layout pass, avoids a stroke measuring itself on every scrub tick.
-           */
-          const draws = stages.map((stage) =>
-            Array.from(
-              stage.querySelectorAll<SVGGeometryElement>("[data-draw]"),
-            ).map((el) => {
-              const length =
-                typeof el.getTotalLength === "function"
-                  ? el.getTotalLength()
-                  : 0;
-              gsap.set(el, {
-                strokeDasharray: length,
-                strokeDashoffset: length,
-              });
-              return { el, length };
-            }),
-          );
-          const fills = stages.map((stage) =>
-            Array.from(stage.querySelectorAll<SVGElement>("[data-fill]")),
-          );
+          const draws = primeDraws();
+          const fills = collectFills();
 
           /* Four equal slots: one panel (figure + paragraph) per slot. */
           const SLOT = 1 / 4;
           const FADE = 0.06;
 
+          /*
+           * Stacks the four panels into one grid cell. Set here and only here:
+           * the CSS that layers them is inert until this runs, so a reader who
+           * never gets a timeline — reduced motion, no JS — reads four ordinary
+           * paragraphs in flow instead of four paragraphs on top of each other.
+           */
+          stageWrap.dataset.layered = "true";
+
           stages.forEach((stage, index) => {
-            gsap.set(stage, { opacity: index === 0 ? 1 : 0 });
+            /*
+             * `visibility` rides with the opacity. It is what keeps a parked
+             * panel out of the text selection and the accessibility tree;
+             * `inherit` makes the one on stage selectable again immediately.
+             */
+            gsap.set(stage, {
+              opacity: index === 0 ? 1 : 0,
+              visibility: index === 0 ? "inherit" : "hidden",
+            });
             /*
              * Each path resets to its OWN length. Using the first path's length
              * for the whole stage looks equivalent and is not: `stroke-dashoffset`
@@ -109,7 +161,11 @@ export function ExplainerSection() {
             draws[index].forEach((d) => {
               gsap.set(d.el, { strokeDashoffset: index === 0 ? 0 : d.length });
             });
-            gsap.set(fills[index], { opacity: index === 0 ? 1 : 0 });
+            /* Stage 0 arrives already drawn at its authored fill strength; the
+               rest wait at zero for their slot's bloom. */
+            fills[index].forEach((f) =>
+              gsap.set(f.el, { opacity: index === 0 ? f.opacity : 0 }),
+            );
           });
 
           const timeline = gsap.timeline({
@@ -151,6 +207,7 @@ export function ExplainerSection() {
             } else {
               /* Straddles the boundary so the incoming pair is opaque exactly
                  as the outgoing one clears — the stage is never empty. */
+              timeline.set(stage, { visibility: "inherit" }, at - FADE / 2);
               timeline.to(stage, { opacity: 1, duration: FADE }, at - FADE / 2);
               timeline.to(
                 draws[index].map((d) => d.el),
@@ -161,11 +218,14 @@ export function ExplainerSection() {
                 },
                 at + SLOT * 0.06,
               );
-              timeline.to(
-                fills[index],
-                { opacity: 1, duration: SLOT * 0.14 },
-                at + SLOT * 0.42,
-              );
+              /* Bloom to each fill's own authored strength, not to 1. */
+              fills[index].forEach((fill, n) => {
+                timeline.to(
+                  fill.el,
+                  { opacity: fill.opacity, duration: SLOT * 0.14 },
+                  at + SLOT * 0.42 + n * 0.002,
+                );
+              });
             }
 
             if (index < stages.length - 1) {
@@ -173,6 +233,13 @@ export function ExplainerSection() {
                 stage,
                 { opacity: 0, duration: FADE },
                 at + SLOT * 0.89,
+              );
+              /* Parked only after it is fully faded, so it never blinks out
+                 early — but from then on it is not selectable. */
+              timeline.set(
+                stage,
+                { visibility: "hidden" },
+                at + SLOT * 0.89 + FADE,
               );
             }
           });
@@ -192,13 +259,92 @@ export function ExplainerSection() {
           }
 
           return () => {
+            timelineCleanup(draws);
+            /*
+             * Un-layer before the next branch builds. Rotating a tablet down to
+             * portrait runs this teardown; if the attribute survived, the four
+             * panels would fall back into the shared cell with nothing hiding
+             * three of them — the exact stack this attribute exists to prevent.
+             */
+            delete stageWrap.dataset.layered;
+          };
+        },
+      );
+
+      /*
+       * Below `lg` there is no pin, so there is no timeline to swap pairs. Each
+       * panel instead draws itself in as it scrolls into view: the strokes are
+       * primed hidden, then released once when the figure arrives. This is the
+       * phone/tablet path — before it existed, the whole draw-on and fill bloom
+       * lived inside the desktop query and mobile readers got four static
+       * figures with no motion at all.
+       */
+      movie.add(
+        "(max-width: 1023.98px) and (prefers-reduced-motion: no-preference)",
+        () => {
+          const draws = primeDraws();
+          const fills = collectFills();
+
+          /* Start hidden, and stay hidden if nothing ever releases them. */
+          fills.forEach((group) =>
             gsap.set(
-              draws.flat().map((d) => d.el),
-              {
-                clearProps: "strokeDasharray,strokeDashoffset",
+              group.map((f) => f.el),
+              { opacity: 0 },
+            ),
+          );
+
+          const triggers = stages.map((stage, index) => {
+            const timeline = gsap.timeline({
+              scrollTrigger: {
+                trigger: stage,
+                start: "top 82%",
+                once: true,
               },
+            });
+
+            timeline.to(
+              draws[index].map((d) => d.el),
+              {
+                strokeDashoffset: 0,
+                duration: 0.9,
+                ease: "power1.inOut",
+                stagger: { amount: 0.55 },
+              },
+              0,
             );
-            gsap.set(stages, { clearProps: "all" });
+            timeline.to(
+              fills[index].map((f) => f.el),
+              {
+                opacity: (n: number) => fills[index][n].opacity,
+                duration: 0.5,
+                ease: "power1.out",
+                stagger: 0.04,
+              },
+              0.35,
+            );
+            return timeline;
+          });
+
+          const release = () => {
+            /*
+             * A panel already on screen when this builds — a reload partway
+             * down the page — is drawn at once instead of waiting for a scroll
+             * that will never come.
+             */
+            triggers.forEach((timeline, index) => {
+              const stage = stages[index];
+              const box = stage.getBoundingClientRect();
+              if (box.top < window.innerHeight * 0.82) {
+                timeline.progress(1);
+              }
+            });
+          };
+          const raf = requestAnimationFrame(release);
+
+          return () => {
+            cancelAnimationFrame(raf);
+            triggers.forEach((timeline) => timeline.scrollTrigger?.kill());
+            timelineCleanup(draws);
           };
         },
       );
@@ -224,16 +370,21 @@ export function ExplainerSection() {
         </div>
 
         {/*
-         * The stage. On desktop the four pairs share one grid cell, so a pair
-         * can never push its neighbours and the section height is fixed for the
-         * pin. Below `lg` the same markup becomes four stacked pairs.
+         * The stage. While the pinned timeline is alive the four pairs share one
+         * grid cell, so a pair can never push its neighbours and the section
+         * height holds still for the pin. Without the timeline — reduced motion,
+         * no JS — `data-layered` is absent and the same markup is four stacked
+         * pairs in flow.
          */}
-        <div className="mt-12 grid lg:mx-auto lg:mt-10 lg:w-full lg:max-w-[68rem]">
+        <div
+          data-stages
+          className="mt-12 grid gap-y-14 lg:mx-auto lg:mt-10 lg:w-full lg:max-w-[68rem] lg:gap-y-0"
+        >
           {panels.map(({ figure, title, body }, index) => (
             <div
               key={title}
               data-stage
-              className="lg:col-start-1 lg:row-start-1 lg:grid lg:grid-cols-[minmax(0,30rem)_minmax(0,1fr)] lg:items-center lg:gap-[clamp(2rem,4.5vw,4.5rem)]"
+              className="lg:grid lg:grid-cols-[minmax(0,30rem)_minmax(0,1fr)] lg:items-center lg:gap-[clamp(2rem,4.5vw,4.5rem)]"
             >
               <figure className="mb-6 lg:mb-0">
                 <div
