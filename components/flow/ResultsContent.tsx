@@ -23,6 +23,7 @@ import {
   type MarkdownView,
 } from "@/components/flow/MarkdownViewToggle";
 import { StepProgress } from "@/components/flow/StepProgress";
+import { CopyField } from "@/components/ui/CopyField";
 import { STEP_COUNT, href } from "@/lib/steps/registry";
 import { interpolate } from "@/lib/locale";
 
@@ -44,6 +45,15 @@ export function ResultsContent() {
   const formatted = view === "formatted";
   const scope = useRef<HTMLDivElement>(null);
   const lineCount = markdown.split("\n").length;
+
+  /*
+   * The paste-ready instruction. The file name is the one that was actually
+   * downloaded, so an agent told to read this exact file finds it; the sentence
+   * around it is a translation, not a template the reader has to finish.
+   */
+  const promptFile = actions.mdFileName;
+  const promptText = interpolate(t.prompt.instruction, { file: promptFile });
+  const promptBody = interpolate(t.prompt.body, { file: promptFile });
 
   useGSAP(
     () => {
@@ -124,12 +134,18 @@ export function ResultsContent() {
         <AppButton
           variant="secondary"
           isDisabled={busy}
-          icon={<Copy size={15} strokeWidth={1.75} aria-hidden="true" />}
+          icon={
+            copied ? (
+              <Check size={15} strokeWidth={2.25} aria-hidden="true" />
+            ) : (
+              <Copy size={15} strokeWidth={1.75} aria-hidden="true" />
+            )
+          }
           onPress={() => {
             void copyMd();
           }}
         >
-          {t.downloadBar.copy}
+          {copied ? t.downloadBar.copied : t.downloadBar.copy}
         </AppButton>
         <AppButton
           variant="secondary"
@@ -180,6 +196,37 @@ export function ResultsContent() {
       <div data-result-reveal className="mt-4">
         <ProjectNameCard />
       </div>
+
+      {/*
+       * The file alone is inert. What makes an agent apply it is the sentence
+       * that points at it — so this sits directly under the file name, where
+       * the reader has just seen what the file will be called. The message is
+       * already written, with the real file name inside it.
+       */}
+      <section
+        data-result-reveal
+        aria-labelledby="prompt-heading"
+        className="mt-4 border border-border bg-surface p-4"
+        style={{ borderRadius: "var(--app-radius-panel)" }}
+      >
+        <h2
+          id="prompt-heading"
+          className="text-[13px] font-semibold text-foreground"
+        >
+          {t.prompt.title}
+        </h2>
+        <p className="mt-1 max-w-[52rem] text-[12px] leading-relaxed text-body">
+          {promptBody}
+        </p>
+        <div className="mt-3">
+          <CopyField
+            value={promptText}
+            label={t.prompt.copy}
+            copiedLabel={t.prompt.copied}
+            variant="block"
+          />
+        </div>
+      </section>
 
       <section
         data-result-reveal

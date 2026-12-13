@@ -55,19 +55,21 @@ export const en: UiStrings = {
     playgroundSurprise: "Surprise me",
     playgroundSampleCta: "Primary button",
     playgroundSampleOk: "Success state",
-    explainTitle: "What design.md actually does",
-    explainWhatTitle: "One file, no code",
+    explainTitle: "What the file actually does",
+    explainLead:
+      "design.md is the difference between describing a design and specifying one. Four things follow from that.",
+    explainWhatTitle: "A spec sheet, not a mood board",
     explainWhatBody:
-      "design.md is a plain text document. It lists the colours, type sizes, corner radii, shadows and rules for your project in tables and short rules — the same way a written brief would.",
-    explainAiTitle: "A brief your AI follows literally",
+      "One plain-text file listing every decision your interface makes: each colour role as a hex value, each type size in pixels, the corner radii, the one shadow, the spacing scale. Written as tables a tool can parse and a person can read.",
+    explainAiTitle: "The agent stops guessing",
     explainAiBody:
-      "Hand it to a coding agent or a language model and it has no reason to guess. When it is about to pick a blue, a padding value or a shadow, the answer is already written down.",
-    explainFixedTitle: "Fixed values, not suggestions",
+      "A coding agent fills silence with its training data — another blue, another padding value, another corner radius. Give it the numbers and that silence is gone. It has nothing left to invent, because every question it would have asked is already answered in the file.",
+    explainFixedTitle: "Exact values, so nothing drifts",
     explainFixedBody:
-      'Each line is a decision you already made and can point at later. No "use something soft" or "pick a modern blue" — exact hex values, exact pixel sizes, exact rules.',
-    explainHowTitle: "Written once, reused anywhere",
+      '"Modern and clean" cannot be checked. `#2563EB` and `8px` can. Each line is a decision you made once and can point at later, which is also what makes a review possible: either the code uses the value or it does not.',
+    explainHowTitle: "One source, every screen",
     explainHowBody:
-      "Keep it in the project root. Every new screen, every new chat with the agent and every handover reads the same file, so the interface stays consistent without anyone re-explaining it.",
+      "Keep it in the project root. The first screen, the fortieth screen, a new chat, a handover to someone else — they all read the same file, so the interface stays the same without anyone re-explaining what it should look like.",
   },
   skipToOptions: "Skip to the options panel",
   language: {
@@ -170,14 +172,14 @@ export const en: UiStrings = {
       arabicGroup: "Arabic and Latin",
       chineseGroup: "Chinese (Simplified)",
       arabicNote:
-        "Sets Arabic and Latin in one family — the safest choice for an Arabic interface.",
+        "Sets Arabic and Latin in one family, so the same typeface covers both without a fallback.",
       chineseNote: "Simplified Chinese with Latin alongside it.",
       latinNote:
         "English and European languages only; Arabic text will fall back to a system font.",
       latinGroup: "Latin only",
       arabicWarningTitle: "This font does not include Arabic",
       arabicWarning:
-        "Arabic text will fall back to the system font in this design. Pick a font from the Arabic group, or keep it if the site will only be in English.",
+        "Arabic text will fall back to the system font in this design. Pick a family from the Arabic group if any language your product ships is written right to left.",
       warningBadge: "No Arabic",
     },
     colors: {
@@ -375,6 +377,14 @@ export const en: UiStrings = {
     confirmReset: "Confirm reset",
     cancel: "Cancel",
     localNote: "Everything is local — nothing is sent to a server.",
+  },
+  prompt: {
+    title: "Apply the file to your project",
+    body: "Save the file in the project root, then paste this into your coding agent. It tells the agent to apply {file} to the whole project, not just to copy it.",
+    copy: "Copy command",
+    copied: "Copied",
+    instruction:
+      "Apply {file} in the project root to this project. Before writing any UI, read the file and take every color, type size, spacing step, radius, shadow and motion value from it. Apply it to the whole project — existing screens and new ones — not to a single component. Do not add values, fonts or libraries that are not in the file. If something you need is missing, ask before inventing it.",
   },
   toasts: {
     downloaded: "Downloaded {file}",
