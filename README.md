@@ -1,12 +1,12 @@
 <div align="center">
 
-<img src="assets/readme/hero.svg" alt="Design MD Builder — describe the design once, every screen follows it. The figure shows a design.md specimen beside a four-stage pipeline: nine decisions, live view, design.md, every screen." width="1200">
+<img src="assets/readme/hero.svg" alt="Design MD Builder: describe the design once, every screen follows it. Nine decisions become one design.md, shown as a code specimen." width="1200">
 
 <br>
 
 **A design system, written once, in one file.** Nine decisions produce a single English `design.md` that a person can read and an AI coding agent can parse.
 
-<a href="#run-it">Run it</a> · <a href="#how-it-works">How it works</a> · <a href="#contributing">Contributing</a>
+<a href="#run-it">Run it</a> · <a href="#how-it-works">How it works</a> · <a href="CONTRIBUTING.md">Contributing</a>
 
 </div>
 
@@ -120,29 +120,7 @@ RTL Arabic by default with a skip link. Real `button`, `input` and `select` elem
 
 ## Contributing
 
-<div align="center">
-<img src="assets/readme/contributors.svg" alt="Everyone is invited to contribute: fork, branch, pull request, merge." width="1100">
-</div>
-
-**Everyone is invited.** No invitation is needed to open a pull request, and none is needed to review one. Contributions are the reason this is public: a translation, a palette, a bug in the generated file, or a sharper paragraph in this README are all welcome.
-
-<img src="assets/readme/contributing.svg" alt="The contribution path: fork, branch, pull request, review, merge to main, shipped in the next release. A panel restates that everyone is invited and lists what a review checks." width="1100">
-
-**Ask to be pointed somewhere.** Open an issue saying what you would like to work on, and a maintainer will reply with an invitation and a concrete starting point. If you would rather just start, the issues list is the place to look — anything labelled `good first issue` was written for a first-time contributor.
-
-**The path.** Fork, branch, make one small change, open a pull request. It is reviewed for four things: the file stays the single source of truth, one idea per pull request, type keeps its 11.5px floor, and only the blue accent carries meaning. A pull request that clears those merges and ships in the next release.
-
-**Before you open it**, confirm the repo is green:
-
-```bash
-npx tsc --noEmit
-npm run lint
-npm run build
-```
-
-Please keep the generated `design.md` English-only, keep both dictionaries (`lib/dictionaries/ar.ts`, `lib/dictionaries/en.ts`) in sync — they are typed by `UiStrings`, so a missing key is a type error — and do not add a runtime dependency for something the platform already does.
-
-**Language.** Code, comments, commit messages, issues and this README are English. The product speaks Arabic and English; the repository does not need to.
+Want to add a palette, fix a translation, or improve the generated file? **See [CONTRIBUTING.md](CONTRIBUTING.md).** Everyone is invited.
 
 ---
 
