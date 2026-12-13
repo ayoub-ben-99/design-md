@@ -12,8 +12,6 @@ import { MarkdownDocument } from "@/components/flow/MarkdownDocument";
 import { AppLinkButton } from "@/components/ui/AppLinkButton";
 import { RESULTS_PATH, href } from "@/lib/steps/registry";
 import { FONT_BY_KEY, RADIUS_BY_KEY } from "@/lib/presets";
-import { buildSurfaceMap, mutedTextColor } from "@/lib/theme";
-import { mixHex } from "@/lib/contrast";
 
 /* How much of the document the markdown layer shows. */
 const PREVIEW_CHARS = 1100;
@@ -60,7 +58,7 @@ function contrastOn(hex: string): string {
  * mid-drag, which is what makes these sliders feel cheap when done with widths.
  */
 export function OutputShowcase() {
-  const { state, varsStyle } = useDesign();
+  const { state } = useDesign();
   const { t, locale } = useI18n();
   const scope = useRef<HTMLDivElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
@@ -91,25 +89,28 @@ export function OutputShowcase() {
   const typeface = FONT_BY_KEY[state.font];
   const radius = RADIUS_BY_KEY[state.radius];
   /*
-   * The market animation of this page is "your file becomes your interface" —
-   * and a file preview reads best on dark. So this one panel deliberately shows
-   * the DARK half of the chosen palette even when the visitor has picked light
-   * mode for the product itself: the contrast between a black markdown editor
-   * and a lit-up interface is the whole comparison, and it is what the eye
-   * expects from a diff. The chosen light/dark choice still governs every real
-   * preview inside the steps; only this showcase is pinned.
+   * The Applied half wears the PROJECT's theme, not the palette the visitor
+   * happened to pick. It is the app's own chrome — Tajawal, the dark canvas,
+   * the site's hairlines and accent — because that is what this panel is
+   * demonstrating: the interface you get when this file is applied. Painting it
+   * in the chosen palette made the whole card change colour with every chip in
+   * the playground below, which turned "here is your result" into "here is what
+   * a colour picker does".
+   *
+   * The tokens are read from CSS custom properties rather than repeated as
+   * hexes, so this panel tracks globals.css if the site theme ever moves. Fall
+   * backs cover the first paint before the cascade resolves.
    */
-  const palette = state.colors.dark;
-  const surfaces = buildSurfaceMap(palette);
-  /* Same derivations the theme writes into --color-*, so this half matches
-     the samples in the steps instead of inventing its own neutrals. */
   const tones = {
-    background: surfaces.background,
-    surface: surfaces.surface,
-    text: palette.text,
-    muted: mutedTextColor(palette),
-    border: mixHex(surfaces.background, palette.text, 0.16),
-    borderStrong: mixHex(surfaces.background, palette.text, 0.32),
+    background: "var(--background)",
+    surface: "var(--surface)",
+    surfaceSecondary: "var(--surface-secondary)",
+    text: "var(--foreground)",
+    muted: "var(--muted)",
+    border: "var(--border)",
+    borderStrong: "var(--separator)",
+    accent: "var(--accent)",
+    accentInk: "var(--accent-foreground)",
   };
 
   /* ---------------------------------------------------------------------- */
@@ -278,12 +279,12 @@ export function OutputShowcase() {
         <div
           className="absolute inset-0"
           style={{
-            /* Painted with the chosen tokens, not the builder's dark chrome —
-               the whole point of this half is "this is your interface". */
-            ...varsStyle,
-            backgroundColor: palette.background,
+            /* The project's own theme — this half is "the interface you get",
+               so it wears the same canvas, chrome and type as the app around
+               it rather than the palette chosen two sections down. */
+            backgroundColor: tones.background,
             color: tones.text,
-            fontFamily: typeface.family,
+            fontFamily: "var(--font-sans)",
             clipPath: `inset(0 0 0 ${position}%)`,
             /* The clip must not animate via CSS — the pointer sets it every
                frame, and a transition would lag behind the hand. */
@@ -360,8 +361,8 @@ export function OutputShowcase() {
                       style={{
                         borderRadius:
                           radius.px === 9999 ? "9999px" : radius.value,
-                        background: palette.primary,
-                        color: contrastOn(palette.primary),
+                        background: tones.accent,
+                        color: tones.accentInk,
                       }}
                     >
                       {t.home.start}
@@ -377,7 +378,7 @@ export function OutputShowcase() {
                         borderRadius:
                           radius.px === 9999 ? "9999px" : radius.value,
                         border: `1px solid ${tones.border}`,
-                        background: surfaces.surface,
+                        background: tones.surfaceSecondary,
                         color: tones.text,
                       }}
                     >
@@ -405,8 +406,8 @@ export function OutputShowcase() {
                             radius.px === 9999
                               ? "9999px"
                               : `calc(${radius.value} * 0.75)`,
-                          background: palette[role],
-                          color: contrastOn(palette[role]),
+                          background: state.colors.dark[role],
+                          color: contrastOn(state.colors.dark[role]),
                         }}
                       >
                         {role[0]}
@@ -432,13 +433,13 @@ export function OutputShowcase() {
                       borderRadius:
                         radius.px === 9999 ? "9999px" : radius.value,
                       borderColor: tones.border,
-                      background: surfaces.surface,
+                      background: tones.surface,
                     }}
                   >
                     <div className="flex items-center gap-2">
                       <span
                         className="h-7 w-7 shrink-0 rounded-full"
-                        style={{ background: palette.accent }}
+                        style={{ background: tones.accent }}
                         aria-hidden="true"
                       />
                       <div className="min-w-0">
@@ -502,9 +503,9 @@ export function OutputShowcase() {
               <span
                 className="rounded-full px-2.5 py-1 font-mono text-[9.5px] uppercase tracking-[0.1em]"
                 style={{
-                  background: surfaces.surface,
+                  background: tones.surfaceSecondary,
                   color: tones.muted,
-                  borderRadius: "var(--radius-pill)",
+                  borderRadius: "9999px",
                 }}
               >
                 {state.paletteId}
@@ -512,9 +513,9 @@ export function OutputShowcase() {
               <span
                 className="rounded-full px-2.5 py-1 font-mono text-[9.5px] uppercase tracking-[0.1em]"
                 style={{
-                  background: surfaces.surface,
+                  background: tones.surfaceSecondary,
                   color: tones.muted,
-                  borderRadius: "var(--radius-pill)",
+                  borderRadius: "9999px",
                 }}
               >
                 {SHOWCASE_MODE}

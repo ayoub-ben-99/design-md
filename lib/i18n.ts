@@ -59,6 +59,8 @@ export interface UiStrings {
     playgroundPalette: string;
     playgroundRadius: string;
     playgroundShadow: string;
+    playgroundShape: string;
+    playgroundSurprise: string;
     playgroundSampleCta: string;
     playgroundSampleOk: string;
     /** What design.md is, and what it is for. */

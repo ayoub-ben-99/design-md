@@ -50,6 +50,8 @@ export const ar: UiStrings = {
     playgroundPalette: "اللوحة",
     playgroundRadius: "الحواف",
     playgroundShadow: "العمق",
+    playgroundShape: "الشكل",
+    playgroundSurprise: "فاجئني",
     playgroundSampleCta: "الزر الأساسي",
     playgroundSampleOk: "حالة النجاح",
     explainTitle: "ماذا يفعل design.md فعليا",

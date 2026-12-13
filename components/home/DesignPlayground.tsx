@@ -1,21 +1,36 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
-import { ArrowRight, Check, Palette, Type } from "lucide-react";
+import {
+  ArrowRight,
+  Check,
+  Palette,
+  Shuffle,
+  Sparkles,
+  Type,
+} from "lucide-react";
 import { gsap, prefersReducedMotion, useGSAP } from "@/lib/gsap";
 import { useDesign } from "@/context/DesignContext";
 import { useI18n } from "@/context/I18nContext";
 import { usePreviewDirection } from "@/hooks/usePreviewCopy";
 import { AppLinkButton } from "@/components/ui/AppLinkButton";
 import { FIRST_STEP, stepHref } from "@/lib/steps/registry";
-import { PALETTES, RADII, SHADOWS, FONT_BY_KEY } from "@/lib/presets";
-import { buildThemeVars } from "@/lib/theme";
+import {
+  PALETTES,
+  RADII,
+  SHADOWS,
+  FONT_BY_KEY,
+  scaleRadius,
+} from "@/lib/presets";
+import { buildSurfaceMap, mutedTextColor } from "@/lib/theme";
+import { mixHex } from "@/lib/contrast";
+import type { DesignState } from "@/types/design";
 import type { FontKey, PaletteId } from "@/types/design";
 
 /*
- * A short list, not the full registry. The home page is a taste, and nine
- * families is already more than anyone samples. These four are the ones that
- * change the *voice* of a design most visibly, one per category.
+ * A short list, not the full registry. The home page is a taste; nine families
+ * is already more than anyone samples. These four are the ones that change the
+ * *voice* of a design most visibly, one per category.
  */
 const FONT_SHOWCASE: FontKey[] = [
   "cairo",
@@ -26,9 +41,53 @@ const FONT_SHOWCASE: FontKey[] = [
 
 const PALETTE_SHOWCASE: PaletteId[] = ["ocean", "violet", "sunset", "forest"];
 
+/*
+ * Four decisions, one dimension. Every published theme playground we looked at
+ * (token-playground, design-tokener, Material Theme Builder) does the same
+ * thing: it never shows you four groups of controls at once. It asks for one
+ * decision, shows the result, then asks for the next. Eleven chips in four
+ * stacked groups is a settings page; four tabs with four chips each is a toy
+ * you can understand in one glance.
+ */
+const AXES = [
+  { id: "font", icon: Type },
+  { id: "color", icon: Palette },
+  { id: "shape", icon: Sparkles },
+] as const;
+
+type AxisId = (typeof AXES)[number]["id"];
+
 /**
- * The "try it" block: a real specimen driven by real state, with a handful of
- * controls that actually change it.
+ * Readable ink for a filled swatch. Palettes can be any lightness, so a fixed
+ * white label vanishes on a pale accent.
+ */
+function contrastOn(hex: string): string {
+  const value = (hex || "").replace("#", "");
+  const full =
+    value.length === 3
+      ? value
+          .split("")
+          .map((c) => c + c)
+          .join("")
+      : value;
+  if (full.length !== 6) return "#ffffff";
+  const r = parseInt(full.slice(0, 2), 16) / 255;
+  const g = parseInt(full.slice(2, 4), 16) / 255;
+  const b = parseInt(full.slice(4, 6), 16) / 255;
+  const lin = (c: number) =>
+    c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+  const luminance = 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+  return luminance > 0.34 ? "#0b0b0c" : "#ffffff";
+}
+
+/* The chosen palette's own colours, dark half — what the colour axis edits. */
+function paletteColor(state: DesignState, role: "primary" | "text" | "accent") {
+  return state.colors.dark[role];
+}
+
+/**
+ * The "try it" block: a real specimen driven by real state, with one decision
+ * on screen at a time.
  *
  * This is the piece the page was missing. The wipe above proves what the file
  * *is*; this proves what making decisions *feels* like before someone commits
@@ -36,38 +95,53 @@ const PALETTE_SHOWCASE: PaletteId[] = ["ocean", "violet", "sunset", "forest"];
  * anything picked here is still picked when they open step one — it is a
  * shortcut into the flow, not a demo that throws the work away.
  *
- * Controls are deliberately few and each one visibly changes the specimen. A
- * playground whose switches do not produce an obvious difference teaches the
- * visitor nothing.
+ * The layout is deliberately lopsided: the specimen is large and never moves,
+ * the controls are a narrow rail beside it. That is the whole trick — the
+ * result stays put while your hand moves, so you are comparing states rather
+ * than hunting for what changed.
  */
 export function DesignPlayground() {
   const { state, dispatch } = useDesign();
-
-  /*
-   * Same pinned dark palette as the showcase, built from the same builder — so
-   * the specimen here is literally the interface the steps will render, just in
-   * its dark half. `varsStyle` from the context would follow the visitor's
-   * light/dark choice and this panel would flip colour the moment they touched
-   * the mode control, which reads as a bug next to a pinned-dark showcase.
-   */
-  const specimenVars = useMemo(
-    () => buildThemeVars({ ...state, colorMode: "dark", resolvedMode: "dark" }),
-    [state],
-  );
   const { t, locale } = useI18n();
   const specimenDir = usePreviewDirection();
   const scope = useRef<HTMLDivElement>(null);
   const [pulse, setPulse] = useState(0);
-
-  const typeface = FONT_BY_KEY[state.font];
+  const [axis, setAxis] = useState<AxisId>("font");
 
   /*
-   * Every choice re-plays the specimen. Not a flash — a short rise and a soft
-   * settle, plus the inner pieces in sequence, so the eye is told *which* part
-   * changed. A single whole-card fade (the first version) made every control
-   * look like it did the same thing, which is the opposite of what a playground
-   * is for.
+   * The specimen's *chrome* is the site's own theme — Tajawal, the app rail
+   * tokens — and only the axis being edited is drawn from the store. Dressing
+   * the whole card in the visitor's palette made the specimen change twice for
+   * every choice (once for the chip they touched, once because the palette
+   * moved underneath it), and the causal link between a chip and the result
+   * became unreadable. The one exception is a faint wash keyed to the chosen
+   * primary, so the colour axis still has presence.
    */
+  const surfaces = useMemo(
+    () => buildSurfaceMap(state.colors.dark),
+    [state.colors.dark],
+  );
+  const tones = useMemo(
+    () => ({
+      muted: mutedTextColor(state.colors.dark),
+      border: mixHex(surfaces.background, state.colors.dark.text, 0.16),
+    }),
+    [surfaces.background, state.colors.dark],
+  );
+
+  /*
+   * `specimenDir` is computed below from the preview language hook, so the
+   * sample mirrors with the interface exactly like the real previews do.
+   */
+  const typeface = FONT_BY_KEY[state.font];
+  const radius = RADII.find((r) => r.key === state.radius) ?? RADII[2];
+  const shadow = SHADOWS.find((s) => s.key === state.shadow) ?? SHADOWS[1];
+  /* The step a card uses: derived from the base, but a pill is capped. */
+  const cardRadius = radius.px === 9999 ? "30px" : scaleRadius(radius.key, 2.5);
+  const paletteName =
+    PALETTES.find((p) => p.id === state.paletteId)?.name ?? state.paletteId;
+
+  /* Re-play the specimen whenever a choice lands. */
   useGSAP(
     () => {
       if (!scope.current || prefersReducedMotion()) return;
@@ -102,21 +176,64 @@ export function DesignPlayground() {
 
   const touch = () => setPulse((n) => n + 1);
 
+  /*
+   * One button that makes a whole design. Published pattern again: the thing
+   * people ask a generator for first is "just show me something". It picks one
+   * value from every axis at random, avoiding the current value so the result
+   * is always visibly different, and animates the specimen once at the end
+   * rather than four times as each dispatch lands.
+   */
+  const surprise = () => {
+    const pick = <T,>(list: readonly T[], current: T): T => {
+      const others = list.filter((item) => item !== current);
+      return others[Math.floor(Math.random() * others.length)] ?? current;
+    };
+    dispatch({ type: "setFont", value: pick(FONT_SHOWCASE, state.font) });
+    dispatch({
+      type: "applyPalette",
+      value: pick<PaletteId>(
+        PALETTE_SHOWCASE,
+        (PALETTE_SHOWCASE as readonly string[]).includes(state.paletteId)
+          ? (state.paletteId as PaletteId)
+          : PALETTE_SHOWCASE[0],
+      ),
+    });
+    dispatch({ type: "setRadius", value: pick(RADII, radius).key });
+    dispatch({ type: "setShadow", value: pick(SHADOWS, shadow).key });
+    touch();
+  };
+
+  /* Tab switching is an animation too — the rail slides, it does not blink. */
+  const railRef = useRef<HTMLDivElement>(null);
+  useGSAP(
+    () => {
+      if (!railRef.current || prefersReducedMotion()) return;
+      const tween = gsap.fromTo(
+        railRef.current,
+        { autoAlpha: 0, x: -6 },
+        { autoAlpha: 1, x: 0, duration: 0.28, ease: "power2.out" },
+      );
+      return () => tween.kill();
+    },
+    { dependencies: [axis], revertOnUpdate: true },
+  );
+
+  const chip = (active: boolean) => ({
+    borderColor: active ? "var(--color-foreground)" : "var(--color-border)",
+    background: active ? "var(--color-surface-secondary)" : "transparent",
+  });
+
   return (
-    <section
-      ref={scope}
-      aria-labelledby="playground-heading"
-      className="border-t border-border pt-10"
-    >
-      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+    <section ref={scope} aria-labelledby="playground-heading">
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
         <div>
-          <p
+          <h2
             id="playground-heading"
-            className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted"
+            className="text-[clamp(1.35rem,2.4vw,1.75rem)] font-semibold leading-tight tracking-[-0.03em]"
           >
             {t.home.playgroundTitle}
-          </p>
-          <p className="mt-2 max-w-[38rem] text-[13px] leading-relaxed text-body">
+          </h2>
+          <p className="mt-1.5 max-w-[34rem] text-[13px] leading-relaxed text-muted">
             {t.home.playgroundBody}
           </p>
         </div>
@@ -133,280 +250,319 @@ export function DesignPlayground() {
         </AppLinkButton>
       </div>
 
-      <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,17rem)_minmax(0,1fr)] lg:gap-6">
+      <div className="mt-6 grid gap-4 lg:grid-cols-[minmax(0,17rem)_minmax(0,1fr)] lg:gap-6">
         {/* ---------------------------------------------------------------- */}
-        {/* Controls                                                            */}
+        {/* The rail: one axis at a time                                        */}
         {/* ---------------------------------------------------------------- */}
         <div className="flex flex-col gap-4">
-          {/* Font */}
-          <fieldset>
-            <legend className="flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-[0.1em] text-muted">
-              <Type size={11} strokeWidth={2} aria-hidden="true" />
-              {t.home.playgroundFont}
-            </legend>
-            <div className="mt-2 grid grid-cols-2 gap-1.5">
-              {FONT_SHOWCASE.map((key) => {
-                const option = FONT_BY_KEY[key];
-                const active = state.font === key;
-                return (
-                  <button
-                    key={key}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => {
-                      dispatch({ type: "setFont", value: key });
-                      touch();
-                    }}
-                    className="truncate rounded-[var(--app-radius-control)] border px-2.5 py-1.5 text-start text-[11px] transition-colors"
-                    style={{
-                      fontFamily: option.family,
-                      borderColor: active
-                        ? "var(--color-foreground)"
-                        : "var(--color-border)",
-                      background: active
-                        ? "var(--color-surface-secondary)"
-                        : "transparent",
-                    }}
-                  >
-                    {option.label}
-                  </button>
-                );
-              })}
-            </div>
-          </fieldset>
+          <div
+            role="tablist"
+            aria-label={t.home.playgroundTitle}
+            className="flex gap-1 rounded-[var(--app-radius-control)] border border-border p-1"
+          >
+            {AXES.map(({ id, icon: Icon }) => {
+              const selected = axis === id;
+              const label =
+                id === "font"
+                  ? t.home.playgroundFont
+                  : id === "color"
+                    ? t.home.playgroundPalette
+                    : t.home.playgroundShape;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  role="tab"
+                  aria-selected={selected}
+                  aria-controls={`playground-panel-${id}`}
+                  id={`playground-tab-${id}`}
+                  data-axis-tab={id}
+                  onClick={() => setAxis(id)}
+                  className="flex flex-1 items-center justify-center gap-1.5 rounded-[calc(var(--app-radius-control)-4px)] px-2 py-1.5 text-[11px] font-medium transition-colors"
+                  style={{
+                    background: selected
+                      ? "var(--color-surface-secondary)"
+                      : "transparent",
+                    color: selected
+                      ? "var(--color-foreground)"
+                      : "var(--color-muted)",
+                  }}
+                >
+                  <Icon size={12} strokeWidth={2} aria-hidden="true" />
+                  {label}
+                </button>
+              );
+            })}
+          </div>
 
-          {/* Palette */}
-          <fieldset>
-            <legend className="flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-[0.1em] text-muted">
-              <Palette size={11} strokeWidth={2} aria-hidden="true" />
-              {t.home.playgroundPalette}
-            </legend>
-            <div className="mt-2 grid grid-cols-2 gap-1.5">
-              {PALETTE_SHOWCASE.map((id) => {
-                const palette = PALETTES.find((p) => p.id === id);
-                if (!palette) return null;
-                const active = state.paletteId === id;
-                return (
-                  <button
-                    key={id}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => {
-                      dispatch({ type: "applyPalette", value: id });
-                      touch();
-                    }}
-                    className="flex items-center gap-2 rounded-[var(--app-radius-control)] border px-2 py-1.5 text-[11px] transition-colors"
-                    style={{
-                      borderColor: active
-                        ? "var(--color-foreground)"
-                        : "var(--color-border)",
-                      background: active
-                        ? "var(--color-surface-secondary)"
-                        : "transparent",
-                    }}
-                  >
-                    <span className="flex shrink-0 gap-0.5" aria-hidden="true">
+          <div ref={railRef} className="min-h-[8.5rem]">
+            {/* Font ------------------------------------------------------ */}
+            <div
+              id="playground-panel-font"
+              role="tabpanel"
+              aria-labelledby="playground-tab-font"
+              hidden={axis !== "font"}
+            >
+              <div className="grid grid-cols-2 gap-1.5">
+                {FONT_SHOWCASE.map((key) => {
+                  const option = FONT_BY_KEY[key];
+                  const active = state.font === key;
+                  return (
+                    <button
+                      key={key}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => {
+                        dispatch({ type: "setFont", value: key });
+                        touch();
+                      }}
+                      className="truncate rounded-[var(--app-radius-control)] border px-2.5 py-2 text-start text-[11px] transition-colors"
+                      style={{ ...chip(active), fontFamily: option.family }}
+                    >
+                      {option.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Colour ---------------------------------------------------- */}
+            <div
+              id="playground-panel-color"
+              role="tabpanel"
+              aria-labelledby="playground-tab-color"
+              hidden={axis !== "color"}
+            >
+              <div className="grid grid-cols-2 gap-1.5">
+                {PALETTE_SHOWCASE.map((id) => {
+                  const palette = PALETTES.find((p) => p.id === id);
+                  if (!palette) return null;
+                  const active = state.paletteId === id;
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => {
+                        dispatch({ type: "applyPalette", value: id });
+                        touch();
+                      }}
+                      className="flex items-center gap-2 rounded-[var(--app-radius-control)] border px-2 py-2 text-[11px] transition-colors"
+                      style={chip(active)}
+                    >
                       <span
-                        className="h-3 w-3 rounded-full"
-                        style={{ background: palette.light.primary }}
-                      />
+                        className="flex shrink-0 gap-0.5"
+                        aria-hidden="true"
+                      >
+                        <span
+                          className="h-3 w-3 rounded-full"
+                          style={{ background: palette.light.primary }}
+                        />
+                        <span
+                          className="h-3 w-3 rounded-full"
+                          style={{ background: palette.light.accent }}
+                        />
+                      </span>
+                      <span className="truncate">{palette.name}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Shape ----------------------------------------------------- */}
+            <div
+              id="playground-panel-shape"
+              role="tabpanel"
+              aria-labelledby="playground-tab-shape"
+              hidden={axis !== "shape"}
+            >
+              <p className="text-[10px] font-medium uppercase tracking-[0.1em] text-muted">
+                {t.home.playgroundRadius}
+              </p>
+              <div className="mt-1.5 flex gap-1.5">
+                {RADII.map((option) => {
+                  const active = state.radius === option.key;
+                  return (
+                    <button
+                      key={option.key}
+                      type="button"
+                      aria-pressed={active}
+                      aria-label={`${t.home.playgroundRadius}: ${option.label}`}
+                      data-radius-chip
+                      onClick={() => {
+                        dispatch({ type: "setRadius", value: option.key });
+                        touch();
+                      }}
+                      className="flex h-8 flex-1 items-center justify-center border transition-colors"
+                      style={{ ...chip(active), borderRadius: option.value }}
+                      title={option.label}
+                    >
+                      <span className="h-2 w-2 rounded-full bg-current opacity-40" />
+                    </button>
+                  );
+                })}
+              </div>
+
+              <p className="mt-3 text-[10px] font-medium uppercase tracking-[0.1em] text-muted">
+                {t.home.playgroundShadow}
+              </p>
+              <div className="mt-1.5 grid grid-cols-5 gap-1.5">
+                {SHADOWS.map((option) => {
+                  const active = state.shadow === option.key;
+                  return (
+                    <button
+                      key={option.key}
+                      type="button"
+                      aria-pressed={active}
+                      aria-label={`${t.home.playgroundShadow}: ${option.label}`}
+                      data-shadow-chip
+                      onClick={() => {
+                        dispatch({ type: "setShadow", value: option.key });
+                        touch();
+                      }}
+                      className="grid h-8 place-items-center border transition-colors"
+                      style={{
+                        ...chip(active),
+                        borderRadius: "var(--app-radius-control)",
+                      }}
+                      title={option.label}
+                    >
                       <span
-                        className="h-3 w-3 rounded-full"
-                        style={{ background: palette.light.accent }}
+                        className="block h-3 w-4 rounded-[2px] bg-surface-secondary"
+                        style={{ boxShadow: option.value }}
                       />
-                    </span>
-                    <span className="truncate">{palette.name}</span>
-                  </button>
-                );
-              })}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-          </fieldset>
+          </div>
 
-          {/* Radius */}
-          <fieldset>
-            <legend className="text-[10px] font-medium uppercase tracking-[0.1em] text-muted">
-              {t.home.playgroundRadius}
-            </legend>
-            <div className="mt-2 flex gap-1.5">
-              {RADII.map((option) => {
-                const active = state.radius === option.key;
-                return (
-                  <button
-                    key={option.key}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => {
-                      dispatch({ type: "setRadius", value: option.key });
-                      touch();
-                    }}
-                    data-radius-chip
-                    className="flex h-8 flex-1 items-center justify-center border transition-colors"
-                    aria-label={option.label}
-                    style={{
-                      borderRadius: option.value,
-                      borderColor: active
-                        ? "var(--color-foreground)"
-                        : "var(--color-border)",
-                      background: active
-                        ? "var(--color-surface-secondary)"
-                        : "transparent",
-                    }}
-                    title={option.label}
-                  >
-                    <span className="h-2 w-2 rounded-full bg-current opacity-40" />
-                  </button>
-                );
-              })}
-            </div>
-          </fieldset>
-
-          {/* Shadow */}
-          <fieldset>
-            <legend className="text-[10px] font-medium uppercase tracking-[0.1em] text-muted">
-              {t.home.playgroundShadow}
-            </legend>
-            <div className="mt-2 grid grid-cols-5 gap-1.5">
-              {SHADOWS.map((option) => {
-                const active = state.shadow === option.key;
-                return (
-                  <button
-                    key={option.key}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => {
-                      dispatch({ type: "setShadow", value: option.key });
-                      touch();
-                    }}
-                    data-shadow-chip
-                    className="grid h-8 place-items-center border transition-colors"
-                    aria-label={option.label}
-                    style={{
-                      borderRadius: "var(--app-radius-control)",
-                      borderColor: active
-                        ? "var(--color-foreground)"
-                        : "var(--color-border)",
-                      background: active
-                        ? "var(--color-surface-secondary)"
-                        : "transparent",
-                    }}
-                    title={option.label}
-                  >
-                    <span
-                      className="block h-3 w-4 rounded-[2px] bg-surface-secondary"
-                      style={{ boxShadow: option.value }}
-                    />
-                  </button>
-                );
-              })}
-            </div>
-          </fieldset>
+          {/* The one spontaneous action, deliberately isolated. */}
+          <button
+            type="button"
+            onClick={surprise}
+            data-surprise
+            className="flex items-center justify-center gap-1.5 rounded-[var(--app-radius-control)] border border-dashed border-border px-3 py-2 text-[11px] font-medium text-muted transition-colors hover:border-accent hover:text-accent"
+          >
+            <Shuffle size={12} strokeWidth={2} aria-hidden="true" />
+            {t.home.playgroundSurprise}
+          </button>
         </div>
 
         {/* ---------------------------------------------------------------- */}
-        {/* ---------------------------------------------------------------- */}
-        {/* Specimen: a real preview surface, painted with the chosen tokens     */}
+        {/* Specimen: the site's own frame, one axis in the visitor's hands    */}
         {/* ---------------------------------------------------------------- */}
         <div
           data-specimen
           dir={specimenDir}
-          className="flex flex-col justify-center gap-4 border p-5 sm:p-6"
-          style={{
-            ...specimenVars,
-            backgroundColor: "var(--color-background)",
-            color: "var(--color-text)",
-            fontFamily: "var(--font-body)",
-            borderColor: "var(--color-border)",
-            borderRadius: "var(--app-radius-panel)",
-          }}
+          className="relative flex min-h-[19rem] flex-col justify-center gap-4 overflow-hidden border border-border bg-surface p-6 sm:p-8"
+          style={{ borderRadius: "var(--app-radius-panel)" }}
         >
-          <div className="flex flex-wrap items-center gap-2">
-            <span
-              className="rounded-full border px-2 py-0.5 font-mono text-[9.5px] uppercase tracking-[0.1em]"
-              style={{
-                borderColor: "var(--color-border)",
-                color: "var(--color-muted)",
-              }}
-              dir="ltr"
-            >
-              {state.paletteId}
-            </span>
-            <span
-              className="rounded-full border px-2 py-0.5 font-mono text-[9.5px]"
-              style={{
-                borderColor: "var(--color-border)",
-                color: "var(--color-muted)",
-              }}
-              dir="ltr"
-            >
-              {typeface.label}
-            </span>
-          </div>
-
-          <p
-            data-piece
-            className="text-[clamp(1.4rem,2.6vw,1.9rem)] font-semibold leading-[1.1] tracking-[-0.03em]"
-            style={{ fontFamily: "var(--font-heading)" }}
-          >
-            {t.home.appliedHeading}
-          </p>
-
-          <p
-            data-piece
-            className="max-w-[34rem] text-[13px] leading-relaxed"
-            style={{ color: "var(--color-muted)" }}
-          >
-            {t.home.appliedBody}
-          </p>
-
-          <div data-piece className="flex flex-wrap items-center gap-2">
-            <a
-              href={stepHref(FIRST_STEP, locale)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-[12px] font-medium no-underline"
-              style={{
-                background: "var(--color-primary)",
-                color: "var(--color-on-primary)",
-                borderRadius: "var(--radius-pill)",
-              }}
-            >
-              {t.home.playgroundSampleCta}
-              <ArrowRight size={12} strokeWidth={2.25} aria-hidden="true" />
-            </a>
-            <span
-              className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px]"
-              style={{
-                borderColor: "var(--color-border)",
-                color: "var(--color-success)",
-              }}
-            >
-              <Check size={11} strokeWidth={2.5} aria-hidden="true" />
-              {t.home.playgroundSampleOk}
-            </span>
-          </div>
-
-          {/* Two mini cards so shadow and radius are legible where they act. */}
-          <div data-piece className="flex flex-wrap gap-3">
-            {[0, 1].map((index) => (
-              <div
-                key={index}
-                data-mini-card
-                className="w-[9.5rem] border p-3"
+          {/*
+           * One centred column, not a full-bleed stack. The specimen is a wide
+           * card and its content is short; running it edge to edge left the
+           * start side looking abandoned in RTL (the text hugs the inline end,
+           * so the empty half is the *left* there). A capped, centred column
+           * keeps equal margins in both directions.
+           */}
+          <div className="relative mx-auto flex w-full max-w-[42rem] flex-col gap-4">
+            <div className="flex flex-wrap items-center gap-2">
+              <span
+                data-piece
+                className="rounded-full border px-2.5 py-1 font-mono text-[9.5px] uppercase tracking-[0.1em]"
                 style={{
-                  background: "var(--color-surface)",
-                  borderColor: "var(--color-border)",
-                  borderRadius: "var(--radius-card)",
-                  boxShadow: "var(--shadow-card)",
+                  borderColor: tones.border,
+                  color: tones.muted,
+                }}
+                dir="ltr"
+              >
+                {paletteName}
+              </span>
+              <span
+                data-piece
+                className="rounded-full border px-2.5 py-1 font-mono text-[9.5px]"
+                style={{
+                  borderColor: tones.border,
+                  color: tones.muted,
+                }}
+                dir="ltr"
+              >
+                {typeface.label}
+              </span>
+            </div>
+
+            <p
+              data-piece
+              className="relative text-[clamp(1.6rem,3vw,2.25rem)] font-semibold leading-[1.08] tracking-[-0.03em]"
+              style={{ fontFamily: typeface.family }}
+            >
+              {t.home.appliedHeading}
+            </p>
+
+            <p
+              data-piece
+              className="relative max-w-[42rem] text-[13.5px] leading-relaxed text-body"
+              style={{ fontFamily: typeface.family }}
+            >
+              {t.home.appliedBody}
+            </p>
+
+            <div
+              data-piece
+              className="relative flex flex-wrap items-center gap-2"
+            >
+              <span
+                className="inline-flex items-center gap-1.5 px-4 py-2 text-[12px] font-semibold"
+                style={{
+                  background: paletteColor(state, "primary"),
+                  color: contrastOn(paletteColor(state, "primary")),
+                  borderRadius: radius.px === 9999 ? "9999px" : radius.value,
+                  boxShadow: shadow.value,
                 }}
               >
-                <span
-                  className="block h-1.5 w-10 rounded-full"
-                  style={{ background: "var(--color-border-strong)" }}
-                />
-                <span
-                  className="mt-2 block h-1.5 w-2/3 rounded-full"
-                  style={{ background: "var(--color-border)" }}
-                />
-              </div>
-            ))}
+                {t.home.playgroundSampleCta}
+                <ArrowRight size={12} strokeWidth={2.25} aria-hidden="true" />
+              </span>
+              <span className="inline-flex items-center gap-1.5 text-[11px] text-success">
+                <Check size={11} strokeWidth={2.5} aria-hidden="true" />
+                {t.home.playgroundSampleOk}
+              </span>
+            </div>
+
+            {/* Two cards so radius and depth are legible where they act. */}
+            <div data-piece className="relative grid gap-3 sm:grid-cols-2">
+              {[0, 1].map((index) => (
+                <div
+                  key={index}
+                  data-mini-card
+                  className="border border-border bg-background p-3.5"
+                  style={{
+                    borderRadius: cardRadius,
+                    boxShadow: shadow.value,
+                  }}
+                >
+                  <span className="block h-1.5 w-10 rounded-full bg-border-strong" />
+                  <span className="mt-2 block h-1.5 w-2/3 rounded-full bg-border" />
+                </div>
+              ))}
+            </div>
+
+            <p
+              data-piece
+              className="relative mt-1 border-t pt-3 font-mono text-[10px] leading-relaxed"
+              style={{ borderColor: tones.border, color: tones.muted }}
+              dir="ltr"
+            >
+              {/*
+               * The computed values, not the raw preset. A pill base is capped
+               * at 30px for cards (an oval card is the bug that cap prevents),
+               * so printing `9999px` here would describe something that is not
+               * on screen.
+               */}
+              --radius-card: {cardRadius} · --shadow-card: {shadow.value}
+            </p>
           </div>
         </div>
       </div>

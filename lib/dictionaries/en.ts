@@ -51,6 +51,8 @@ export const en: UiStrings = {
     playgroundPalette: "Palette",
     playgroundRadius: "Corners",
     playgroundShadow: "Depth",
+    playgroundShape: "Shape",
+    playgroundSurprise: "Surprise me",
     playgroundSampleCta: "Primary button",
     playgroundSampleOk: "Success state",
     explainTitle: "What design.md actually does",
