@@ -147,6 +147,8 @@ export type DesignAction =
   /** Which half to show while `colorMode` is "both". */
   | { type: "setResolvedMode"; value: ColorMode }
   | { type: "applyPalette"; value: PaletteId }
+  /** Moves the palette selection into hand-picked mode without touching values. */
+  | { type: "setCustomPalette" }
   | { type: "setColor"; role: ColorRole; value: string }
   | { type: "setShadow"; value: ShadowKey }
   | { type: "setRadius"; value: RadiusKey }

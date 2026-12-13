@@ -187,6 +187,8 @@ export const en: UiStrings = {
       paletteHint: "Picking a ready palette replaces every role in both modes.",
       paletteLegend: "Choose the color palette",
       custom: "Custom",
+      customActive:
+        "Hand-picked: edit the roles below. Picking a palette again replaces them.",
       modeLabel: "Color mode",
       modeHint: "Switches role values between the light and dark sets.",
       modeLegend: "Choose the color mode",

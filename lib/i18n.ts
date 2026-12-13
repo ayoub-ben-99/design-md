@@ -127,6 +127,8 @@ export interface UiStrings {
       paletteHint: string;
       paletteLegend: string;
       custom: string;
+      /** Shown in the role editor while the palette is hand-picked. */
+      customActive: string;
       modeLabel: string;
       modeHint: string;
       modeLegend: string;

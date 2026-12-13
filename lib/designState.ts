@@ -205,6 +205,17 @@ export function designReducer(
       };
     }
 
+    case "setCustomPalette": {
+      /*
+       * Choosing "Custom" is a *mode* switch, not a colour change: the roles
+       * below become the editor and the selection stops claiming to be one of
+       * the named palettes. Values are left exactly as they are, so the reader
+       * keeps the starting point they were looking at.
+       */
+      if (state.paletteId === "custom") return state;
+      return { ...state, paletteId: "custom" };
+    }
+
     case "setColor": {
       if (!isHexColor(action.value)) return state;
       /* Edit whichever half is on screen — under "both" that is resolvedMode. */

@@ -58,6 +58,9 @@ export function ColorsSection({
   const failing = contrastPairs.filter((pair) => !pair.report.passesAA).length;
 
   const mode = activeMode(state);
+  /* The palette selection and the role editor describe the same thing, so the
+     selection is stated again where the editing happens. */
+  const isCustom = state.paletteId === "custom";
 
   const paletteCard = (palette: (typeof PALETTES)[number]) => ({
     value: palette.id as PaletteId | "custom",
@@ -161,10 +164,14 @@ export function ColorsSection({
             ]}
             value={state.paletteId}
             onChange={(value) => {
-              /* "Custom" is not a palette: it is the admission that the current
-                 colors were hand-picked. Choosing it changes nothing, because
-                 the role fields below are already the editor. */
-              if (value !== "custom") dispatch({ type: "applyPalette", value });
+              /*
+               * "Custom" used to be a no-op: the reducer had no case for it, so
+               * the radio bounced straight back and the card read as broken.
+               * It now switches the selection into hand-picked mode — values
+               * untouched — and the role editor below is where the work happens.
+               */
+              if (value === "custom") dispatch({ type: "setCustomPalette" });
+              else dispatch({ type: "applyPalette", value });
             }}
             columns={3}
           />
@@ -177,7 +184,9 @@ export function ColorsSection({
             options={NEUTRAL_PALETTES.map(paletteCard)}
             value={state.paletteId}
             onChange={(value) => {
-              if (value !== "custom") dispatch({ type: "applyPalette", value });
+              /* This group has no custom card, but the type is shared. */
+              if (value === "custom") return;
+              dispatch({ type: "applyPalette", value });
             }}
             columns={3}
           />
@@ -271,7 +280,19 @@ export function ColorsSection({
         />
       </ControlRow>
 
-      <div>
+      {/*
+        * Hand-picked state, stated where the editing happens. Without this the
+        * only evidence that anything changed was a radio dot moving in a grid
+        * three controls up — which is why the Custom card read as doing nothing.
+        */}
+      <div
+        id="role-editor"
+        className={
+          isCustom
+            ? "border-s-2 border-accent ps-3"
+            : undefined
+        }
+      >
         <p className="mb-1 flex items-center justify-between text-xs font-semibold text-foreground">
           <span>{copy.rolesLabel}</span>
           <span className="text-[10px] font-normal text-muted">
@@ -281,7 +302,7 @@ export function ColorsSection({
           </span>
         </p>
         <p className="mb-2 text-[11px] leading-relaxed text-muted">
-          {copy.colorPickerHint}
+          {isCustom ? copy.customActive : copy.colorPickerHint}
         </p>
         <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
           {COLOR_ROLES.map((role) => (
