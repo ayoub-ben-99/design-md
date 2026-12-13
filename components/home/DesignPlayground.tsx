@@ -12,7 +12,8 @@ import {
 import { gsap, prefersReducedMotion, useGSAP } from "@/lib/gsap";
 import { useDesign } from "@/context/DesignContext";
 import { useI18n } from "@/context/I18nContext";
-import { usePreviewDirection } from "@/hooks/usePreviewCopy";
+import { dirForLocale } from "@/lib/locale";
+
 import { AppLinkButton } from "@/components/ui/AppLinkButton";
 import { FIRST_STEP, stepHref } from "@/lib/steps/registry";
 import {
@@ -103,7 +104,7 @@ function paletteColor(state: DesignState, role: "primary" | "text" | "accent") {
 export function DesignPlayground() {
   const { state, dispatch } = useDesign();
   const { t, locale } = useI18n();
-  const specimenDir = usePreviewDirection();
+  const specimenDir = dirForLocale(locale);
   const scope = useRef<HTMLDivElement>(null);
   const [pulse, setPulse] = useState(0);
   const [axis, setAxis] = useState<AxisId>("font");
@@ -130,8 +131,14 @@ export function DesignPlayground() {
   );
 
   /*
-   * `specimenDir` is computed below from the preview language hook, so the
-   * sample mirrors with the interface exactly like the real previews do.
+   * The specimen renders `t.home.applied*` — the *interface* dictionary, not
+   * the preview samples. So its direction has to follow that same dictionary.
+   *
+   * It used to come from `usePreviewDirection()`, which follows the pinned
+   * preview language. Pinning the example to Arabic while reading the site in
+   * English then gave an `rtl` box full of English text: the sentence ended
+   * with its period on the left and every line started on the right. Direction
+   * and copy have to come from the same source.
    */
   const typeface = FONT_BY_KEY[state.font];
   const radius = RADII.find((r) => r.key === state.radius) ?? RADII[2];
