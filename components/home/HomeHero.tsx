@@ -23,30 +23,71 @@ export function HomeHero() {
     () => {
       if (!scope.current || prefersReducedMotion()) return;
 
-      const lines = scope.current.querySelectorAll<HTMLElement>("[data-line]");
-      const rest =
-        scope.current.querySelectorAll<HTMLElement>("[data-hero-item]");
+      const root = scope.current;
+      const badge = root.querySelector<HTMLElement>("[data-hero-badge]");
+      const words = root.querySelectorAll<HTMLElement>("[data-word]");
+      const accent = root.querySelector<HTMLElement>("[data-hero-accent]");
+      const rest = root.querySelectorAll<HTMLElement>("[data-hero-item]");
+      const glow = root.querySelector<HTMLElement>("[data-hero-glow]");
 
       const timeline = gsap.timeline({
         defaults: { ease: "power3.out" },
         delay: 0.05,
       });
 
+      /*
+       * Word-by-word, not line-by-line. The heading is one sentence that wraps
+       * differently at every breakpoint; animating per word means the reveal
+       * is identical at 390px and 1440px without measuring anything.
+       */
+      if (badge) {
+        timeline.from(badge, { autoAlpha: 0, y: -8, duration: 0.4 });
+      }
       timeline
-        .from(lines, {
-          yPercent: 115,
-          opacity: 0,
-          duration: 0.72,
-          stagger: 0.07,
-        })
+        .from(
+          words,
+          {
+            yPercent: 120,
+            autoAlpha: 0,
+            duration: 0.62,
+            stagger: 0.045,
+          },
+          0.06,
+        )
+        .from(
+          accent,
+          { autoAlpha: 0, scale: 0.92, duration: 0.5, ease: "back.out(2)" },
+          "-=0.28",
+        )
         .from(
           rest,
-          { y: 12, opacity: 0, duration: 0.45, stagger: 0.06 },
-          "-=0.45",
+          { y: 14, autoAlpha: 0, duration: 0.5, stagger: 0.07 },
+          "-=0.34",
         );
+
+      /*
+       * A slow, non-repeating drift on the accent word's glow. Deliberately a
+       * one-shot ease rather than an infinite loop: a pulsing halo on a page
+       * someone reads for a minute becomes a blinking light in their eye, and
+       * "animate everything" is not "loop everything".
+       */
+      const drift = glow
+        ? gsap.fromTo(
+            glow,
+            { scale: 0.8, autoAlpha: 0 },
+            {
+              scale: 1,
+              autoAlpha: 1,
+              duration: 1.4,
+              ease: "power2.out",
+              delay: 0.2,
+            },
+          )
+        : null;
 
       return () => {
         timeline.kill();
+        drift?.kill();
       };
     },
     { scope, revertOnUpdate: true },
@@ -57,7 +98,7 @@ export function HomeHero() {
   return (
     <div ref={scope} className="pt-10 sm:pt-16">
       <span
-        data-hero-item
+        data-hero-badge
         className="inline-flex items-center gap-2 rounded-full border border-border px-2.5 py-1 text-[11px] font-medium text-muted"
       >
         <span
@@ -95,7 +136,15 @@ export function HomeHero() {
           <span data-line className="block">
             {words.map((word, index) => (
               <span key={`${word}-${index}`}>
-                {word}
+                {/* The mask is inline-block so it clips only its own word; the
+                    inner span is what rises. An inline mask would clip nothing,
+                    and putting the whole sentence in a block mask would cut its
+                    descenders at the bottom edge. */}
+                <span className="inline-block overflow-hidden align-bottom">
+                  <span data-word className="inline-block">
+                    {word}
+                  </span>
+                </span>
                 {index < words.length - 1 ? " " : ""}
               </span>
             ))}
@@ -107,9 +156,24 @@ export function HomeHero() {
              * mask still clips vertically for the slide-up reveal, which is
              * what it is there for. */}{" "}
             <span
-              className="font-mono text-[0.78em] tracking-[-0.02em] text-accent"
+              data-hero-accent
+              className="relative inline-block font-mono text-[0.78em] tracking-[-0.02em] text-accent"
               dir="ltr"
             >
+              {/* A soft halo behind the file name — the one bit of light on an
+                  otherwise black page, so the eye lands on `design.md` first. */}
+              <span
+                data-hero-glow
+                aria-hidden="true"
+                className="pointer-events-none absolute -inset-x-14 -inset-y-8 -z-10"
+                style={{
+                  /* A radial gradient, not a blurred box: the blur of a
+                     rounded rect still has a visible edge where the box ends,
+                     which read as a grey smudge behind the word. */
+                  background:
+                    "radial-gradient(closest-side, oklch(0.669 0.184 248.8 / 0.34), transparent)",
+                }}
+              />
               {t.header.titleAccent}
             </span>
           </span>

@@ -12,10 +12,13 @@ import { MarkdownDocument } from "@/components/flow/MarkdownDocument";
 import { AppLinkButton } from "@/components/ui/AppLinkButton";
 import { RESULTS_PATH, href } from "@/lib/steps/registry";
 import { FONT_BY_KEY, RADIUS_BY_KEY } from "@/lib/presets";
-import { currentColors } from "@/lib/theme";
 
 /* How much of the document the markdown layer shows. */
 const PREVIEW_CHARS = 1100;
+
+/* The showcase always renders the dark half of the palette — see the comment
+   where the palette is chosen. Named so the readouts can agree with the paint. */
+const SHOWCASE_MODE = "dark";
 
 /**
  * Readable ink for a filled swatch. User palettes can be any lightness, so a
@@ -85,7 +88,30 @@ export function OutputShowcase() {
 
   const typeface = FONT_BY_KEY[state.font];
   const radius = RADIUS_BY_KEY[state.radius];
-  const palette = currentColors(state);
+  /*
+   * The Applied half wears the PROJECT's theme, not the palette the visitor
+   * happened to pick. It is the app's own chrome — Tajawal, the dark canvas,
+   * the site's hairlines and accent — because that is what this panel is
+   * demonstrating: the interface you get when this file is applied. Painting it
+   * in the chosen palette made the whole card change colour with every chip in
+   * the playground below, which turned "here is your result" into "here is what
+   * a colour picker does".
+   *
+   * The tokens are read from CSS custom properties rather than repeated as
+   * hexes, so this panel tracks globals.css if the site theme ever moves. Fall
+   * backs cover the first paint before the cascade resolves.
+   */
+  const tones = {
+    background: "var(--background)",
+    surface: "var(--surface)",
+    surfaceSecondary: "var(--surface-secondary)",
+    text: "var(--foreground)",
+    muted: "var(--muted)",
+    border: "var(--border)",
+    borderStrong: "var(--separator)",
+    accent: "var(--accent)",
+    accentInk: "var(--accent-foreground)",
+  };
 
   /* ---------------------------------------------------------------------- */
   /* Dragging                                                                */
@@ -95,10 +121,23 @@ export function OutputShowcase() {
    * path lands in exactly the same place. `rtl` matters: the seam is a physical
    * position, but the *reading* of "more applied" is toward the inline end.
    */
+  /*
+   * Set the moment a human touches the control — drag, key, or click. The intro
+   * tween checks it before every frame. Without it, a visitor who pressed an
+   * arrow key during the 1.2s entrance saw their input overwritten: the tween
+   * kept writing its own value and then parked the seam back at 50, so the
+   * slider looked broken for exactly the first second it was on screen.
+   */
+  const userTookOver = useRef(false);
+
   const commit = useCallback((value: number) => {
     const clamped = Math.min(Math.max(value, 0), 100);
     positionRef.current = clamped;
     setPosition(clamped);
+  }, []);
+
+  const claim = useCallback(() => {
+    userTookOver.current = true;
   }, []);
 
   useEffect(() => {
@@ -155,13 +194,14 @@ export function OutputShowcase() {
         yoyo: true,
         repeat: 1,
         onUpdate: () => {
-          /* Never fight the pointer. */
-          if (dragging || cancelled) return;
+          /* Never fight the pointer or a key. */
+          if (dragging || cancelled || userTookOver.current) return;
           commit(Math.round(proxy.value));
         },
         onComplete: () => {
-          /* Land exactly on centre, whatever frame it stopped on. */
-          if (!cancelled) commit(50);
+          /* Land exactly on centre, whatever frame it stopped on — unless the
+             reader has already chosen a position, in which case leave it. */
+          if (!cancelled && !userTookOver.current) commit(50);
         },
       });
       return () => {
@@ -197,7 +237,10 @@ export function OutputShowcase() {
       {/* ------------------------------------------------------------------ */}
       <div
         ref={frameRef}
-        onPointerDown={() => setDragging(true)}
+        onPointerDown={() => {
+          claim();
+          setDragging(true);
+        }}
         className="group relative mt-3 w-full touch-none select-none overflow-hidden border border-border bg-surface"
         style={{
           borderRadius: "var(--app-radius-panel)",
@@ -234,8 +277,14 @@ export function OutputShowcase() {
         {/* Top layer: the interface. Clipped from the seam rightward.     */}
         {/* ------------------------------------------------------------ */}
         <div
-          className="absolute inset-0 bg-surface"
+          className="absolute inset-0"
           style={{
+            /* The project's own theme — this half is "the interface you get",
+               so it wears the same canvas, chrome and type as the app around
+               it rather than the palette chosen two sections down. */
+            backgroundColor: tones.background,
+            color: tones.text,
+            fontFamily: "var(--font-sans)",
             clipPath: `inset(0 0 0 ${position}%)`,
             /* The clip must not animate via CSS — the pointer sets it every
                frame, and a transition would lag behind the hand. */
@@ -243,21 +292,29 @@ export function OutputShowcase() {
           }}
         >
           <div className="flex h-full flex-col">
-            <div className="flex shrink-0 items-center gap-2 border-b border-border px-4 py-2.5">
+            <div
+              className="flex shrink-0 items-center gap-2 border-b px-4 py-2.5"
+              style={{ borderColor: tones.border }}
+            >
               <span
-                className="shrink-0 font-mono text-[10px] uppercase tracking-[0.12em] text-muted"
+                className="shrink-0 font-mono text-[10px] uppercase tracking-[0.12em]"
+                style={{ color: tones.muted }}
                 aria-hidden="true"
               >
                 {t.home.stageApplied}
               </span>
-              <span className="truncate text-[10px] font-medium text-muted">
+              <span
+                className="truncate text-[10px] font-medium"
+                style={{ color: tones.muted }}
+              >
                 {state.projectName || t.home.appliedBadge}
               </span>
               <span
-                className="ms-auto shrink-0 font-mono text-[10px] text-muted"
+                className="ms-auto shrink-0 font-mono text-[10px]"
+                style={{ color: tones.muted }}
                 dir="ltr"
               >
-                {state.colorMode}
+                {SHOWCASE_MODE}
               </span>
             </div>
 
@@ -283,15 +340,18 @@ export function OutputShowcase() {
                * columns, each with its own heading and body, means any
                * horizontal slice reads as an interface rather than a gap.
                */}
-              <div className="grid h-full gap-8 px-6 py-6 sm:grid-cols-2 sm:px-8">
-                <div className="flex flex-col">
+              <div className="grid gap-8 px-6 py-6 sm:grid-cols-2 sm:px-8 lg:h-full lg:content-between">
+                <div className="flex flex-col justify-between gap-6">
                   <p
                     className="text-[23px] font-semibold leading-tight tracking-[-0.025em]"
                     style={{ fontFamily: typeface.family }}
                   >
                     {t.home.appliedHeading}
                   </p>
-                  <p className="mt-2 text-[12px] leading-relaxed text-muted">
+                  <p
+                    className="mt-2 text-[12px] leading-relaxed"
+                    style={{ color: tones.muted }}
+                  >
                     {t.home.appliedBody}
                   </p>
 
@@ -301,8 +361,8 @@ export function OutputShowcase() {
                       style={{
                         borderRadius:
                           radius.px === 9999 ? "9999px" : radius.value,
-                        background: "var(--color-foreground)",
-                        color: "var(--color-background)",
+                        background: tones.accent,
+                        color: tones.accentInk,
                       }}
                     >
                       {t.home.start}
@@ -317,9 +377,9 @@ export function OutputShowcase() {
                       style={{
                         borderRadius:
                           radius.px === 9999 ? "9999px" : radius.value,
-                        border: "1px solid var(--color-border)",
-                        background: "var(--color-surface-secondary)",
-                        color: "var(--color-surface-secondary-foreground)",
+                        border: `1px solid ${tones.border}`,
+                        background: tones.surfaceSecondary,
+                        color: tones.text,
                       }}
                     >
                       {t.home.appliedSecondary}
@@ -346,8 +406,8 @@ export function OutputShowcase() {
                             radius.px === 9999
                               ? "9999px"
                               : `calc(${radius.value} * 0.75)`,
-                          background: palette[role],
-                          color: contrastOn(palette[role]),
+                          background: state.colors.dark[role],
+                          color: contrastOn(state.colors.dark[role]),
                         }}
                       >
                         {role[0]}
@@ -357,36 +417,50 @@ export function OutputShowcase() {
                 </div>
 
                 {/* Right column: a specimen card, so this side is never blank. */}
-                <div className="flex flex-col gap-3 border-t border-border pt-5 sm:border-s sm:border-t-0 sm:ps-8 sm:pt-0">
-                  <span className="font-mono text-[9.5px] uppercase tracking-[0.12em] text-muted">
+                <div
+                  className="flex flex-col justify-between border-t pt-5 sm:border-s sm:border-t-0 sm:ps-8 sm:pt-0"
+                  style={{ borderColor: tones.border }}
+                >
+                  <span
+                    className="font-mono text-[9.5px] uppercase tracking-[0.12em]"
+                    style={{ color: tones.muted }}
+                  >
                     {t.home.appliedSample}
                   </span>
                   <div
-                    className="border border-border bg-background p-3.5"
+                    className="border p-3.5"
                     style={{
                       borderRadius:
                         radius.px === 9999 ? "9999px" : radius.value,
+                      borderColor: tones.border,
+                      background: tones.surface,
                     }}
                   >
                     <div className="flex items-center gap-2">
                       <span
                         className="h-7 w-7 shrink-0 rounded-full"
-                        style={{ background: palette.accent }}
+                        style={{ background: tones.accent }}
                         aria-hidden="true"
                       />
                       <div className="min-w-0">
                         <p className="truncate text-[12px] font-medium">
                           {state.projectName || t.home.appliedBadge}
                         </p>
-                        <p className="truncate text-[10px] text-muted">
+                        <p
+                          className="truncate text-[10px]"
+                          style={{ color: tones.muted }}
+                        >
                           {typeface.label}
                         </p>
                       </div>
                     </div>
 
                     <div
-                      className="mt-3 border border-border bg-surface px-2.5 py-2 font-mono text-[10px] text-muted"
+                      className="mt-3 border px-2.5 py-2 font-mono text-[10px]"
                       style={{
+                        borderColor: tones.border,
+                        background: tones.background,
+                        color: tones.muted,
                         borderRadius:
                           radius.px === 9999
                             ? "9999px"
@@ -399,17 +473,60 @@ export function OutputShowcase() {
                   </div>
 
                   <dl className="grid grid-cols-2 gap-x-4 gap-y-1.5 font-mono text-[10.5px]">
-                    <dt className="text-muted">font</dt>
-                    <dd className="truncate text-foreground/85" dir="ltr">
+                    <dt style={{ color: tones.muted }}>font</dt>
+                    <dd
+                      className="truncate"
+                      dir="ltr"
+                      style={{ color: tones.text }}
+                    >
                       {typeface.label}
                     </dd>
-                    <dt className="text-muted">mode</dt>
-                    <dd className="truncate text-foreground/85" dir="ltr">
-                      {state.colorMode}
+                    <dt style={{ color: tones.muted }}>mode</dt>
+                    <dd
+                      className="truncate"
+                      dir="ltr"
+                      style={{ color: tones.text }}
+                    >
+                      {SHOWCASE_MODE}
                     </dd>
                   </dl>
                 </div>
               </div>
+            </div>
+
+            {/* A closing band so the panel is filled top to bottom — and so a
+                wipe past the middle never uncovers bare canvas. */}
+            <div
+              className="flex shrink-0 flex-wrap items-center gap-2 border-t px-6 py-3 sm:px-8"
+              style={{ borderColor: tones.border }}
+            >
+              <span
+                className="rounded-full px-2.5 py-1 font-mono text-[9.5px] uppercase tracking-[0.1em]"
+                style={{
+                  background: tones.surfaceSecondary,
+                  color: tones.muted,
+                  borderRadius: "9999px",
+                }}
+              >
+                {state.paletteId}
+              </span>
+              <span
+                className="rounded-full px-2.5 py-1 font-mono text-[9.5px] uppercase tracking-[0.1em]"
+                style={{
+                  background: tones.surfaceSecondary,
+                  color: tones.muted,
+                  borderRadius: "9999px",
+                }}
+              >
+                {SHOWCASE_MODE}
+              </span>
+              <span
+                className="ms-auto font-mono text-[10px]"
+                style={{ color: tones.muted }}
+                dir="ltr"
+              >
+                {state.paletteId} · {radius.value}
+              </span>
             </div>
           </div>
         </div>
@@ -436,6 +553,7 @@ export function OutputShowcase() {
               : `${t.home.stageApplied} ${100 - position}%`
           }
           onKeyDown={(event) => {
+            claim();
             /*
              * A slider must move with the arrows. RTL is the subtle part: the
              * seam is physical, so "toward the applied side" is leftward in
@@ -490,7 +608,10 @@ export function OutputShowcase() {
               <button
                 key={label}
                 type="button"
-                onClick={() => commit(target)}
+                onClick={() => {
+                  claim();
+                  commit(target);
+                }}
                 aria-pressed={active}
                 className="rounded-full px-2.5 py-1 text-[11px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                 style={{

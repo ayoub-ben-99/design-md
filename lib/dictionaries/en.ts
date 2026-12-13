@@ -43,6 +43,31 @@ export const en: UiStrings = {
     badgeMinutes: "About 4 minutes",
     badgeOffline: "Runs in your browser, nothing is uploaded",
     scrollHint: "Start with the first step",
+    playgroundTitle: "Try a few decisions",
+    playgroundBody:
+      "Change one thing at a time and watch the specimen follow. Whatever you pick here is already set when you open the first step.",
+    playgroundCta: "Take these into the steps",
+    playgroundFont: "Typeface",
+    playgroundPalette: "Palette",
+    playgroundRadius: "Corners",
+    playgroundShadow: "Depth",
+    playgroundShape: "Shape",
+    playgroundSurprise: "Surprise me",
+    playgroundSampleCta: "Primary button",
+    playgroundSampleOk: "Success state",
+    explainTitle: "What design.md actually does",
+    explainWhatTitle: "One file, no code",
+    explainWhatBody:
+      "design.md is a plain text document. It lists the colours, type sizes, corner radii, shadows and rules for your project in tables and short rules — the same way a written brief would.",
+    explainAiTitle: "A brief your AI follows literally",
+    explainAiBody:
+      "Hand it to a coding agent or a language model and it has no reason to guess. When it is about to pick a blue, a padding value or a shadow, the answer is already written down.",
+    explainFixedTitle: "Fixed values, not suggestions",
+    explainFixedBody:
+      'Each line is a decision you already made and can point at later. No "use something soft" or "pick a modern blue" — exact hex values, exact pixel sizes, exact rules.',
+    explainHowTitle: "Written once, reused anywhere",
+    explainHowBody:
+      "Keep it in the project root. Every new screen, every new chat with the agent and every handover reads the same file, so the interface stays consistent without anyone re-explaining it.",
   },
   skipToOptions: "Skip to the options panel",
   language: {

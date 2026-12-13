@@ -42,6 +42,31 @@ export const ar: UiStrings = {
     badgeMinutes: "حوالي 4 دقائق",
     badgeOffline: "يعمل داخل المتصفح فلا يُرسل أي شيء",
     scrollHint: "ابدأ من الخطوة الأولى",
+    playgroundTitle: "جرّب بعض القرارات",
+    playgroundBody:
+      "غيّر شيئا واحدا في كل مرة وشاهد العيّنة تتبعه. كل ما تختاره هنا يكون مضبوطا أصلا عندما تفتح الخطوة الأولى.",
+    playgroundCta: "خذ هذه إلى الخطوات",
+    playgroundFont: "الخط",
+    playgroundPalette: "اللوحة",
+    playgroundRadius: "الحواف",
+    playgroundShadow: "العمق",
+    playgroundShape: "الشكل",
+    playgroundSurprise: "فاجئني",
+    playgroundSampleCta: "الزر الأساسي",
+    playgroundSampleOk: "حالة النجاح",
+    explainTitle: "ماذا يفعل design.md فعليا",
+    explainWhatTitle: "ملف واحد، بلا كود",
+    explainWhatBody:
+      "design.md مستند نصي عادي. يسرد الألوان وأحجام الخط والحواف والظلال والقواعد لمشروعك في جداول وقواعد قصيرة — مثل موجز مكتوب تماما.",
+    explainAiTitle: "موجز يتبعه الذكاء الاصطناعي حرفيا",
+    explainAiBody:
+      "أعطه لوكيل برمجي أو نموذج لغوي، فلا يبقى لديه سبب ليخمّن. عندما يهمّ باختيار لون أو مسافة أو ظل، تكون الإجابة مكتوبة سلفا.",
+    explainFixedTitle: "قيم محددة، لا اقتراحات",
+    explainFixedBody:
+      'كل سطر قرار اتخذته أنت ويمكنك الرجوع إليه لاحقا. لا "استخدم شيئا ناعما" ولا "اختر أزرق عصريا" — قيم محددة بالمليمترات والبكسل والقواعد.',
+    explainHowTitle: "يُكتب مرة، ويُعاد استخدامه في كل مكان",
+    explainHowBody:
+      "احتفظ به في جذر المشروع. كل شاشة جديدة وكل محادثة جديدة مع الوكيل وكل تسليم يقرأ الملف نفسه، فتظل الواجهة متسقة بلا إعادة شرح.",
   },
   skipToOptions: "تخطَّ إلى لوحة الخيارات",
   language: {

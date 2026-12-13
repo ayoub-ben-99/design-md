@@ -51,6 +51,28 @@ export interface UiStrings {
     badgeMinutes: string;
     badgeOffline: string;
     scrollHint: string;
+    /** Interactive "try it" block on home. */
+    playgroundTitle: string;
+    playgroundBody: string;
+    playgroundCta: string;
+    playgroundFont: string;
+    playgroundPalette: string;
+    playgroundRadius: string;
+    playgroundShadow: string;
+    playgroundShape: string;
+    playgroundSurprise: string;
+    playgroundSampleCta: string;
+    playgroundSampleOk: string;
+    /** What design.md is, and what it is for. */
+    explainTitle: string;
+    explainWhatTitle: string;
+    explainWhatBody: string;
+    explainAiTitle: string;
+    explainAiBody: string;
+    explainFixedTitle: string;
+    explainFixedBody: string;
+    explainHowTitle: string;
+    explainHowBody: string;
   };
   skipToOptions: string;
   language: {

@@ -79,23 +79,31 @@ export function StickySample({
       className="flex min-w-0 flex-col lg:sticky lg:top-3 lg:self-start"
     >
       {/*
-       * Fixed height, not content height, once the result is open on a large
-       * screen. The panel is a *frame*: the toolbar and the frame edges stay
-       * where they are and only the body inside moves. Sizing it to its content
-       * made the panel grow and shrink with every sample, so its bottom edge
-       * wandered and the scrollbar appeared and disappeared under the cursor.
+       * A frame that hugs its content. The toolbar and the frame edges stay
+       * put; only the body inside moves. The panel takes the height of what it
+       * holds, up to a ceiling (below) — so a short sample ends at its own last
+       * pixel instead of sitting on a dead band, and a long one scrolls its
+       * body rather than growing past the viewport.
        */}
       <div
+        data-sample-panel
         className={cn(
           "flex min-h-0 flex-col overflow-hidden rounded-[var(--app-radius-panel)] border border-border bg-surface",
           /*
-           * The panel's height is the space between its pin offset and the
-           * sticky footer: 12px top, a 90px footer, and 12px of breathing room.
-           * Sizing it to the raw viewport let its bottom edge run under the bar,
-           * so the last line of the result — and the only scrollbar — were both
-           * hidden behind it.
+           * A *ceiling*, not a fixed height.
+           *
+           * The number is the space between the panel's pin offset and the
+           * sticky footer (12px top, a 90px footer, 12px of room) — without
+           * subtracting it the panel's bottom edge ran under the bar and hid the
+           * last line and the only scrollbar.
+           *
+           * It used to be `h-`, which forced every sample to that exact height.
+           * Short results — three cards under a shadow, five radius chips — then
+           * sat on top of a large dead band, because the frame was tall whether
+           * or not anything filled it. As `max-h-` the panel is exactly as tall
+           * as its content up to that ceiling, and only the long samples scroll.
            */
-          expanded && "lg:h-[calc(100dvh-7.25rem)]",
+          expanded && "lg:max-h-[calc(100dvh-7.25rem)]",
         )}
       >
         <div
