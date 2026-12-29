@@ -399,12 +399,15 @@ export function ExplainerSection() {
             >
               <figure className="mb-6 lg:mb-0">
                 <div
-                  className="mx-auto aspect-[4/3] w-full max-w-[30rem] rounded-[var(--app-radius-panel)] border border-border bg-surface p-6 text-foreground sm:max-w-[34rem] lg:mx-0 lg:aspect-auto lg:h-[clamp(20rem,30vw,24rem)] lg:max-w-none lg:p-8"
                   /*
-                   * The drawings are authored left-to-right because their
-                   * direction carries meaning (guess → answer, source → screens).
-                   * Flipping the box, not the SVG internals, means the whole
-                   * figure reads the same way as the Arabic prose beside it while
+                   * The SVG owns the single card now. Keeping another bordered
+                   * surface and padding around it would produce the old double
+                   * frame, so the wrapper is only a sizing and mirroring box.
+                   */
+                  className="mx-auto aspect-[5/4] w-full max-w-[30rem] text-foreground sm:max-w-[34rem] lg:mx-0 lg:aspect-[5/4] lg:h-auto lg:max-w-none"
+                  /*
+                   * Mirror the card for Arabic so its reading order follows the
+                   * prose beside it. The SVG's text counter-flips itself, while
                    * every path keeps its original coordinates for the draw-on.
                    */
                   style={rtl ? { transform: "scaleX(-1)" } : undefined}
