@@ -175,6 +175,14 @@
     border-radius: var(--app-radius-pill);
     padding-inline: 15px;
     padding-block: 10px;
+
+    /* HeroUI adds vertical margins to button SVGs. Direct icons in link buttons
+       must stay on the text's centerline; wrapped AppButton icons are unaffected. */
+    & > svg {
+      flex-shrink: 0;
+      /* HeroUI's :not(...) selector is more specific than this override. */
+      margin-block: 0 !important;
+    }
   }
 
   .button--ghost,

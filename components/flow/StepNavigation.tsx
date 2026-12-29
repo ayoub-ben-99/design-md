@@ -104,7 +104,7 @@ export function StepNavigation({ stepId }: StepNavigationProps) {
               size={16}
               strokeWidth={1.75}
               aria-hidden="true"
-              className="rtl:-scale-x-100"
+              className="shrink-0 rtl:-scale-x-100"
             />
           }
         >
@@ -135,7 +135,7 @@ export function StepNavigation({ stepId }: StepNavigationProps) {
               size={16}
               strokeWidth={1.75}
               aria-hidden="true"
-              className="rtl:-scale-x-100"
+              className="shrink-0 rtl:-scale-x-100"
             />
           }
         >
