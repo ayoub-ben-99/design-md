@@ -3,6 +3,7 @@
 import NextLink from "next/link";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
+import { ButtonContent, buttonGridClass } from "@/components/ui/ButtonContent";
 
 interface AppLinkButtonProps {
   href: string;
@@ -37,28 +38,24 @@ export function AppLinkButton({
   children,
   className,
 }: AppLinkButtonProps) {
+  const hasIcons = icon != null || iconAfter != null;
+
   return (
     <NextLink
       href={href}
       prefetch
       className={cn(
-        "button inline-flex items-center justify-center gap-1.5 rounded-[var(--app-radius-pill)] font-medium no-underline transition-colors",
+        "button items-center justify-center rounded-[var(--app-radius-pill)] font-medium no-underline transition-colors",
+        buttonGridClass,
+        hasIcons ? "gap-1.5" : "gap-0",
         `button--${variant}`,
         sizeClass[size],
         className,
       )}
     >
-      {icon ? (
-        <span aria-hidden="true" className="shrink-0">
-          {icon}
-        </span>
-      ) : null}
-      <span className="truncate">{children}</span>
-      {iconAfter ? (
-        <span aria-hidden="true" className="shrink-0">
-          {iconAfter}
-        </span>
-      ) : null}
+      <ButtonContent icon={icon} iconAfter={iconAfter}>
+        {children}
+      </ButtonContent>
     </NextLink>
   );
 }
