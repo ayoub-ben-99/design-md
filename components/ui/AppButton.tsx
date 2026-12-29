@@ -3,6 +3,7 @@
 import { forwardRef, type ReactNode } from "react";
 import { Button, type ButtonProps } from "@heroui/react";
 import { cn } from "@/lib/cn";
+import { ButtonContent, buttonGridClass } from "@/components/ui/ButtonContent";
 
 interface AppButtonProps extends Omit<ButtonProps, "variant" | "children"> {
   /** HeroUI semantic variant; the Framer look is applied by the theme. */
@@ -24,25 +25,24 @@ export const AppButton = forwardRef<HTMLButtonElement, AppButtonProps>(function 
   { variant = "secondary", size = "md", icon, iconAfter, children, className, ...rest },
   ref,
 ) {
+  const hasIcons = icon != null || iconAfter != null;
+
   return (
     <Button
       ref={ref}
       variant={variant}
       size={size}
-      className={cn("gap-1.5 rounded-[var(--app-radius-pill)] font-medium", className)}
+      className={cn(
+        buttonGridClass,
+        "items-center rounded-[var(--app-radius-pill)] font-medium",
+        hasIcons ? "gap-1.5" : "gap-0",
+        className,
+      )}
       {...rest}
     >
-      {icon ? (
-        <span aria-hidden="true" className="shrink-0">
-          {icon}
-        </span>
-      ) : null}
-      <span className="truncate">{children}</span>
-      {iconAfter ? (
-        <span aria-hidden="true" className="shrink-0">
-          {iconAfter}
-        </span>
-      ) : null}
+      <ButtonContent icon={icon} iconAfter={iconAfter}>
+        {children}
+      </ButtonContent>
     </Button>
   );
 });
