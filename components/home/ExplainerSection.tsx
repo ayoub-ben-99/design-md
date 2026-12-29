@@ -368,7 +368,7 @@ export function ExplainerSection() {
   return (
     <section ref={scope} aria-labelledby="explain-heading">
       <div className="lg:flex lg:min-h-[100svh] lg:flex-col lg:justify-center">
-        <div className="max-w-[46rem] lg:mx-auto lg:w-full">
+        <div className="max-w-[46rem] lg:me-auto lg:w-full">
           <h2
             id="explain-heading"
             className="text-[clamp(1.9rem,3.4vw,2.75rem)] font-semibold leading-[1.08] tracking-[-0.035em] text-foreground"
@@ -389,7 +389,7 @@ export function ExplainerSection() {
          */}
         <div
           data-stages
-          className="mt-12 grid gap-y-14 lg:mx-auto lg:mt-10 lg:w-full lg:max-w-[68rem] lg:gap-y-0"
+          className="mt-12 grid gap-y-14 lg:me-auto lg:mt-10 lg:w-full lg:max-w-[68rem] lg:gap-y-0"
         >
           {panels.map(({ figure, title, body }, index) => (
             <div
