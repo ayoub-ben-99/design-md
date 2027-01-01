@@ -1,12 +1,6 @@
-<div align="center">
-
-<img src="assets/readme/contributors.svg" alt="Everyone is invited to contribute: fork, branch, pull request, merge." width="1100">
-
-<br>
-
 **Everyone is invited.** No invitation is needed to open a pull request, and none is needed to review one.
 
-</div>
+fork → branch → pull request → merge
 
 ---
 
@@ -18,9 +12,7 @@ If you would rather start on your own, the issues list is the place to look. Any
 
 ## The path
 
-<div align="center">
-<img src="assets/readme/contributing.svg" alt="The contribution path: fork, branch, pull request, review, merge to main, shipped in the next release. A panel restates that everyone is invited and lists what a review checks." width="1100">
-</div>
+fork (your copy) → branch (one small change) → pull request (someone reads it) → merge to main (after review) → shipped in the next release
 
 Fork the repository, create a branch, make **one small change**, and open a pull request. You do not need permission, and you do not need to be added as a collaborator first. Draft pull requests are welcome — opening one early is the easiest way to ask a question with code attached.
 
@@ -75,6 +67,4 @@ Code, comments, commit messages, issues, pull requests and documentation are **E
 
 ---
 
-<div align="center">
-<sub>If something in here is wrong or missing, that is also a contribution — open an issue.</sub>
-</div>
+*If something in here is wrong or missing, that is also a contribution — open an issue.*

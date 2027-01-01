@@ -1,14 +1,6 @@
-<div align="center">
-
-<img src="assets/readme/hero.svg" alt="Design MD Builder: describe the design once, every screen follows it. Nine decisions become one design.md, shown as a code specimen." width="1200">
-
-<br>
-
 **A design system, written once, in one file.** Nine decisions produce a single English `design.md` that a person can read and an AI coding agent can parse.
 
-<a href="#run-it">Run it</a> · <a href="#how-it-works">How it works</a> · <a href="CONTRIBUTING.md">Contributing</a>
-
-</div>
+[Run it](#run-it) · [How it works](#how-it-works) · [Contributing](CONTRIBUTING.md)
 
 ---
 
@@ -20,65 +12,27 @@ Design MD Builder turns those decisions into an artifact. You choose nine things
 
 The point is not to generate a document. The point is that the document is *specific*: every colour is a hex value, every type size is in pixels, every shadow is a CSS string. An agent told to "make it look modern" invents; an agent handed this file has nothing left to invent.
 
-<div align="center">
-<img src="assets/readme/how-it-works.svg" alt="Four stages: enter decisions, inspect live, write one file, apply everywhere." width="1100">
-</div>
-
 ## How it works
 
-<img src="assets/readme/step-fonts.svg" alt="A typeface specimen: a large Aa, a heading line, a body line, and the weights 400, 500 and 700." width="220" align="right">
+enter decisions → inspect live → write one file → apply everywhere
 
 **Fonts.** Nineteen typefaces, grouped by the script they actually support — Arabic and Latin together, Chinese with Latin alongside, or Latin only. Each is loaded through `next/font`, not a CDN link, so a visitor never sees a flash of the wrong face. A type scale of 1.125, 1.25 or 1.333 multiplies a 16px base into six steps that are written into the file as pixels.
 
-<br clear="right">
-
-<img src="assets/readme/step-colors.svg" alt="Nine colour roles as filled chips, with a hex value and a passing contrast ratio." width="220" align="right">
-
 **Colours.** Nine semantic roles — primary, secondary, accent, background, surface, text, success, warning, error — each with a light and a dark value. Pick a palette or set any role by hand; every edit recomputes the contrast ratio and tells you whether the pair still passes WCAG AA. The file records both the hex and the oklch equivalent.
-
-<br clear="right">
-
-<img src="assets/readme/step-shadows.svg" alt="Three cards with no shadow, a soft shadow, and a medium shadow." width="220" align="right">
 
 **Shadows.** Five elevations, from none to a hard `6px 6px 0` offset, each written as a literal CSS string. Arbitrary depths are how two cards in the same product end up on different planes; this is a closed list for that reason.
 
-<br clear="right">
-
-<img src="assets/readme/step-radii.svg" alt="The same rectangle drawn at four corner radii, ending in a pill." width="220" align="right">
-
 **Radii and borders.** Five radii and four border widths, applied consistently to controls, cards and pills. A pill radius larger than the element's height is capped in the file, so the value written there describes the shape actually on screen.
-
-<br clear="right">
-
-<img src="assets/readme/step-spacing.svg" alt="A spacing scale drawn as bars that step up from 4 to 64 pixels." width="220" align="right">
 
 **Spacing.** Three densities, each a real scale from 4 to 64 pixels. The scale is a list of numbers, not a philosophy, which is what makes `gap: 16px` reproducible.
 
-<br clear="right">
-
-<img src="assets/readme/step-buttons.svg" alt="Button variants: solid, outline, ghost, soft, and a large size." width="220" align="right">
-
 **Buttons.** Solid, outline, ghost and soft at three sizes, with the radius and shadow inherited from the choices above rather than set per component.
-
-<br clear="right">
-
-<img src="assets/readme/step-motion.svg" alt="An easing curve on a small chart with a playback marker." width="220" align="right">
 
 **Motion.** Four presets, each a duration and a bezier curve written into the file. The preview plays the real curve back so you judge it, not a description of it.
 
-<br clear="right">
-
-<img src="assets/readme/step-icons.svg" alt="The same icon stroke drawn at three weights." width="220" align="right">
-
 **Icons.** Lucide, at three stroke weights and three default sizes. One stroke weight across the product is the entire specification.
 
-<br clear="right">
-
-<img src="assets/readme/step-layout.svg" alt="A twelve-column grid inside a container, with the gutter marked." width="220" align="right">
-
 **Layout.** Reading direction, container width, and a 4, 8 or 12 column grid. Direction matters more here than anywhere else in the file: it is what tells an agent whether the page is built right-to-left.
-
-<br clear="right">
 
 ## Inside the file
 
@@ -110,7 +64,7 @@ The interface ships in Arabic and English as real routes (`/ar/...`, `/en/...`),
 
 The builder is dark only: a near-black `#090909` canvas, `#141414` surfaces, hairline `#262626` borders, and a single sky-blue accent at `#0099ff` that is reserved for meaning — links, focus, and the one element in a figure that carries the argument. White pill buttons, poster-scale display type with hard negative tracking, and one gradient spotlight as the only chroma on the page.
 
-Every colour is an oklch custom property declared once in `app/globals.css`, and HeroUI reads the same tokens, so a theme change is a single-file edit. Figures in this README are hand-drawn SVG on the same tokens: no raster images, no emoji, and `currentColor`-free hard-coded fills so they render on a dark page in any Markdown viewer.
+Every colour is an oklch custom property declared once in `app/globals.css`, and HeroUI reads the same tokens, so a theme change is a single-file edit.
 
 ## Accessibility
 
@@ -124,6 +78,4 @@ Want to add a palette, fix a translation, or improve the generated file? **See [
 
 ---
 
-<div align="center">
-<sub>Built for people who hand design systems to machines and expect the machines to get it right.</sub>
-</div>
+*Built for people who hand design systems to machines and expect the machines to get it right.*
